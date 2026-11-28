@@ -136,3 +136,5 @@
 - V1.8.12已通过163发送，SMTP接受：Sun, 29 Nov 2026 01:20:05 +0800；后端9d75f516，主仓a5cf8516。包cgws-salestrading-backend-V1.8.12-20261129.zip，SHA256 5e234d0c2a486b8f008b832d904861a928ce0ae9792a1d7dbbd13c2abccef49a。四组件20个增量源/测试/配置文件及完整无界面测试目录，组件patch试应用与逐文件哈希核验通过。邮件明确QA新Core不能整文件覆盖、发行人兼容待单独处理、UI/QA未验；没有产品远端推送。QA合并/部署/验收仍待回邮。
 
 [交付说明](../QA-地区分类与期限档适配-V1.8.12.md)、[回执](../test-results/qa-delivery-V1.8.12.json)。前序所有未验事项继续保留。
+
+- V1.8.12前端简明接入文档补充邮件已获163 SMTP接受（Sun, 29 Nov 2026 07:20:31 +0800），仅文档，不覆盖源码包，QA/前端阅读与验收待回复。回执：docs/test-results/qa-frontend-guide-V1.8.12.json。
