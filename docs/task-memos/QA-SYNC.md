@@ -138,3 +138,10 @@
 [交付说明](../QA-地区分类与期限档适配-V1.8.12.md)、[回执](../test-results/qa-delivery-V1.8.12.json)。前序所有未验事项继续保留。
 
 - V1.8.12前端简明接入文档补充邮件已获163 SMTP接受（Sun, 29 Nov 2026 07:20:31 +0800），仅文档，不覆盖源码包，QA/前端阅读与验收待回复。回执：docs/test-results/qa-frontend-guide-V1.8.12.json。
+
+## 2026-11-29 客户端最新源码收件/静态审查（非发布）
+
+- 收到UID1321041273：上游fe402008d，ZIP SHA256 c31a95f9fb95d750ec4f9c65ec6bf32655fad36ca4bbc587fc7c191072cf58f3；原样采用在唯一colleague_20261029/stc-client，活动分支codex/client-baseline-20261129，本地快照1f7f871c1、记录02c4cf9。
+- 6643附件文件核对完成；未构建/部署/运行验收。本机旧客户端源码副本移除不等于QA需要删代码；原历史与邮件包保留。
+- 审查反馈已发送163，SMTP接受08:34:17+08。历史页面重读当前资料/showTenor未消费问题已告知QA，请前端负责人确认；未修改前端功能，QA回信/修复/验收待办。
+- 此项是收件与审查，不分配或占用新后端发布版本；V1.8.12仍是前序产品交付。证据：docs/test-results/qa-client-source-received-20261129.json、qa-client-source-review-reply-20261129.json。
