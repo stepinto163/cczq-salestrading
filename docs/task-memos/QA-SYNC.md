@@ -278,3 +278,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ## 2026-12-01 Parser Jenkins旧JAR清理待办
 
 已发送核查/执行要求UID1321041295；本地缺QA实际Jenkinsfile，pipeline修改、QA合并/部署/验收均未确认。待QA回传当前文件/Salt基线及最终diff；无新发布版本，前序V1.9.3不变。回执qa-parser-jenkins-check-20261201.json。
+# 2026-12-01 FiccBaseSvr独立与DM范围设计同步
+
+- 类型：方案讨论/只读核查，非源码交付，未分配发布版本；前序源码发布仍V1.9.3，不覆盖其台账。
+- 文档：docs/reviews/FiccBaseSvr独立服务与DM债券范围方案-20261201.md，SHA256 `7255cdc23e5f0ef2654fbf8417a73905cbcbb570cfa83901d768f00fc4f597f0`。
+- 已发送：163 SMTP接受，收件UID1321041296；回执docs/test-results/qa-ficc-dm-design-20261201.json。
+- 已完成：方案源码调查。未完成：用户实施确认、QA数据核查及最新Base源码、实施/部署/端到端验收；没有产品变更待合并。
+- 请求QA仅核对券集合差异、DM日期/主体/隐含评级定义和Base#10差异，不依据邮件改代码或部署。客户端仍由同事负责。
