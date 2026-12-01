@@ -584,3 +584,5 @@
 - V1.10.4纯Python交互控制台已163发送UID1321041310，源码28dfb009；8回环/7真实检查，运行只需一个.py。原Python库不修改，无CS/SDK，QA待回传。[回执](../test-results/qa-V1.10.4-send-20261201.json)。
 
 - 12月1日提供用户指定sales_trading空库SQL，18表/31索引/最终历史触发器；本机PostgreSQL回滚测试通过，未改运行环境、未做QA或服务切换验收。[脚本与说明](../sql/README.md)、[记录](2026-12-01.md#sales_trading-空库建表脚本)。
+
+- 12月1日sales_trading脚本补齐18表/92列中文数据库注释及函数/触发器说明；去注释后的SQL与原版一致，真实PostgreSQL回滚测试通过。[脚本](../sql/sales_trading-create.sql)、[记录](2026-12-01.md#sales_trading注释补全)。
