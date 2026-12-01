@@ -365,3 +365,13 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 状态：本地文档完成；已163发送UID1321041307；QA已确认/部署/验收均无新增证据。
 - 实际校验：6请求参数、85字段覆盖、28链接；未运行真实接口/UI，本轮不涉及代码更新及新增Python测试交付。既有V1.10.2测试脚本仍有效。
 - 回执：[qa-filter-protocol-docs-20261201.json](../test-results/qa-filter-protocol-docs-20261201.json)；详情：[协议入口](../protocols/filter/README.md)。
+
+
+## 2026-12-01 V1.10.3 Python接口工具已发送
+
+- 前序V1.10.2：最近163源码交付UID1321041305；后端仍为既有版本，本包不替换服务。组件为完整ficc-api-client与ownerScope协议更正，所有本轮授权改动覆盖；元数据/GUI按用户明确要求未做。
+- 仓库stepinto163/cczq-salestrading，分支codex/topic-payload-intake-20261117，基线3e63be19→目标2ab739aa。
+- 包：cgws-salestrading-backend-V1.10.3-20261201.zip；SHA256 `320dd818cda053641f7fbb2c71a936cd7108e2fd29262cf52c8d64718f61948b`；39文件，Python标准库、Windows x64/.NET4.7.2+，随包原V1.10.1桥接和SDK。
+- 实际验证：10单元；真实只读10检查；ZIP解压后复测通过。增量test_client.py/test_live.py及运行/配置说明随包，无前端源码/凭据/完整测试集。
+- 状态：本地完成、SMTP已发送、收件UID 1321041309；QA合入/执行/验收无回执；服务部署不适用。产品V1.10.2回传1306尚待独立审查，不据标题判定全部验收。
+- [包核对](../test-results/qa-V1.10.3-package-20261201.json)、[发送回执](../test-results/qa-V1.10.3-send-20261201.json)、[解包运行](../test-results/ficc-api-client-packaged-20261201.json)。

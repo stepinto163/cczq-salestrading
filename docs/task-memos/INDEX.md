@@ -574,3 +574,7 @@
 - 12月1日过滤协议重整：三份中文协议/85字段对照与60字段Core来源，6示例静态校验、28链接通过；无产品改动或新端到端测试，文档已163发送UID1321041307。[入口](../protocols/filter/README.md)、[记录](2026-12-01.md#过滤协议重整与85字段对照仅文档)。
 
 - 12月1日实际导出Quote/Price完整字典JSON，均85字段、44/45字典，含动态地区；只读本机网关，无产品修改。[证据](../test-results/dictionary-export-20261201.json)。
+
+- 12月1日Python通用DPS接口工具：仅CLI、6示例、10单元及10真实检查；更正协议ownerScope=VISIBLE/MINE，元数据延期；V1.10.3候选待交付。[说明](../../iteration1/ficc-api-client/README.md)、[证据](../test-results/ficc-api-client-20261201.json)。
+
+- V1.10.3 Python工具已163发送UID 1321041309，源码2ab739aa，39文件/约2MB；包内独立真实10检查通过，无后端服务修改/部署要求，QA待执行。[回执](../test-results/qa-V1.10.3-send-20261201.json)。
