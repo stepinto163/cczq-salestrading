@@ -586,3 +586,7 @@
 - 12月1日提供用户指定sales_trading空库SQL，18表/31索引/最终历史触发器；本机PostgreSQL回滚测试通过，未改运行环境、未做QA或服务切换验收。[脚本与说明](../sql/README.md)、[记录](2026-12-01.md#sales_trading-空库建表脚本)。
 
 - 12月1日sales_trading脚本补齐18表/92列中文数据库注释及函数/触发器说明；去注释后的SQL与原版一致，真实PostgreSQL回滚测试通过。[脚本](../sql/sales_trading-create.sql)、[记录](2026-12-01.md#sales_trading注释补全)。
+
+- V1.10.5 geographyCode混选：Common实现、Quote测试，20+5组件/84真实接口/7控制台通过；旧DTO撤回，客户端及QA未验。[记录](2026-12-01.md#v1105-geographycode省市区混选)。
+
+- V1.10.5已163发送UID1321041311：Common地区混选/增量Python及SQL补交，后端253d4950；84真实接口、7控制台通过，QA与UI待验。[台账](QA-SYNC.md#v1105地区混选候选源码已163发送)。
