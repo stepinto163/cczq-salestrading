@@ -1,5 +1,7 @@
 # FICC Python 3 接口调用工具
 
+**新版入口：** 用户明确要求单文件交互控制台，现使用`python ficc_console.py`，直接输入账号与请求，无C#/.NET/DLL/请求文件依赖。详见[交互控制台说明](README-console.md)。下面保留V1.10.3文件式工具用法作历史兼容，不是新版的运行要求。
+
 无GUI，通过与STP相同的网关、账号和密码登录，按`service + topic + JSON body`发送请求。服务/topic不设白名单，适用于现有DPS请求应答接口；不是HTTP客户端，不能用REST URL替代topic。不需要启动STP，不需要数据库连接。
 
 Python部分仅使用标准库，无需pip安装。运行环境为Windows x64、Python 3.9及以上、.NET Framework 4.7.2及以上。DPS SDK通过随包`bridge/Cgws.Ficc.GatewayBridge.exe`及DLL调用；这部分复用原V1.10.1测试桥接，没有修改同事客户端源码。仅复制一个.py而不提供SDK桥接不能连DPS。

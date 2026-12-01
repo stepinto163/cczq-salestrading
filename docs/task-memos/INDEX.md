@@ -578,3 +578,7 @@
 - 12月1日Python通用DPS接口工具：仅CLI、6示例、10单元及10真实检查；更正协议ownerScope=VISIBLE/MINE，元数据延期；V1.10.3候选待交付。[说明](../../iteration1/ficc-api-client/README.md)、[证据](../test-results/ficc-api-client-20261201.json)。
 
 - V1.10.3 Python工具已163发送UID 1321041309，源码2ab739aa，39文件/约2MB；包内独立真实10检查通过，无后端服务修改/部署要求，QA待执行。[回执](../test-results/qa-V1.10.3-send-20261201.json)。
+
+- 12月1日发现并复用用户已有纯Python Gateway API，新ficc_console.py单文件交互、无CS/DLL/请求文件；8回环+7真实检查通过，V1.10.4待交付。[说明](../../iteration1/ficc-api-client/README-console.md)、[记录](2026-12-01.md#纯python单文件交互控制台替代桥接方案)。
+
+- V1.10.4纯Python交互控制台已163发送UID1321041310，源码28dfb009；8回环/7真实检查，运行只需一个.py。原Python库不修改，无CS/SDK，QA待回传。[回执](../test-results/qa-V1.10.4-send-20261201.json)。

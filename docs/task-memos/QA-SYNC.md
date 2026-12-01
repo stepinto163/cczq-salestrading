@@ -375,3 +375,13 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 实际验证：10单元；真实只读10检查；ZIP解压后复测通过。增量test_client.py/test_live.py及运行/配置说明随包，无前端源码/凭据/完整测试集。
 - 状态：本地完成、SMTP已发送、收件UID 1321041309；QA合入/执行/验收无回执；服务部署不适用。产品V1.10.2回传1306尚待独立审查，不据标题判定全部验收。
 - [包核对](../test-results/qa-V1.10.3-package-20261201.json)、[发送回执](../test-results/qa-V1.10.3-send-20261201.json)、[解包运行](../test-results/ficc-api-client-packaged-20261201.json)。
+
+
+## 2026-12-01 V1.10.4纯Python控制台已发送
+
+- 前序V1.10.3/UID1321041309保留；用户要求单文件交互且复用已有Python Gateway API。新包完整ficc_console.py、两份增量Python测试、说明与验证，不含CS/DLL/EXE，其他本次授权变更无遗漏；元数据明确延期。
+- 主仓codex/topic-payload-intake-20261117，基线60c7ea5d→目标28dfb009；原共享库仅读取，来源hash见说明。
+- 包cgws-salestrading-backend-V1.10.4-20261201.zip；SHA256 `5f1ac67e3a9cbee9640c5eaf3f889570560152e2f9bfc22c1a3f7df095c261cd`；15848字节，6文件+manifest，逐文件hash验证。
+- 8回环测试+7真实只读检查通过，真实在空目录仅单脚本运行；Windows已测，TLS/其他OS未验；无产品全业务验收声明。
+- 本地完成/163已发送UID1321041310；QA合入/执行/验收待回传，服务部署不适用。附增量脚本、Python3.9+标准库/连接配置说明，不发整套测试集或账号。
+- [回执](../test-results/qa-V1.10.4-send-20261201.json)、[包](../test-results/qa-V1.10.4-package-20261201.json)。
