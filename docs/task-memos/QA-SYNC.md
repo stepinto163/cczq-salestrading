@@ -303,3 +303,11 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 包含完整新服务及三组件增量、QA26c25ca补丁来源、测试/证据/配置/同事客户端说明；无前端/Core改动、凭据或JAR，不覆盖原STC Base。补丁在48330d76基线逐一试应用并核对最终源码；首轮git archive继承Windows autocrlf造成试应用失败，显式禁用转换重建临时校验后通过。最终ZIP逐文件SHA256核对通过；已发送文件不覆盖。
 - 启动负例已验证退出1及控制台/文件堆栈；后续正常刷新持续通过（发送时已七轮），不属于压力/长期稳定性验收。包内证据保留先前已核实三轮。
 - 待QA真实估值正例、Jenkins、数据范围/脏数据、客户端缓存/UI；候选身份不变。V1.9.1/2/3前序交付不被替代，Parser Jenkins回传及用户延期/暂停事项继续保留。
+
+
+## V1.10.0 ATS/GW配置说明遗漏补正
+
+- 用户询问后复核：原包写了共享ATS自动注册，但未明确GW的RequestService；本机GW事先已有FiccBaseSvr，因此474接口检查不证明QA部署配置齐全。register-service.py只更新当前ATS_ROOT，不更新GW XML/其他机器配置。修正此前可能给人“全部自动配置已齐备”的印象。
+- 查看本地GW CedaProxy/CedaApi源码：主节点按RequestService建连接，子节点按node_server_*.xml的Servers建连接；FiccBase只请求响应，无新增订阅。ATSROOTConfig启动静态读共享文件，需要安排GW重启。QA实际GW版本/模板/子节点路径未获证实，不伪称QA已改。
+- 新增docs/QA-FiccBaseSvr-ATS与GW配置补充-V1.10.0.md，明确键名、文件生效位置、保留旧Base、主/子节点、流水线生成及验收步骤。文档已163发送UID1321041299，回执qa-ficc-gw-addendum-20261201.json；要求QA回传GW部署模板和diff，自动化缺口待闭环。
+- 文档补充，无产品代码/环境修改、无新源码包，V1.10.0原zip/hash保持；无新增运行测试，依据源码与既有本机生效配置核对。QA合并/部署/验收未知。

@@ -552,3 +552,5 @@
 - 12月1日独立FiccBaseSvr：实现95521e3，QA26c25ca原文件/测试合入；消费者f06096c0，37+18组件测试、474真实GW检查、三轮刷新通过；V1.10.0候选待发送，真实估值QA/UI/Jenkins未验。[记录](2026-12-01.md#独立ficcbasesvr完成实现及qa补丁审查候选v1100)、[说明](../QA-FiccBaseSvr独立服务-V1.10.0.md)。
 
 - V1.10.0已163发送UID1321041298：独立新服务061413b/消费者1e59bc2，含QA26c25ca修复；37+18组件、474真实接口检查，QA/UI/Jenkins待验。[回执](../test-results/qa-V1.10.0-send-20261201.json)、[台账](QA-SYNC.md#v1100候选源码已发送qa)。
+
+- V1.10.0配置补正已发UID1321041299：原说明遗漏GW RequestService，本机预配置不代表QA已配置；ATS仅单机自动更新，QA GW模板/子节点待核。[补充](../QA-FiccBaseSvr-ATS与GW配置补充-V1.10.0.md)。
