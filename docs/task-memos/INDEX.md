@@ -565,3 +565,8 @@
 
 
 - 客户端适配更正已发UID1321041301：资料路由硬编码BaseSvr、未读BaseService配置；需同事接收showTenor/dataVendor并停止DM期限重算。未改前端/未验UI。[更正](../QA-FiccBaseSvr客户端适配更正-20261201.md)。
+
+
+- 12月1日V1.10.2两项修复：Base五DM属性恢复、Quote历史DM期限冻结；41+3+18组件和142真实接口通过，增量Python随包，UI/QA待验。跨仓入口与待办见[记录](2026-12-01.md#v1102-两项后端退化修复与增量python交付)。
+
+- V1.10.2两组件修复及增量Python已163发送UID1321041305，Base c6b62d5/Quote 26fe79b2；41+3+18组件、142真实接口通过，QA/UI待验。[回执](../test-results/qa-V1.10.2-send-20261201.json)、[台账](QA-SYNC.md)。

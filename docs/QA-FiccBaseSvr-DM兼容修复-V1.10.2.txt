@@ -1,0 +1,57 @@
+V1.10.2：FiccBaseSvr DM属性恢复与QuoteSvr历史期限修复
+
+前序交付：V1.10.1（测试补充）；服务源码前置：V1.10.0。
+本包为增量，不能在未合入V1.10.0的旧STC BaseSvr上直接应用。
+不覆盖原STC BaseSvr；不包含前端代码、共享Core修改或生产环境部署。
+
+一、更新内容
+1. FiccBaseSvr恢复couponFrequency（付息频率）、couponType（计息方式）、rateIndex（浮息基准）、ownershipType（企业性质）、isMortgage（既有协议的可质押标记）。
+   来源均为DM onshore_bond_filter：interest_payment_frequency、coupon_rate_v3_filter_type、business_filter_nature、pledge_status。
+   枚举同当前BondSearch Core默认映射；缺失/未知枚举保持空，isMortgage缺失按Core约定false。无STC补值。
+2. QuoteSvr历史资料捕获保留dataVendor；DM的remainingYears/showTenor和空值直接冻结，不能按最终到期日重新算成另一种期限。
+   非DM保持旧算法；本修复不把已经保存的历史改成当前资料。QA旧测试历史若仍有错误值，不代表新建链路失败，应以本次脚本创建的报价核对。
+3. 修正FiccBaseSvr README：现有客户端资料路由硬编码BaseSvr，仅改配置不足。之前邮件1321041301中的前端路由、showTenor/dataVendor、停止DM期限重算要求仍有效，由同事处理。
+
+二、合并及部署
+FiccBaseSvr：codex/ficc-base-dm-20261201，基线061413b，目标以manifest为准。
+QuoteSvr：codex/qa-return-20261125，消费者基线1e59bc2，目标以manifest为准。
+补丁均相对各组件工程根目录；先git apply --check，再应用。changed目录提供对应最终文件供核对，不是完整工程。
+patches/cgws-app-salestrading-ficcbasesvr.patch应用到新FiccBaseSvr工程。
+patches/cgws-ficc-saletrading-quotesvr.patch应用到QuoteSvr工程。
+QA若已有额外提交，应逐项合并，不用旧完整源码覆盖。保持QA自己的分支历史。
+同本次源码提供Java测试；两组件源码变化均已纳入，不遗漏Base。
+
+沿用既有Jenkins/Salt部署流程。本次无新增服务配置、端口或数据库迁移。
+先部署并等待FiccBaseSvr资料READY，再部署QuoteSvr；避免Base离线时启动Quote导致初始化失败。
+Common/NotificationSvr/Core本次无源码变化，继续使用V1.10.0已适配的消费者依赖。
+ATS/GW仍按V1.10.0配置补充1321041299执行；本包不表示QA实际模板已验收。
+
+三、必须随代码交付的增量Python测试
+新增tests/ficc_base_dm_compat_regression.py。复制到V1.10.1测试环境headless-tests根目录。
+复用已有cgws_ficc_tests/database.py、transport.py、psycopg2及编译好的GatewayBridge；无需重发/重建全套。
+完整说明见tests/README-ficc-base.md的V1.10.2节。
+原V1.10.1配置仅有DM连接，本次需增加databases.ficc（dsn和schema，同DM结构）及顶层allowWrites=true。
+业务库连接只读查询quotes、quote_history_daily；写入由真实网关测试账户执行。不上传配置文件、密码或授权码。
+
+执行：
+python -X utf8 ficc_base_dm_compat_regression.py --config config.local.json --report reports/ficc-base-dm-compat-run1.json
+
+脚本最多创建一条已确认报价：五只DM实际样本验证五字段，再选择无有效报价的含权样本，创建→历史表→历史查询→Refer→Delete。
+请使用测试账号，运行时不要同时录入所选测试券；必须有有效CRM机构/联系人。无合适样本明确报错，不造DM数据、不跳过后声称通过。
+默认五券可用ficcBaseSampleSecurityIds替换为QA实际存在样本，须包含至少一只含权且当前无ACTIVE报价。
+Delete为业务软删除，审计保留；报告含本次唯一clientQuoteId/quoteId。失败先检查cleanupDeleted/cleanupError并核实清理，不要无条件反复重跑。已有报告路径拒绝覆盖。
+成功为退出0且passed=true、cleanupDeleted=true。请回传报告、实际服务提交/构建号及失败摘要。
+
+四、实际验证及验收边界
+本机FiccBaseSvr41、QuoteSvr3、Common18组件测试全部通过；新增真实接口142检查通过，测试报价已删除。
+覆盖真实DM→FiccBaseSvr分页→QuoteSvr资料→确认报价→历史数据库/查询接口→Refer冻结，未手工预补字段。
+本机DM 137D文本只是已有源数据；检查目标是忠实传递，不声称它是QA当日正确天数。
+前一版QA回邮1321041303的两份481检查报告已核对，但未覆盖本次历史保存，不能代替本脚本。
+客户端缓存/页面、QA此次构建部署和新版本回归尚未完成，仍为待QA验收的候选源码。
+
+五、继续保留的审查待办
+issuerType的DM映射尚未明确；pinyin_full供数、年度评级大表普通刷新耗时、重复券码选择与券集合差异仍待QA核查，不猜测改动，不把本次五字段恢复称为全部零退化。
+客户端路由/DM期限按既有同事要求修复并验缓存/页面；Parser实际Jenkins文件仍待QA回传。
+ownerUserName延期、文本实验暂停；V1.9.x此前包保留原版本/哈希，不用本包覆盖历史交付。
+
+请回复：两组件合并提交、构建/部署版本、本次Python结果、同事客户端适配及页面结果，以及上述未完事项进展。
