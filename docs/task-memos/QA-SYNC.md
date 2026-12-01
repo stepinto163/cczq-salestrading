@@ -356,3 +356,12 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - FiccBaseSvr c6b62d5（基线061413b）；QuoteSvr 26fe79b2（基线1e59bc2）；增量Python/规则/说明2ca4e54e。两组件补丁在各基线试应用成功并逐文件字节核对，ZIP逐项hash通过。既有CRLF文件在git diff --check被报告行尾空白，未做无关全文件换行改写；补丁原始字节核对通过。
 - 163 SMTP接受并核实收件UID1321041305；两组件状态“本地完成、已发送”，尚无QA合并/部署/验收回执。回执docs/test-results/qa-V1.10.2-send-20261201.json，包校验qa-V1.10.2-package-20261201.json。
 - 附本次新增Python脚本及运行/依赖/只读数据库与网关写入配置说明、41+3+18组件和142真实接口证据，不发送完整套件/前端代码/凭据。脚本依赖V1.10.1环境，服务依赖V1.10.0；客户端/UI及其他审查待办继续保留。
+
+
+## 2026-12-01 过滤协议文档同步（截至V1.10.2）
+
+- 组件：前后端过滤协议、BondSearch Core接口、85字段逐项对照；仅文档，不是新服务版本。后端26fe79b2/Base c6b62d5/客户端fb9cbf8d6。
+- 包：cgws-salestrading-filter-protocols-20261201.zip；SHA256 `8efe5669944425e1b051203c3df7f3b9ee804aeb959546895fcd6b0c52669a8c`。
+- 状态：本地文档完成；已163发送UID1321041307；QA已确认/部署/验收均无新增证据。
+- 实际校验：6请求参数、85字段覆盖、28链接；未运行真实接口/UI，本轮不涉及代码更新及新增Python测试交付。既有V1.10.2测试脚本仍有效。
+- 回执：[qa-filter-protocol-docs-20261201.json](../test-results/qa-filter-protocol-docs-20261201.json)；详情：[协议入口](../protocols/filter/README.md)。

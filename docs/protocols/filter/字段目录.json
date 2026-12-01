@@ -1,0 +1,3191 @@
+{
+  "date": "2026-12-01",
+  "backendCommit": "26fe79b2ec76d6f802759a8398724e4d7bd469f3",
+  "clientCommit": "fb9cbf8d637c1fd73181d1ec9bcdc82d4af473ae",
+  "upstreamDeclaredCommit": "184a10cfa12a55296bf3c15f2490f1287db297eb",
+  "upstreamImportCommit": "4ed03affac6ef5df3bb7c10064e6562d9c242cb4",
+  "fieldCount": 85,
+  "coreFieldCount": 60,
+  "validation": "源码/现编译目录与示例静态校验；非本轮端到端",
+  "fields": [
+    {
+      "field": "bidOfferSpread",
+      "label": "Bid-Ofr",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "BOOK",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "目录声明BOOK；生产PriceBook/QuoteFilterValues未找到Bid/Ofr配对计算。不得将目录enabled=true当作已实现。"
+    },
+    {
+      "field": "isHighYield",
+      "label": "高收益债",
+      "group": "债券",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "目录有，Core缺实现",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "目录SECURITY，但Core未注册；转入Core后无命中，不能视为已支持。"
+    },
+    {
+      "field": "isPreListing",
+      "label": "一级半",
+      "group": "债券",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "BOOL",
+      "coreOperators": "EQ / EXISTS",
+      "source": "onshore_bond_filter.issue_status，比较码值",
+      "note": "Core判断issue_status==0；通用intOf缺失转0，因此缺失也判true，与一般布尔缺失false不同。"
+    },
+    {
+      "field": "outstandingAmount",
+      "label": "债券余额（亿）",
+      "group": "债券",
+      "type": "decimal",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "RANGE",
+      "coreOperators": "EQ / GT / GTE / LT / LTE / BETWEEN / EXISTS",
+      "source": "onshore_bond_filter.bond_balance",
+      "note": "Core bond_balance，接口标注亿元；不同于Base三规模万元字段，不能直接复用数字。"
+    },
+    {
+      "field": "regionCategory",
+      "label": "地区分类",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "GOOD",
+          "label": "好地区"
+        },
+        {
+          "value": "AVERAGE",
+          "label": "中部地区"
+        },
+        {
+          "value": "WEAK",
+          "label": "弱地区"
+        },
+        {
+          "value": "POOR",
+          "label": "差地区"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "发行人省市行政码 + regioncategory.rules；市优先；兵团另有规则",
+      "note": "GOOD/AVERAGE/WEAK/POOR是业务地区分类，不能当省市区行政码。"
+    },
+    {
+      "field": "localGovernmentRegion",
+      "label": "地方债地区",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "110000",
+          "label": "北京市"
+        },
+        {
+          "value": "120000",
+          "label": "天津市"
+        },
+        {
+          "value": "130000",
+          "label": "河北省"
+        },
+        {
+          "value": "140000",
+          "label": "山西省"
+        },
+        {
+          "value": "150000",
+          "label": "内蒙古自治区"
+        },
+        {
+          "value": "210000",
+          "label": "辽宁省"
+        },
+        {
+          "value": "220000",
+          "label": "吉林省"
+        },
+        {
+          "value": "230000",
+          "label": "黑龙江省"
+        },
+        {
+          "value": "310000",
+          "label": "上海市"
+        },
+        {
+          "value": "320000",
+          "label": "江苏省"
+        },
+        {
+          "value": "330000",
+          "label": "浙江省"
+        },
+        {
+          "value": "340000",
+          "label": "安徽省"
+        },
+        {
+          "value": "350000",
+          "label": "福建省"
+        },
+        {
+          "value": "360000",
+          "label": "江西省"
+        },
+        {
+          "value": "370000",
+          "label": "山东省"
+        },
+        {
+          "value": "410000",
+          "label": "河南省"
+        },
+        {
+          "value": "420000",
+          "label": "湖北省"
+        },
+        {
+          "value": "430000",
+          "label": "湖南省"
+        },
+        {
+          "value": "440000",
+          "label": "广东省"
+        },
+        {
+          "value": "450000",
+          "label": "广西壮族自治区"
+        },
+        {
+          "value": "460000",
+          "label": "海南省"
+        },
+        {
+          "value": "500000",
+          "label": "重庆市"
+        },
+        {
+          "value": "510000",
+          "label": "四川省"
+        },
+        {
+          "value": "520000",
+          "label": "贵州省"
+        },
+        {
+          "value": "530000",
+          "label": "云南省"
+        },
+        {
+          "value": "540000",
+          "label": "西藏自治区"
+        },
+        {
+          "value": "610000",
+          "label": "陕西省"
+        },
+        {
+          "value": "620000",
+          "label": "甘肃省"
+        },
+        {
+          "value": "630000",
+          "label": "青海省"
+        },
+        {
+          "value": "640000",
+          "label": "宁夏回族自治区"
+        },
+        {
+          "value": "650000",
+          "label": "新疆维吾尔自治区"
+        }
+      ],
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "仅bondSubtype=LGB复制region，否则缺失",
+      "note": ""
+    },
+    {
+      "field": "searchText",
+      "label": "综合搜索",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "CONTAINS",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "行情/管理顶部综合搜索→CONTAINS",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": "TEXT",
+      "coreOperators": "EQ / IN / CONTAINS / EXISTS",
+      "source": "Core文本：券码、券简称、发行人简称拼接",
+      "note": ""
+    },
+    {
+      "field": "bondSearchText",
+      "label": "代码或名称",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "CONTAINS"
+      ],
+      "enabled": true,
+      "client": "今日/历史：代码名称框→CONTAINS",
+      "execution": "FICC文本目录→券/归属人集合",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "institutionName",
+      "label": "报价机构",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "CONTAINS",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "今日/历史：机构框→CONTAINS",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "ownerSearchText",
+      "label": "长城交易员",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "CONTAINS"
+      ],
+      "enabled": true,
+      "client": "今日/历史：长城交易员→CONTAINS（可匹配多人）",
+      "execution": "FICC文本目录→券/归属人集合",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "bidCleanPriceSpread",
+      "label": "Bid净价-中债净价",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "Bid-中债在净价模式转换到此字段",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "仅净价报价：报价净价-中债净价，价格差，不乘100。"
+    },
+    {
+      "field": "offerCleanPriceSpread",
+      "label": "中债净价-Ofr净价",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "中债-Ofr在净价模式转换到此字段",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "仅净价报价：中债净价-报价净价，价格差，不乘100。"
+    },
+    {
+      "field": "valuationCleanPrice",
+      "label": "中债净价估值",
+      "group": "债券",
+      "type": "decimal",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "中债估值在净价模式转换到此字段",
+      "execution": "FICC适配→Core",
+      "coreKind": "RANGE",
+      "coreOperators": "EQ / GT / GTE / LT / LTE / BETWEEN / EXISTS",
+      "source": "onshore_bond_filter.cb_net_price",
+      "note": "筛选为Core宽表cb_net_price；报价价差使用Base现值，不能仅因同供应商就认定同一时点。"
+    },
+    {
+      "field": "isTaxExempt",
+      "label": "是否免税",
+      "group": "债券",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "利率、提醒/管理；单选→EQ布尔",
+      "execution": "FICC适配→Core",
+      "coreKind": "BOOL",
+      "coreOperators": "EQ / EXISTS",
+      "source": "onshore_bond_filter.tax_free_status，比较码值",
+      "note": ""
+    },
+    {
+      "field": "couponFrequency",
+      "label": "付息方式",
+      "group": "条款",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "M1",
+          "label": "按月"
+        },
+        {
+          "value": "M3",
+          "label": "按季"
+        },
+        {
+          "value": "M6",
+          "label": "半年"
+        },
+        {
+          "value": "Y1",
+          "label": "按年"
+        },
+        {
+          "value": "Other",
+          "label": "其他"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.interest_payment_frequency",
+      "note": "源1/2/4/12→Y1/M6/M3/M1；当前映射不产Other。"
+    },
+    {
+      "field": "securityId",
+      "label": "债券代码",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "CONTAINS",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "securityName",
+      "label": "债券名称",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "CONTAINS",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "side",
+      "label": "买卖方向",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "1",
+          "label": "买入"
+        },
+        {
+          "value": "2",
+          "label": "卖出"
+        }
+      ],
+      "client": "方向按钮→IN",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "quoteType",
+      "label": "计价方式",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "1",
+          "label": "收益率"
+        },
+        {
+          "value": "2",
+          "label": "净价"
+        },
+        {
+          "value": "3",
+          "label": "全价"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "yieldType",
+      "label": "收益率类型",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "1",
+          "label": "到期"
+        },
+        {
+          "value": "2",
+          "label": "行权"
+        }
+      ],
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "price",
+      "label": "报价价格",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "quantity",
+      "label": "报价数量",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "settlType",
+      "label": "交割方式",
+      "group": "报价",
+      "type": "string",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "1",
+          "label": "T+0"
+        },
+        {
+          "value": "2",
+          "label": "T+1"
+        },
+        {
+          "value": "3",
+          "label": "T+2"
+        },
+        {
+          "value": "4",
+          "label": "T+3"
+        },
+        {
+          "value": "5",
+          "label": "T+4"
+        },
+        {
+          "value": "9",
+          "label": "T+5"
+        },
+        {
+          "value": "10",
+          "label": "T+6"
+        },
+        {
+          "value": "11",
+          "label": "T+7"
+        },
+        {
+          "value": "12",
+          "label": "T+8"
+        },
+        {
+          "value": "13",
+          "label": "T+9"
+        },
+        {
+          "value": "14",
+          "label": "T+10"
+        },
+        {
+          "value": "15",
+          "label": "T+11"
+        },
+        {
+          "value": "16",
+          "label": "T+12"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "字符串枚举；1=T+0、2=T+1、3=T+2、4=T+3、5=T+4、9=T+5…16=T+12。不可把编码当实际天数。"
+    },
+    {
+      "field": "urgent",
+      "label": "急",
+      "group": "报价",
+      "type": "boolean",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "行情急按钮→EQ true",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "recommended",
+      "label": "荐",
+      "group": "报价",
+      "type": "boolean",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "行情荐按钮→EQ true",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "whole",
+      "label": "整",
+      "group": "报价",
+      "type": "boolean",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "行情整按钮→EQ true",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "oco",
+      "label": "OCO",
+      "group": "报价",
+      "type": "boolean",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "packing",
+      "label": "打包",
+      "group": "报价",
+      "type": "boolean",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": ""
+    },
+    {
+      "field": "bidPrice",
+      "label": "Bid",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "只看Bid报价自身price，随quoteType为收益率/净价/全价；不是固定收益率。"
+    },
+    {
+      "field": "offerPrice",
+      "label": "Ofr",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "只看Ofr报价自身price；和bidPrice跨字段AND会要求同一条报价两方向，不能当价簿双边条件。"
+    },
+    {
+      "field": "bidQuantity",
+      "label": "Vol.Bid",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "Bid报价quantity；单位万，另一方向缺失。"
+    },
+    {
+      "field": "offerQuantity",
+      "label": "Vol.Ofr",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "Ofr报价quantity；单位万，另一方向缺失。"
+    },
+    {
+      "field": "bidValuationSpread",
+      "label": "Bid-中债",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "仅收益率报价且yieldType与估值口径一致：(报价收益率-中债)*100 BP。"
+    },
+    {
+      "field": "offerValuationSpread",
+      "label": "中债-Ofr",
+      "group": "报价",
+      "type": "decimal",
+      "scope": "ENTRY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": null,
+      "coreOperators": "不接此报价条件",
+      "source": "报价自身/当前资料/用户目录，见前后端协议",
+      "note": "仅收益率报价且口径一致：(中债-报价收益率)*100 BP。"
+    },
+    {
+      "field": "bondSubtype",
+      "label": "细分券种",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "National",
+          "label": "国债"
+        },
+        {
+          "value": "CDB",
+          "label": "国开"
+        },
+        {
+          "value": "AGB",
+          "label": "农发"
+        },
+        {
+          "value": "NEB",
+          "label": "口行"
+        },
+        {
+          "value": "LGB",
+          "label": "地方债"
+        },
+        {
+          "value": "CP",
+          "label": "短融"
+        },
+        {
+          "value": "MTN",
+          "label": "中票"
+        },
+        {
+          "value": "EnterpriseBond",
+          "label": "企业债"
+        },
+        {
+          "value": "CorporatebBonds",
+          "label": "公司债"
+        },
+        {
+          "value": "PPN",
+          "label": "PPN"
+        },
+        {
+          "value": "ABS",
+          "label": "ABS"
+        },
+        {
+          "value": "NCD",
+          "label": "NCD"
+        },
+        {
+          "value": "Other",
+          "label": "其他"
+        },
+        {
+          "value": "FINANCIAL_BOND",
+          "label": "金融债"
+        },
+        {
+          "value": "CONVERTIBLE_BOND",
+          "label": "可转债"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.bond_filter_type，规范码映射",
+      "note": ""
+    },
+    {
+      "field": "productType",
+      "label": "产品分类",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "RATE",
+          "label": "利率债"
+        },
+        {
+          "value": "CREDIT",
+          "label": "信用债"
+        },
+        {
+          "value": "NCD",
+          "label": "NCD"
+        }
+      ],
+      "client": "提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.bond_filter_type，规范码映射",
+      "note": ""
+    },
+    {
+      "field": "hotTags",
+      "label": "热门标签",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "SJZ",
+          "label": "商金债"
+        },
+        {
+          "value": "YHEJ",
+          "label": "银行二级"
+        },
+        {
+          "value": "YHYX",
+          "label": "银行永续"
+        },
+        {
+          "value": "POLICY_BANK_SUBORDINATED",
+          "label": "政策性次级"
+        },
+        {
+          "value": "BXCJ",
+          "label": "保险次级"
+        },
+        {
+          "value": "SECURITIES_COMPANY_BOND",
+          "label": "券商债"
+        },
+        {
+          "value": "INSURANCE_BOND",
+          "label": "保险债"
+        },
+        {
+          "value": "TD",
+          "label": "铁道债"
+        },
+        {
+          "value": "PLEDGEABLE",
+          "label": "可质押"
+        },
+        {
+          "value": "CROSS_MARKET",
+          "label": "跨市场"
+        },
+        {
+          "value": "CTZ",
+          "label": "城投"
+        },
+        {
+          "value": "DC",
+          "label": "房地产"
+        },
+        {
+          "value": "OVERCAPACITY",
+          "label": "产能过剩"
+        },
+        {
+          "value": "UTILITIES",
+          "label": "公用事业"
+        },
+        {
+          "value": "LISTED_COMPANY",
+          "label": "上市公司"
+        },
+        {
+          "value": "KC",
+          "label": "科创债"
+        },
+        {
+          "value": "TLAC",
+          "label": "TLAC债"
+        },
+        {
+          "value": "NEWLY_LISTED",
+          "label": "新上市"
+        },
+        {
+          "value": "EXCLUDE_HOLIDAYS",
+          "label": "不含假期"
+        },
+        {
+          "value": "LZ",
+          "label": "绿色债"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "hottags.<列>=标签配置；对应源列值为1的标签集合",
+      "note": ""
+    },
+    {
+      "field": "ncdType",
+      "label": "NCD类型",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "STATE_OWNED",
+          "label": "国有"
+        },
+        {
+          "value": "JOINT_STOCK",
+          "label": "股份"
+        },
+        {
+          "value": "CITY_COMMERCIAL",
+          "label": "城商"
+        },
+        {
+          "value": "RURAL_COMMERCIAL",
+          "label": "农商"
+        },
+        {
+          "value": "FOREIGN",
+          "label": "外资"
+        },
+        {
+          "value": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.ncd_type",
+      "note": "Core默认2/3/4/5/8映射；两服务另配999→OTHER；1001/缺失不归其他。"
+    },
+    {
+      "field": "remainingYears",
+      "label": "剩余期限",
+      "group": "债券",
+      "type": "decimal",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；标签/自定义→LT、GT、BETWEEN、GTE、LTE；年单位",
+      "execution": "FICC本地报价/资料比较",
+      "coreKind": "RANGE",
+      "coreOperators": "EQ / GT / GTE / LT / LTE / BETWEEN / EXISTS",
+      "source": "onshore_bond_filter.remaining_tenor_day / 365",
+      "note": "FICC刻意留本地比较，当前DM来源取Base剩余天数/365；Core自身也有同公式字段，但快照刷新时点不同。代码旧注释“按当前日”不代表现DM路径。"
+    },
+    {
+      "field": "termBucket",
+      "label": "期限档",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "Y0_1",
+          "label": "1年内"
+        },
+        {
+          "value": "Y1_3",
+          "label": "1-3年"
+        },
+        {
+          "value": "Y3_5",
+          "label": "3-5年"
+        },
+        {
+          "value": "Y5_7",
+          "label": "5-7年"
+        },
+        {
+          "value": "Y7_10",
+          "label": "7-10年"
+        },
+        {
+          "value": "Y10_15",
+          "label": "10-15年"
+        },
+        {
+          "value": "Y15_20",
+          "label": "15-20年"
+        },
+        {
+          "value": "Y20_25",
+          "label": "20-25年"
+        },
+        {
+          "value": "Y25_30",
+          "label": "25-30年"
+        },
+        {
+          "value": "Y30P",
+          "label": "30年以上"
+        }
+      ],
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "remainingYears + term.bucket.bands派生",
+      "note": "Core配置分档；不是当前客户端remainingYears标签协议，不自动替换。"
+    },
+    {
+      "field": "issuerName",
+      "label": "发行人",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "CONTAINS",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；文本→CONTAINS",
+      "execution": "FICC适配→Core",
+      "coreKind": "TEXT",
+      "coreOperators": "EQ / IN / CONTAINS / EXISTS",
+      "source": "本机集成版：onshore_bond_filter.com_short_name",
+      "note": "当前Core只读发行人简称；Base可显示全称，整段全称CONTAINS可能不命中。QA原版184a10c的全称改动未整体合入。"
+    },
+    {
+      "field": "listingStatus",
+      "label": "债券上市状态",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "SS",
+          "label": "上市"
+        },
+        {
+          "value": "NOTSS",
+          "label": "非上市"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.listed_status",
+      "note": ""
+    },
+    {
+      "field": "issueMethod",
+      "label": "发行方式",
+      "group": "债券",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "GM",
+          "label": "公募"
+        },
+        {
+          "value": "XGM",
+          "label": "小公募"
+        },
+        {
+          "value": "SM",
+          "label": "私募"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.bond_offering_type",
+      "note": ""
+    },
+    {
+      "field": "valuationYield",
+      "label": "中债估值",
+      "group": "债券",
+      "type": "decimal",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC适配→Core",
+      "coreKind": "RANGE",
+      "coreOperators": "EQ / GT / GTE / LT / LTE / BETWEEN / EXISTS",
+      "source": "onshore_bond_filter.cb_ytm",
+      "note": "筛选为Core宽表cb_ytm；显示为Base中债估值来源，刷新频率/到期行权口径仍需区分。"
+    },
+    {
+      "field": "csiValuationYield",
+      "label": "中证估值",
+      "group": "债券",
+      "type": "decimal",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC适配→Core",
+      "coreKind": "RANGE",
+      "coreOperators": "EQ / GT / GTE / LT / LTE / BETWEEN / EXISTS",
+      "source": "onshore_bond_filter.cs_ytm",
+      "note": "筛选为Core宽表cs_ytm；显示为Base中证估值路径，来源时点/口径不强制相同。"
+    },
+    {
+      "field": "couponRate",
+      "label": "票面利率",
+      "group": "债券",
+      "type": "decimal",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；输入→BETWEEN/GTE/LTE",
+      "execution": "FICC适配→Core",
+      "coreKind": "RANGE",
+      "coreOperators": "EQ / GT / GTE / LT / LTE / BETWEEN / EXISTS",
+      "source": "onshore_bond_filter.latest_coupon_rate",
+      "note": ""
+    },
+    {
+      "field": "liquidityGrade",
+      "label": "债券流动性",
+      "group": "流动性",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "S",
+          "label": "S"
+        },
+        {
+          "value": "A",
+          "label": "A"
+        },
+        {
+          "value": "B",
+          "label": "B"
+        },
+        {
+          "value": "C",
+          "label": "C"
+        },
+        {
+          "value": "D",
+          "label": "D"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "liquidity_score + liquidity.grade.bands派生",
+      "note": "服务配置按评分生成S/A/B/C/D；缺配置全为空，需刷新快照后生效。"
+    },
+    {
+      "field": "marketMakerTags",
+      "label": "做市标的",
+      "group": "流动性",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "SSE_CREDIT",
+          "label": "上证信用"
+        },
+        {
+          "value": "SZSE_CREDIT",
+          "label": "深证信用"
+        },
+        {
+          "value": "SSE_RATE",
+          "label": "上证利率"
+        },
+        {
+          "value": "SZSE_RATE",
+          "label": "深证利率"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.market_maker",
+      "note": ""
+    },
+    {
+      "field": "liquidityScore",
+      "label": "流动性评分",
+      "group": "流动性",
+      "type": "decimal",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "RANGE",
+      "coreOperators": "EQ / GT / GTE / LT / LTE / BETWEEN / EXISTS",
+      "source": "onshore_bond_filter.liquidity_score",
+      "note": ""
+    },
+    {
+      "field": "listedMarket",
+      "label": "交易场所",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "CIB",
+          "label": "银行间"
+        },
+        {
+          "value": "SSE",
+          "label": "上交所"
+        },
+        {
+          "value": "SZSE",
+          "label": "深交所"
+        },
+        {
+          "value": "BSE",
+          "label": "北交所"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.second_market",
+      "note": ""
+    },
+    {
+      "field": "issuerId",
+      "label": "发行人代码",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "CONTAINS",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.com_uni_code转文本；0→空",
+      "note": "Core为ENUM，只精确EQ/IN/EXISTS；Common文本目录还宣告CONTAINS，但Core枚举执行器不处理。"
+    },
+    {
+      "field": "issuerType",
+      "label": "发行人类型",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "GOVERNMENT",
+          "label": "政府"
+        },
+        {
+          "value": "POLICY_BANK",
+          "label": "政策银行"
+        },
+        {
+          "value": "CORPORATE",
+          "label": "企业"
+        },
+        {
+          "value": "COMMERCIAL_BANK",
+          "label": "商业银行"
+        },
+        {
+          "value": "SECURITIES_COMPANY",
+          "label": "证券公司"
+        },
+        {
+          "value": "INSURANCE_COMPANY",
+          "label": "保险公司"
+        },
+        {
+          "value": "OTHER_FINANCIAL",
+          "label": "其他金融机构"
+        },
+        {
+          "value": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "client": "提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "券种→银行类型/标签→保险/券商/其他金融→企业，优先级派生",
+      "note": ""
+    },
+    {
+      "field": "bankType",
+      "label": "银行业",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "GF",
+          "label": "股份制"
+        },
+        {
+          "value": "CS",
+          "label": "城商行"
+        },
+        {
+          "value": "NS",
+          "label": "农商行"
+        },
+        {
+          "value": "STATE_OWNED",
+          "label": "国有行"
+        },
+        {
+          "value": "FOREIGN",
+          "label": "外资行"
+        },
+        {
+          "value": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.bank_type",
+      "note": ""
+    },
+    {
+      "field": "industry",
+      "label": "行业",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "110000",
+          "label": "农林牧渔"
+        },
+        {
+          "value": "210000",
+          "label": "采掘"
+        },
+        {
+          "value": "220000",
+          "label": "化工"
+        },
+        {
+          "value": "230000",
+          "label": "钢铁"
+        },
+        {
+          "value": "240000",
+          "label": "有色金属"
+        },
+        {
+          "value": "270000",
+          "label": "电子"
+        },
+        {
+          "value": "280000",
+          "label": "汽车"
+        },
+        {
+          "value": "330000",
+          "label": "家用电器"
+        },
+        {
+          "value": "340000",
+          "label": "食品饮料"
+        },
+        {
+          "value": "350000",
+          "label": "纺织服装"
+        },
+        {
+          "value": "360000",
+          "label": "轻工制造"
+        },
+        {
+          "value": "370000",
+          "label": "医药生物"
+        },
+        {
+          "value": "410000",
+          "label": "公用事业"
+        },
+        {
+          "value": "420000",
+          "label": "交通运输"
+        },
+        {
+          "value": "430000",
+          "label": "房地产"
+        },
+        {
+          "value": "450000",
+          "label": "商业贸易"
+        },
+        {
+          "value": "460000",
+          "label": "休闲服务"
+        },
+        {
+          "value": "480000",
+          "label": "银行"
+        },
+        {
+          "value": "490000",
+          "label": "非银金融"
+        },
+        {
+          "value": "510000",
+          "label": "综合"
+        },
+        {
+          "value": "610000",
+          "label": "建筑材料"
+        },
+        {
+          "value": "620000",
+          "label": "建筑装饰"
+        },
+        {
+          "value": "630000",
+          "label": "电气设备"
+        },
+        {
+          "value": "640000",
+          "label": "机械设备"
+        },
+        {
+          "value": "650000",
+          "label": "国防军工"
+        },
+        {
+          "value": "710000",
+          "label": "计算机"
+        },
+        {
+          "value": "720000",
+          "label": "传媒"
+        },
+        {
+          "value": "730000",
+          "label": "通信"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.indu_level1_code",
+      "note": ""
+    },
+    {
+      "field": "ownershipType",
+      "label": "企业性质",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "YQ",
+          "label": "央企"
+        },
+        {
+          "value": "GQ",
+          "label": "国企"
+        },
+        {
+          "value": "MQ",
+          "label": "民企"
+        },
+        {
+          "value": "Other",
+          "label": "其他"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.business_filter_nature",
+      "note": ""
+    },
+    {
+      "field": "guaranteeType",
+      "label": "担保",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "YDB",
+          "label": "有担保"
+        },
+        {
+          "value": "WDB",
+          "label": "无担保"
+        },
+        {
+          "value": "NATIONAL_GUARANTEE",
+          "label": "全国性担保"
+        },
+        {
+          "value": "LOCAL_GUARANTEE",
+          "label": "地方性担保"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.guaranteed_status",
+      "note": "规范码含全国/地方担保，但当前默认映射只产YDB/WDB，选项不保证有源数据。"
+    },
+    {
+      "field": "guarantorName",
+      "label": "担保人",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "CONTAINS",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、提醒/管理；文本→CONTAINS",
+      "execution": "FICC适配→Core",
+      "coreKind": "TEXT",
+      "coreOperators": "EQ / IN / CONTAINS / EXISTS",
+      "source": "onshore_bond_filter.guarantor_full_name；占位符→空",
+      "note": ""
+    },
+    {
+      "field": "issuerRating",
+      "label": "主体评级",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "AAA",
+          "label": "AAA"
+        },
+        {
+          "value": "AA+",
+          "label": "AA+"
+        },
+        {
+          "value": "AA",
+          "label": "AA"
+        },
+        {
+          "value": "AA-",
+          "label": "AA-"
+        },
+        {
+          "value": "A+",
+          "label": "A+"
+        },
+        {
+          "value": "A",
+          "label": "A"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.com_ext_rating_filter_mapping",
+      "note": "筛选用DM宽表归类码；展示可为Base完整评级原文。字典含A，不代表当前源映射必有A。"
+    },
+    {
+      "field": "issuerCbrRating",
+      "label": "中债资信",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "AAA+",
+          "label": "AAA+"
+        },
+        {
+          "value": "AAA",
+          "label": "AAA"
+        },
+        {
+          "value": "AAA-",
+          "label": "AAA-"
+        },
+        {
+          "value": "AA+",
+          "label": "AA+"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.cbr_com_rating_mapping",
+      "note": ""
+    },
+    {
+      "field": "ratingOutlook",
+      "label": "评级展望",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "POSITIVE",
+          "label": "正面"
+        },
+        {
+          "value": "STABLE",
+          "label": "稳定"
+        },
+        {
+          "value": "WATCH",
+          "label": "观察"
+        },
+        {
+          "value": "NEGATIVE",
+          "label": "负面"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "bond_rating最新rating_outlook（同bond_uni_code）；规范码映射",
+      "note": "源1正面、2稳定、3负面、4/5/6观察；7/8缺失。"
+    },
+    {
+      "field": "bondRating",
+      "label": "债项评级",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "AAA",
+          "label": "AAA"
+        },
+        {
+          "value": "A-1",
+          "label": "A-1"
+        },
+        {
+          "value": "AA+",
+          "label": "AA+"
+        },
+        {
+          "value": "AA",
+          "label": "AA"
+        },
+        {
+          "value": "AA-",
+          "label": "AA-"
+        },
+        {
+          "value": "A+",
+          "label": "A+"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.bond_ext_rating_filter_mapping",
+      "note": "筛选字典含A-1；Core当前1..5映射不产A-1。展示原文可有更丰富评级，不能删掉展示值。"
+    },
+    {
+      "field": "bondCbrRating",
+      "label": "中债隐含",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "AAA+",
+          "label": "AAA+"
+        },
+        {
+          "value": "AAA",
+          "label": "AAA"
+        },
+        {
+          "value": "AAA-",
+          "label": "AAA-"
+        },
+        {
+          "value": "AA+",
+          "label": "AA+"
+        },
+        {
+          "value": "AA",
+          "label": "AA"
+        },
+        {
+          "value": "AA2",
+          "label": "AA2"
+        },
+        {
+          "value": "AA-",
+          "label": "AA-"
+        },
+        {
+          "value": "A+",
+          "label": "A+"
+        },
+        {
+          "value": "A",
+          "label": "A"
+        },
+        {
+          "value": "A-",
+          "label": "A-"
+        },
+        {
+          "value": "BBB+",
+          "label": "BBB+"
+        },
+        {
+          "value": "BBB",
+          "label": "BBB"
+        },
+        {
+          "value": "BBB-",
+          "label": "BBB-"
+        },
+        {
+          "value": "BB+",
+          "label": "BB+"
+        },
+        {
+          "value": "BB",
+          "label": "BB"
+        },
+        {
+          "value": "BB-",
+          "label": "BB-"
+        },
+        {
+          "value": "B+",
+          "label": "B+"
+        },
+        {
+          "value": "B",
+          "label": "B"
+        },
+        {
+          "value": "B-",
+          "label": "B-"
+        },
+        {
+          "value": "CCC",
+          "label": "CCC"
+        },
+        {
+          "value": "CC",
+          "label": "CC"
+        },
+        {
+          "value": "C",
+          "label": "C"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.bond_implied_rating文本，AA(2)→AA2",
+      "note": ""
+    },
+    {
+      "field": "yyRating",
+      "label": "YY评分",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "INVESTMENT_GRADE",
+          "label": "投资级"
+        },
+        {
+          "value": "SPECULATIVE_GRADE",
+          "label": "投机级"
+        },
+        {
+          "value": "HIGH_RISK",
+          "label": "风险级"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.com_yy_rating_v2_mapping",
+      "note": ""
+    },
+    {
+      "field": "csiRating",
+      "label": "中证隐含",
+      "group": "信用",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "AAA+",
+          "label": "AAA+"
+        },
+        {
+          "value": "AAA",
+          "label": "AAA"
+        },
+        {
+          "value": "AAA-",
+          "label": "AAA-"
+        },
+        {
+          "value": "AA+",
+          "label": "AA+"
+        },
+        {
+          "value": "AA",
+          "label": "AA"
+        },
+        {
+          "value": "AA2",
+          "label": "AA2"
+        },
+        {
+          "value": "AA-",
+          "label": "AA-"
+        },
+        {
+          "value": "A+",
+          "label": "A+"
+        },
+        {
+          "value": "A",
+          "label": "A"
+        },
+        {
+          "value": "A-",
+          "label": "A-"
+        },
+        {
+          "value": "BBB+",
+          "label": "BBB+"
+        },
+        {
+          "value": "BBB",
+          "label": "BBB"
+        },
+        {
+          "value": "BB",
+          "label": "BB"
+        },
+        {
+          "value": "B",
+          "label": "B"
+        },
+        {
+          "value": "CCC",
+          "label": "CCC"
+        },
+        {
+          "value": "C",
+          "label": "C"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "bond_implied_ratings_hist_<年>按bond_uni_code取最新评级",
+      "note": ""
+    },
+    {
+      "field": "optionType",
+      "label": "含权类型",
+      "group": "条款",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "NON",
+          "label": "不含权"
+        },
+        {
+          "value": "PUT",
+          "label": "回售权"
+        },
+        {
+          "value": "CNP",
+          "label": "赎回及回售权"
+        },
+        {
+          "value": "CAL",
+          "label": "赎回权"
+        },
+        {
+          "value": "ETS",
+          "label": "其他权（ETS）"
+        },
+        {
+          "value": "ASS",
+          "label": "其他权（ASS）"
+        },
+        {
+          "value": "DCN",
+          "label": "其他权（DCN）"
+        },
+        {
+          "value": "CNV",
+          "label": "其他权（CNV）"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "embedded_option + put_option_status + redeem_status派生",
+      "note": "当前Core产NON/PUT/CAL/CNP或空；接口ETS/ASS/DCN/CNV不由当前DM组合产生。永续另用isPerpetual。"
+    },
+    {
+      "field": "hasExerciseOption",
+      "label": "是否含权",
+      "group": "条款",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "BOOL",
+      "coreOperators": "EQ / EXISTS",
+      "source": "embedded_option：0=true，1/2=false；缺失false",
+      "note": "按DM三值码，0才是含权；不可按1=true。"
+    },
+    {
+      "field": "repaymentType",
+      "label": "偿还方式",
+      "group": "条款",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "DQCF",
+          "label": "到期"
+        },
+        {
+          "value": "TQHB",
+          "label": "提前还本"
+        },
+        {
+          "value": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.prepayment_status",
+      "note": ""
+    },
+    {
+      "field": "couponType",
+      "label": "计息方式",
+      "group": "条款",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "FIXED",
+          "label": "固定利率"
+        },
+        {
+          "value": "FLOATING",
+          "label": "浮动利率"
+        },
+        {
+          "value": "ZERO_COUPON",
+          "label": "零息"
+        },
+        {
+          "value": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.coupon_rate_v3_filter_type",
+      "note": "当前DM映射只产FIXED/FLOATING；ZERO_COUPON/OTHER保留接口值，不保证有匹配。"
+    },
+    {
+      "field": "perpetualType",
+      "label": "永续债类型",
+      "group": "条款",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "MUNICIPAL_PERPETUAL",
+          "label": "城投永续"
+        },
+        {
+          "value": "CORPORATE_PERPETUAL",
+          "label": "产业永续"
+        },
+        {
+          "value": "FINANCIAL_PERPETUAL",
+          "label": "金融永续"
+        },
+        {
+          "value": "NON_PERPETUAL",
+          "label": "非永续"
+        }
+      ],
+      "client": "提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "isPerpetual、isMunicipal、bankType、hotTags组合派生",
+      "note": ""
+    },
+    {
+      "field": "isPerpetual",
+      "label": "是否永续",
+      "group": "条款",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用；单选→EQ布尔",
+      "execution": "FICC适配→Core",
+      "coreKind": "BOOL",
+      "coreOperators": "EQ / EXISTS",
+      "source": "onshore_bond_filter.perpetual_status，比较码值",
+      "note": ""
+    },
+    {
+      "field": "isSubordinated",
+      "label": "次级债",
+      "group": "条款",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、提醒/管理；单选→EQ布尔",
+      "execution": "FICC适配→Core",
+      "coreKind": "BOOL",
+      "coreOperators": "EQ / EXISTS",
+      "source": "onshore_bond_filter.subordinated_status，比较码值",
+      "note": ""
+    },
+    {
+      "field": "rateIndex",
+      "label": "浮息方式",
+      "group": "条款",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "Shibor",
+          "label": "SHIBOR"
+        },
+        {
+          "value": "Depo",
+          "label": "DEPO"
+        },
+        {
+          "value": "LPR",
+          "label": "LPR"
+        },
+        {
+          "value": "Regular",
+          "label": "固息"
+        },
+        {
+          "value": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.coupon_rate_v3_filter_type",
+      "note": ""
+    },
+    {
+      "field": "issueYear",
+      "label": "发行年份",
+      "group": "条款",
+      "type": "decimal",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "BETWEEN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、利率、提醒/管理；近4年标签→数字IN；尚无年份区间控件",
+      "execution": "FICC适配→Core",
+      "coreKind": "RANGE",
+      "coreOperators": "EQ / GT / GTE / LT / LTE / BETWEEN / EXISTS",
+      "source": "onshore_bond_filter.bond_iss_year",
+      "note": "已支持EQ/IN/GT/GTE/LT/LTE/BETWEEN；数值IN由FICC拆成多个EQ，原Core数值分支未实现IN。"
+    },
+    {
+      "field": "isMunicipal",
+      "label": "城投",
+      "group": "区域",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "信用、提醒/管理；单选→EQ布尔",
+      "execution": "FICC适配→Core",
+      "coreKind": "BOOL",
+      "coreOperators": "EQ / EXISTS",
+      "source": "onshore_bond_filter.udic_status，比较码值",
+      "note": ""
+    },
+    {
+      "field": "region",
+      "label": "省份",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "110000",
+          "label": "北京市"
+        },
+        {
+          "value": "120000",
+          "label": "天津市"
+        },
+        {
+          "value": "130000",
+          "label": "河北省"
+        },
+        {
+          "value": "140000",
+          "label": "山西省"
+        },
+        {
+          "value": "150000",
+          "label": "内蒙古自治区"
+        },
+        {
+          "value": "210000",
+          "label": "辽宁省"
+        },
+        {
+          "value": "220000",
+          "label": "吉林省"
+        },
+        {
+          "value": "230000",
+          "label": "黑龙江省"
+        },
+        {
+          "value": "310000",
+          "label": "上海市"
+        },
+        {
+          "value": "320000",
+          "label": "江苏省"
+        },
+        {
+          "value": "330000",
+          "label": "浙江省"
+        },
+        {
+          "value": "340000",
+          "label": "安徽省"
+        },
+        {
+          "value": "350000",
+          "label": "福建省"
+        },
+        {
+          "value": "360000",
+          "label": "江西省"
+        },
+        {
+          "value": "370000",
+          "label": "山东省"
+        },
+        {
+          "value": "410000",
+          "label": "河南省"
+        },
+        {
+          "value": "420000",
+          "label": "湖北省"
+        },
+        {
+          "value": "430000",
+          "label": "湖南省"
+        },
+        {
+          "value": "440000",
+          "label": "广东省"
+        },
+        {
+          "value": "450000",
+          "label": "广西壮族自治区"
+        },
+        {
+          "value": "460000",
+          "label": "海南省"
+        },
+        {
+          "value": "500000",
+          "label": "重庆市"
+        },
+        {
+          "value": "510000",
+          "label": "四川省"
+        },
+        {
+          "value": "520000",
+          "label": "贵州省"
+        },
+        {
+          "value": "530000",
+          "label": "云南省"
+        },
+        {
+          "value": "540000",
+          "label": "西藏自治区"
+        },
+        {
+          "value": "610000",
+          "label": "陕西省"
+        },
+        {
+          "value": "620000",
+          "label": "甘肃省"
+        },
+        {
+          "value": "630000",
+          "label": "青海省"
+        },
+        {
+          "value": "640000",
+          "label": "宁夏回族自治区"
+        },
+        {
+          "value": "650000",
+          "label": "新疆维吾尔自治区"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "com_uni_code→com_basic.province_uni_code→area_info行政码",
+      "note": ""
+    },
+    {
+      "field": "city",
+      "label": "城市",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [],
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "com_uni_code→com_basic.city_uni_code→area_info行政码",
+      "note": "候选由Core同一地区树生成；允许直辖市0000整市码，实际合法值再按当前目录核对。"
+    },
+    {
+      "field": "district",
+      "label": "区县",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "CONTAINS",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.district_uni_code→area_info行政码",
+      "note": "Core为ENUM；Common未注册静态字典，目录文本操作符仍有CONTAINS，执行器不支持。用目录返回行政码EQ/IN。"
+    },
+    {
+      "field": "regionCode",
+      "label": "省份代码",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "110000",
+          "label": "北京市"
+        },
+        {
+          "value": "120000",
+          "label": "天津市"
+        },
+        {
+          "value": "130000",
+          "label": "河北省"
+        },
+        {
+          "value": "140000",
+          "label": "山西省"
+        },
+        {
+          "value": "150000",
+          "label": "内蒙古自治区"
+        },
+        {
+          "value": "210000",
+          "label": "辽宁省"
+        },
+        {
+          "value": "220000",
+          "label": "吉林省"
+        },
+        {
+          "value": "230000",
+          "label": "黑龙江省"
+        },
+        {
+          "value": "310000",
+          "label": "上海市"
+        },
+        {
+          "value": "320000",
+          "label": "江苏省"
+        },
+        {
+          "value": "330000",
+          "label": "浙江省"
+        },
+        {
+          "value": "340000",
+          "label": "安徽省"
+        },
+        {
+          "value": "350000",
+          "label": "福建省"
+        },
+        {
+          "value": "360000",
+          "label": "江西省"
+        },
+        {
+          "value": "370000",
+          "label": "山东省"
+        },
+        {
+          "value": "410000",
+          "label": "河南省"
+        },
+        {
+          "value": "420000",
+          "label": "湖北省"
+        },
+        {
+          "value": "430000",
+          "label": "湖南省"
+        },
+        {
+          "value": "440000",
+          "label": "广东省"
+        },
+        {
+          "value": "450000",
+          "label": "广西壮族自治区"
+        },
+        {
+          "value": "460000",
+          "label": "海南省"
+        },
+        {
+          "value": "500000",
+          "label": "重庆市"
+        },
+        {
+          "value": "510000",
+          "label": "四川省"
+        },
+        {
+          "value": "520000",
+          "label": "贵州省"
+        },
+        {
+          "value": "530000",
+          "label": "云南省"
+        },
+        {
+          "value": "540000",
+          "label": "西藏自治区"
+        },
+        {
+          "value": "610000",
+          "label": "陕西省"
+        },
+        {
+          "value": "620000",
+          "label": "甘肃省"
+        },
+        {
+          "value": "630000",
+          "label": "青海省"
+        },
+        {
+          "value": "640000",
+          "label": "宁夏回族自治区"
+        },
+        {
+          "value": "650000",
+          "label": "新疆维吾尔自治区"
+        }
+      ],
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "复制region（省级行政码）",
+      "note": ""
+    },
+    {
+      "field": "keyProvince",
+      "label": "重点省份",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "KEY_12",
+          "label": "12重点省"
+        },
+        {
+          "value": "NON_KEY_12",
+          "label": "非12重点省"
+        }
+      ],
+      "client": "信用；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "发行人province_uni_code + keyprovince.uni.codes名单",
+      "note": ""
+    },
+    {
+      "field": "municipalLevel",
+      "label": "城投层级",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "Province",
+          "label": "省级"
+        },
+        {
+          "value": "City",
+          "label": "市级"
+        },
+        {
+          "value": "District",
+          "label": "区县级"
+        },
+        {
+          "value": "Park",
+          "label": "园区级"
+        },
+        {
+          "value": "Other",
+          "label": "其他"
+        }
+      ],
+      "client": "信用、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.udic_administrative_region",
+      "note": "Other由FICC收紧成isMunicipal=true AND municipalLevel=Other；混选只收紧Other支路。Core裸查Other无此限制。"
+    },
+    {
+      "field": "regionalRating",
+      "label": "区域评级",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "1",
+          "label": "区域档位1"
+        },
+        {
+          "value": "2",
+          "label": "区域档位2"
+        },
+        {
+          "value": "3",
+          "label": "区域档位3"
+        },
+        {
+          "value": "4",
+          "label": "区域档位4"
+        },
+        {
+          "value": "5",
+          "label": "区域档位5"
+        },
+        {
+          "value": "6",
+          "label": "区域档位6"
+        }
+      ],
+      "client": "信用、利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.area_level",
+      "note": ""
+    },
+    {
+      "field": "localGovernmentType",
+      "label": "地方债类型",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "Normal",
+          "label": "一般债"
+        },
+        {
+          "value": "Special",
+          "label": "专项债"
+        }
+      ],
+      "client": "利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.local_bond_type",
+      "note": ""
+    },
+    {
+      "field": "localGovernmentUse",
+      "label": "地方债用途",
+      "group": "区域",
+      "type": "string",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "IN",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "enumValues": [
+        {
+          "value": "NEW",
+          "label": "新增"
+        },
+        {
+          "value": "REFINANCE",
+          "label": "再融资"
+        },
+        {
+          "value": "REPLACEMENT",
+          "label": "置换"
+        },
+        {
+          "value": "SPECIAL_REPLACEMENT",
+          "label": "特殊再融资"
+        },
+        {
+          "value": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "client": "利率、提醒/管理；枚举选择→IN",
+      "execution": "FICC适配→Core",
+      "coreKind": "ENUM",
+      "coreOperators": "EQ / IN / EXISTS",
+      "source": "onshore_bond_filter.fund_use_type",
+      "note": "源1..4映射；99其他当前不映射，接口OTHER保留。"
+    },
+    {
+      "field": "isCrossMarket",
+      "label": "跨市场",
+      "group": "区域",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "BOOL",
+      "coreOperators": "EQ / EXISTS",
+      "source": "onshore_bond_filter.cross_market_status，比较码值",
+      "note": ""
+    },
+    {
+      "field": "isMortgage",
+      "label": "可质押",
+      "group": "区域",
+      "type": "boolean",
+      "scope": "SECURITY",
+      "operators": [
+        "EQ",
+        "EXISTS"
+      ],
+      "enabled": true,
+      "client": "未发现当前三类侧栏绑定；不等于协议不支持",
+      "execution": "FICC适配→Core",
+      "coreKind": "BOOL",
+      "coreOperators": "EQ / EXISTS",
+      "source": "onshore_bond_filter.pledge_status，比较码值",
+      "note": "既有协议名表示可质押，不是是否担保；源pledge_status==1。"
+    }
+  ]
+}
