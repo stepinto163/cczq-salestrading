@@ -332,3 +332,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - BaseRecord/ReferenceMapper没有showTenor/dataVendor；ReferenceCache.Apply/RefreshTerms将BondTerm.Calculate的STC期限文本写回RemainingYears，行情/回填也调用。需同事接收新字段、DM路径直用showTenor且保留remainingYears数值/空值；optionDate已有映射，无需新造。未找到ReferenceSyncEnabled读取，此开关说明不适用于当前基线。
 - 文档docs/QA-FiccBaseSvr客户端适配更正-20261201.md已163发送UID1321041301，回执qa-ficc-client-correction-20261201.json。前端不改，QA/同事执行及页面验收待回邮。475Python仅覆盖后端真实接口，不覆盖该客户端代码。
 - 本次只读源码及文档更正，未编译/运行UI，原源码包与产品代码均未改。QA交付验收待办增加实际路由和DM期限缓存转换，不能称整体兼容已完成。
+# V1.10.0二次审查补充（未修复，非新源码包）
+
+- 2026-12-01，163 SMTP已接受，收件UID1321041304；回执`docs/test-results/qa-ficc-base-review-20261201.json`。
+- 新服务061413b/消费者1e59bc2/客户端fb9cbf8对照旧33f37ac，确认历史DM期限重算、Base漏字段且Common阻止Core补入；已有客户端路由/缓存问题仍待同事修复。
+- 重跑475真实接口及37组件通过，定向历史捕获复现失败行为；不是全部验收。QA性能、UI/缓存、存量报价范围及部署模板仍待回归。
+- 本次只读审查、证据及工作记录，不覆盖V1.10.0或V1.10.1，不包含产品修复；后续修复须新版本交付。详细记录见`2026-12-01.md#新旧ficc基础资料服务二次回归审查`。
+
