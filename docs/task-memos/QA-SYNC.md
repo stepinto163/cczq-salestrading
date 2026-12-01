@@ -324,3 +324,11 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ### V1.10.1测试补充已发送
 
 源码61353ce9；包cgws-salestrading-backend-V1.10.1-20261201.zip，16709字节，SHA256 9ea30cc425311bc3f07e7cd3aa77e4cbc34d26c18b959dc92068eb78621e4717。163 SMTP接受、UID1321041300核实。475真实检查、桥接构建和解压导入验证通过；QA执行/验收未知，无服务代码更新。证据qa-V1.10.1-package/send-20261201.json，原V1.10.0产品包保持。
+
+
+## FiccBaseSvr客户端适配说明更正
+
+- 用户询问前端是否需改，按唯一同事基线逐调用点核查：GatewayTopics.ServiceFor第112行仍把ficc.reference.*硬编码BaseSvr；client/STC.exe.config虽已有Ficc.BaseService=FiccBaseSvr，全源码未找到该key读取。此前“只设置配置即可切换”不充分，明确撤销该简化结论。
+- BaseRecord/ReferenceMapper没有showTenor/dataVendor；ReferenceCache.Apply/RefreshTerms将BondTerm.Calculate的STC期限文本写回RemainingYears，行情/回填也调用。需同事接收新字段、DM路径直用showTenor且保留remainingYears数值/空值；optionDate已有映射，无需新造。未找到ReferenceSyncEnabled读取，此开关说明不适用于当前基线。
+- 文档docs/QA-FiccBaseSvr客户端适配更正-20261201.md已163发送UID1321041301，回执qa-ficc-client-correction-20261201.json。前端不改，QA/同事执行及页面验收待回邮。475Python仅覆盖后端真实接口，不覆盖该客户端代码。
+- 本次只读源码及文档更正，未编译/运行UI，原源码包与产品代码均未改。QA交付验收待办增加实际路由和DM期限缓存转换，不能称整体兼容已完成。

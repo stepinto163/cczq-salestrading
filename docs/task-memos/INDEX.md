@@ -561,3 +561,5 @@
 
 - 12月1日 FICC 开发远程解锁：定向停止 VS Code Codex PID 20600，实查目标无持锁者；手机发送待确认，无产品改动。[记录](2026-12-01.md#ficc-开发会话远程访问解锁)。
 
+
+- 客户端适配更正已发UID1321041301：资料路由硬编码BaseSvr、未读BaseService配置；需同事接收showTenor/dataVendor并停止DM期限重算。未改前端/未验UI。[更正](../QA-FiccBaseSvr客户端适配更正-20261201.md)。
