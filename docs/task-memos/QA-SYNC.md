@@ -402,3 +402,12 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 本机147行真实资料子集回放已完成，13.4万条规模未复现，产品修改未开始；待用户确认修改目标。
 - 取证说明已163发送，SMTP接受、UID1321041314；等待完整固定版本快照、增量、线程/GC证据。未要求重启、在线dump或调整JVM，没有发布包或生产源码变更。
 - [取证说明](../QA-QuoteSvr内存复现取证-20261201.md)、[发送回执](../test-results/qa-memory-evidence-request-20261201.json)、[调查摘要](../test-results/quote-memory-investigation-20261201.json)。
+
+## V1.10.6内存与并发延迟候选已163发送
+
+- 前序V1.10.5/UID1321041311，后端基线253d4950→84e9803a，分支codex/qa-return-20261125；主仓测试/报告ad27ee13。覆盖全部授权未交付Common/Quote修改及本次增量Python。Notification需重建加载Common，无自身源码改动；Base/Core/客户端无新修改。主仓SQL README无关删除保留，未夹带。
+- 包cgws-salestrading-backend-V1.10.6-20261202.zip，233790字节/48文件；SHA256 `068a5377cea98de097409ae1feefe789fea52c3b96d9aadfd8fd66e1a3791cd5`。两组件补丁基线试应用及逐文件比较通过；共享Python依赖V1.10.1、可选纯Python控制台V1.10.4逐字节相同，不重发整套库。
+- 163 SMTP接受且核实收件UID1321041316；状态：本地完成、已发送。QA合并/部署/验收均待回传，邮件明确要求重建Quote/Notification并补冷启动与全量刷新窗口验证。
+- Common176通过/1旧fixture跳过，Quote112（排除访问QA的RequestParserTest）、Notification12、真实业务84通过。30独立账号/30联系人/26机构的SDK和Python各870次最终复测逐接口P95≤1秒，最大堆3GB；首次池版本SDK字典仍2.6～3秒，保留未归因边界，未作完整冷启动SLA或100用户验收声明。
+- 30测试账号删除，302条混合测试报价逐ID确认DELETED，原22:00配置已恢复、trace关闭、恢复后真实登录/字典通过。无真实OOM复现，周期任务Error调度风险未修复，均在报告/邮件明示；QA闭环前不消项。
+- [发送回执](../test-results/qa-V1.10.6-send-20261202.json)、[包核对](../test-results/qa-V1.10.6-package-20261202.json)、[报告及100用户方案](../QA-QuoteSvr性能优化-V1.10.6.md)。
