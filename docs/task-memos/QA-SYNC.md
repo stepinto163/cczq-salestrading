@@ -395,3 +395,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 20+5组件、84真实接口及7控制台检查通过，清理无错误；截图地区实际正例及前端缓存/UI待QA，候选不是完整E2E验收版。共享Python依赖与V1.10.1包逐字节相同，不重复发送。
 - SQL README已有未提交删除未混入，附件取已提交版；没有运行schema迁移。既有元数据延期、其他QA待核事项不改变。
 - [发送回执](../test-results/qa-V1.10.5-send-20261201.json)、[包校验](../test-results/qa-V1.10.5-package-20261201.json)、[使用说明](../QA-geographyCode-V1.10.5.md)。
+
+## 2026-12-01 QuoteSvr内存调查协作（非源码发布）
+
+- 已收UID1321041312、1321041313；第二封明确无OOM，现场是Full GC及卡顿。QA邮件自报V1.10.5部署Common#28/Quote#44/Notification#26，实际jar哈希与功能验收尚未独立核实，不能视为全部验收。
+- 本机147行真实资料子集回放已完成，13.4万条规模未复现，产品修改未开始；待用户确认修改目标。
+- 取证说明已163发送，SMTP接受、UID1321041314；等待完整固定版本快照、增量、线程/GC证据。未要求重启、在线dump或调整JVM，没有发布包或生产源码变更。
+- [取证说明](../QA-QuoteSvr内存复现取证-20261201.md)、[发送回执](../test-results/qa-memory-evidence-request-20261201.json)、[调查摘要](../test-results/quote-memory-investigation-20261201.json)。
