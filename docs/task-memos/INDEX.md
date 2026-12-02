@@ -1,5 +1,7 @@
 # 工作记录统一入口
 
+- 12月2日QTrade PRL本机构查询：HTTP200/code0、4用户，毫秒timestamp有效；机构名称/代码为空，长城证券PRL名称绑定待证。仅只读API验证。[记录](2026-12-02.md#qtrade-prl本机构用户查询验证)、[QTrade原始备忘归档](sources/qtrade/2026-12-02.md)、[成功请求脱敏证据](../test-results/qtrade-users-prl-milliseconds-20261202.json)。
+
 - 12月1日新旧FICC基础资料二次审查：475真实接口与37组件重跑通过，但确认历史期限重算、DM字段漏传两处后端遗漏；客户端适配/QA性能仍未验，不可认定无退化。未改产品。[审查记录](2026-12-01.md#新旧ficc基础资料服务二次回归审查)、[定向复现](../test-results/ficc-base-review-probe-20261201.json)。
 
 - 12月1日双基础资料服务评估：建议FiccBaseSvr独立服务身份；后端可配置，FICC客户端路由仍硬编码；现有Jenkins停旧服务及STC定时写任务需隔离。仅源码调查，未实施/运行验收。[记录](2026-12-01.md#双基础资料服务命名与调用隔离评估未实施)。
