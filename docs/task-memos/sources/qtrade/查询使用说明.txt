@@ -1,0 +1,67 @@
+QTrade 机构用户与 QT 群查询
+
+文件
+qtrade_query.py：可复用查询脚本，Python 3.10及以上，仅用标准库，无需pip安装。
+production-query-20261202/QTrade用户及QT群报告.html：本次真实生产查询报告，用浏览器打开。
+production-query-20261202/qtrade_results.json：完整用户、每批群响应和用户/群双向索引，仅本地交付，不推送GitHub。
+
+本次结果
+长城证券股份有限公司，统一社会信用代码91440300192431912U。
+56个QT用户；49人有群，7人明确返回空群列表；2400条用户-群关系，按groupId去重560个群。
+用户查询和三个群批次均HTTP200/业务码0。全部56个NickID在群接口中取得唯一有效响应，未发现缺失、异常或额外用户；用户-群关系无重复，同一groupId元信息无冲突。
+报告包含用户清单、每位用户的群明细，以及每个群中本次56人范围内的用户，不是全部群成员名单。
+56人是QT用户口径，没有额外筛选交易员角色。本次按机构代码查询，不等同于验证appid归属机构。
+
+运行方式（Windows PowerShell）
+1. 在此文件夹打开PowerShell，并确保python可运行。
+2. 运行以下任一命令，按提示输入HTTPS KEY；输入不回显，脚本不保存密钥。
+
+同时查询机构全部用户及其QT群（推荐）
+python .\qtrade_query.py all --environment production --app-id 107100239 --org-id 91440300192431912U
+
+只查询用户
+python .\qtrade_query.py users --environment production --app-id 107100239 --org-id 91440300192431912U
+
+按机构全称查询用户和群（支持，未为本次报告额外执行该条件）
+python .\qtrade_query.py all --environment production --app-id 107100239 --org-name "长城证券股份有限公司"
+
+查询凭据所属本机构（不传机构条件，InquireType=5；新生产凭据的该模式本轮未实测）
+python .\qtrade_query.py users --environment production --app-id 107100239
+
+用先前用户结果单独查询所有用户的群（本例读取本包中的已验证用户数据）
+python .\qtrade_query.py groups --environment production --app-id 107100239 --users-json .\production-query-20261202\qtrade_results.json
+
+单独查询指定用户的群
+python .\qtrade_query.py groups --environment production --app-id 107100239 --user-id "实际NickID"
+多个用户可重复指定--user-id；脚本自动每20人分批。
+
+参数与输出
+--environment必须明确选择production或prl；测试环境须使用对应测试appid/key。
+--org-id与--org-name二选一；都不填则用户接口使用类型5查询本机构。
+--output-dir可指定输出文件夹；默认创建带时间戳的新文件夹，避免覆盖历史报告。指定已有文件夹会覆盖其中同名结果文件。
+每次生成qtrade_results.json与QTrade用户及QT群报告.html。
+--interval默认0.6秒，强制下限0.55秒；--timeout默认25秒。请求串行，不自动重试。
+返回码0表示本次命令完整完成；2表示有失败、未覆盖用户、字段异常或需要复核，详细状态在报告中。
+自动运行可通过当前进程环境变量QTRADE_APP_ID、QTRADE_APP_KEY注入凭据，勿把KEY写入命令行或共享脚本。交付文件不包含密钥。
+
+协议区别
+用户：POST /qtrade-rest/v1/common/secondary/user
+URL参数：app_id、format=json、sign_method=md5、timestamp、sign；业务状态code/msg。
+指定机构：{"MsgType":"U48","InquireType":1,"OrgID":"91440300192431912U"}。
+本机构：{"MsgType":"U48","InquireType":5}。
+
+群：POST /open_api/organization/userGroup/getUserGroupList
+URL参数：appId（注意大小写）、timestamp、sign；业务状态retcode/retmsg。
+Body：{"userIds":["用户接口返回的NickID"]}，每批最多20人。
+
+两接口均为毫秒时间戳；签名为UTF-8精确body + 按名字典序拼接的非sign URL参数 + &appKey=<密钥>，计算小写MD5。
+HTTPS证书/域名校验开启；不使用环境代理、不跟随重定向，只允许固定的用户与群查询路径。不连接FIX服务，不包含交易写入功能。
+
+字段及完成边界
+用户查询的OwnQtNO与QNo本次全部null；用非空NickID查询群，真实响应userId已逐一匹配。
+OwnQtNO仅在文档规定的类型5场景提供；QNo为非通用字段，本轮空值原因未进一步验证。
+groupCode按手册允许为空，因此群按groupId去重；本次实际groupId和groupCode均非空。
+用户未返回或群字段异常会标记“未知/未完整返回”，不会误记为0个群。
+本次数据由不同批次依次取得，群关系可能随时间变化，不是原子快照。
+实测覆盖：脚本all命令的生产机构代码查询→真实56个NickID→3批真实群接口→保存报告及JSON。没有进行客户端落库/缓存/UI联调，不宣称产品端到端验收。
+失败及更正：前轮使用测试凭据请求生产返回1008；本轮生产凭据通过，旧失败记录保留。临时归档检查曾未兼容会话消息格式而失败，修正后通过，未影响API查询。
