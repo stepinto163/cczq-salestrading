@@ -643,3 +643,4 @@
 - 12月2日FiccBaseSvr ServiceHost：部署生成ATS服务地址，共享框架用于TCP启动及ZK注册；各实例需可达地址，仅源码核查。[记录](2026-12-02.md#ficcbasesvr-servicehost用途核查)。
 - 12月2日Parser图片API仍有stc.parser.image调用路径；文字识别不依赖，当前FICC插件未见调用。未发外部请求，禁用不能仅删URL。[记录](2026-12-02.md#parsersvr图片识别外部api核查)。
 - 更正ServiceHost：运行时均读ATS，FiccBaseSvr额外变量非必需，部署重写会覆盖环境已有服务条目；建议共享ATS唯一来源，本轮只确认未改。[更正](2026-12-02.md#更正ficcbasesvr重复地址配置结论)。
+- V1.10.10已163发QA UID1321041321：FiccBaseSvr ef5a302删除共享ATS重写脚本和重复地址配置；Linux配置/真实9接口通过，ATS哈希不变，QA Jenkins/UI待验。[记录](2026-12-02.md#v11010-ficcbasesvr移除共享ats重写依赖)。

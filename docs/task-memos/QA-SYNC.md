@@ -433,3 +433,12 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 包cgws-salestrading-backend-V1.10.9-20261202.zip，SHA256 7afb2ed5f05d2ff001f8b460b7e23816b82cd7b143c343c3d482d35eb687bcae；完整逐文件哈希核对。附history_latency_probe.py、运行方法与V1.10.4 ficc_console.py依赖说明及结果，不含凭据/原始业务日志。
 - SMTP接受、163收件UID1321041319；仅表示发送成功，QA执行/根因/验收待回传。邮件明确本机日期短测通过但QA未复现，并要求版本/实际请求/日志/索引/等待证据；remainingYears6秒是独立待修问题，未冒充本次QA根因。
 - [回执](../test-results/qa-V1.10.9-send-20261202.json)、[包校验](../test-results/qa-V1.10.9-package-20261202.json)、[报告](../QA-历史查询24万条验证-V1.10.9.md)。
+
+## V1.10.10 FiccBaseSvr共享ATS配置修复已发送
+
+- 前序交付V1.10.9/UID1321041319；组件基线V1.10.2/c6b62d5→ef5a302，codex/ficc-base-dm-20261201。删除两份注册脚本及deployment.ini、地址重复变量、Jenkins脚本调用；保留共享ATS及serverKey。10文件增量补丁已基线试应用并逐文件核对（含删除）；两份增量Python及运行/依赖说明随包。
+- 包cgws-salestrading-backend-V1.10.10-20261202.zip，24786字节，SHA256 d3b43ace2ddf7a276d853e8454d5da5411b43f63a7e36432773eb5d3c0fc7c69。V1.10.4纯Python网关依赖逐字节一致，不重复发整套工具；配置测试原依赖Jinja2/PyYAML无新增。
+- 本地完成/SMTP接受/收件UID1321041321。QA合并、部署、验收待回邮。Linux配置回归、真实服务直接重启与9接口通过；ATS重启前后哈希不变，132931券。QA Jenkins/生产/UI未测，真实业务Java无变化未重新跑全套组件。
+- 重要：停止执行旧脚本，必须合并删除项；核查实际ATS_ROOT和共享条目是否曾被覆盖，对照配置源和首次备份，不整份回滚。邮件已说明风险和后续核验。
+- 全部本轮Base改动已包含；其他任务Common/Quote未提交文本筛选开发未完成验证，保留待交付；既有其他组件交付不被本增量替代。
+- [发送回执](../test-results/qa-V1.10.10-send-20261202.json)、[包核验](../test-results/qa-V1.10.10-package-20261202.json)。

@@ -1,0 +1,33 @@
+# V1.10.10 FiccBaseSvr共享ATS配置修复
+
+前序交付V1.10.9（163 UID1321041319）；本组件前序源码V1.10.2/c6b62d5，目标ef5a302，分支codex/ficc-base-dm-20261201。本包是FiccBaseSvr增量，不替代此前Common/Quote等组件交付。无客户端、业务Java、数据库迁移改动。
+
+## 必须合并的修复
+删除Jenkins中的register-service.py调用；postCommands恢复source ~/.bash_profile && cd ~/scripts && ./start FiccBaseSvr。删除ServiceHost/ServicePort参数及以下三个文件：
+- deployment/register-service.py
+- salt-formula/cgws-app-salestrading-ficcbasesvr/files/deployment/register-service.py
+- salt-formula/cgws-app-salestrading-ficcbasesvr/files/control/FiccBaseSvr/deployment.ini
+
+保留serverKey=SERVER.FiccBaseSvr，服务只读取既有共享$ATS_ROOT/control/ATSConfig.ini；服务部署不改写共享配置。部署不再依赖Python注册，Python只用于测试。不能只覆盖changed目录而漏掉删除项；推荐在组件仓库根目录git apply --check <patch路径>后git apply <patch路径>，再检查diff。若QA基线有额外修改，逐项合并，不强制覆盖。
+
+## QA部署与既有环境核对
+立即停止使用旧注册脚本。先审查当前Jenkins实际postCommands，确保不再调用旧脚本；旧运行目录残留脚本不得执行。服务地址和注册参数由原共享ATS配置管理维护，首次新增条目由该配置管理完成，服务包不能生成第二套值。
+核对实际ATS_ROOT/control/ATSConfig.ini的SERVER.FiccBaseSvr.*是否已被旧脚本覆盖；根据部署记录、共享配置源和ATSConfig.ini.before-ficcbasesvr备份作差异核对。备份只是首次脚本保存的旧副本，不能整份覆盖恢复，以免丢失其他服务合法更新。不要擅自改成QA模板IP，也不要改原BaseSvr/数据库/GW条目。
+按现有流水线重建部署FiccBaseSvr即可；GW请求列表和客户端路由沿用已配置结果。本包不补写缺失ATS条目；部署前确认共享配置正确并检查端口。
+
+## 验证与边界
+Linux Salt严格渲染通过；在隔离目录实际执行Jenkins postCommands（替身start）验证原地址/注册参数不变、重复执行不变、缺条目不创建、启动失败码23透传。本机Ubuntu按原启动脚本确认依赖运行；Windows源码FiccBaseSvr从56068重启为63628，未执行注册脚本，实际READY/132931券。共享ATS重启前后SHA256完全一致。
+真实GW登录→FiccBaseSvr分页/固定版本/空增量→QuoteSvr样本查询，9项通过。未改业务Java，本次未重复Java全量构建。QA Jenkins实际部署、生产、客户端UI未验证，不将其宣称已验收；请QA回传流水线输出、ATS哈希前后、真实接口报告及最终合并提交。
+
+## 增量Python测试（随源码）
+仅提供本次变化的deployment/tests/verify_configuration.py和新增verify_live_reference.py，不发送整套测试集。
+1. 配置测试：Python3.9+、Jinja2、PyYAML（原配置测试已有依赖，无新共享库）。Linux/WSL组件根目录执行：
+   python3 deployment/tests/verify_configuration.py
+   Windows也可做静态渲染，但postCommandExecutedWithStub=false时仍须Linux补验。该脚本不改真实ATS，不启动真实服务。
+2. 真实只读接口：Python3.9+标准库，复用V1.10.4的ficc_console.py，未修改且逐字节核对，故不重复发送。复用既有本地私有JSON配置结构：gateway.host/port、accounts.trader.username/password；不含凭据的示意如下：
+   {"gateway":{"host":"QA网关地址","port":实际端口},"accounts":{"trader":{"username":"测试账号","password":"测试密码"}}}
+   python3 deployment/tests/verify_live_reference.py --config /path/to/config.local.json --gateway-script /path/to/ficc_console.py --report /path/to/report.json --ats-root "$ATS_ROOT"
+   此测试只读基础资料，报告不保存密码或原始业务报文；ats-root可选，用于核对测试前后共享ATS字节不变。服务重启前后请另行保存并比较sha256sum "$ATS_ROOT/control/ATSConfig.ini"，不能把接口检查期间不变替代重启检查。
+
+## 交付范围核销
+本次FiccBaseSvr全部已授权变更、两个Python测试及文档全部包含。Quote/Common在其他任务中的未提交文本筛选改动尚在开发，未通过验证，保留待交付，不混入本次紧急部署修复。此前RecommendSvr移除仅评估、Parser图片API仅调查、历史remainingYears问题仅发现，未实施代码；不伪报本包已解决。前端职责不变。
