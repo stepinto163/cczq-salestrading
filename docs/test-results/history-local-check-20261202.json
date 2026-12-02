@@ -1,0 +1,84 @@
+{
+  "readOnly": true,
+  "requests": [
+    {
+      "request": {
+        "requestId": "HCHK-2eb49ada54874b798f2efa2c9ab5152b",
+        "fromDate": "2026-12-02",
+        "toDate": "2026-12-02",
+        "ownerScope": "VISIBLE",
+        "pageNumber": 1,
+        "pageSize": 50
+      },
+      "elapsedMs": 745.81,
+      "code": "0000",
+      "totalCount": 10169,
+      "returnedRows": 50,
+      "message": "成功"
+    },
+    {
+      "request": {
+        "requestId": "HCHK-63200ab80f394e648305b5490a4e4a89",
+        "fromDate": "2026-08-05",
+        "toDate": "2026-12-02",
+        "ownerScope": "VISIBLE",
+        "pageNumber": 1,
+        "pageSize": 50
+      },
+      "elapsedMs": 140.72,
+      "code": "0000",
+      "totalCount": 14656,
+      "returnedRows": 50,
+      "message": "成功"
+    },
+    {
+      "request": {
+        "requestId": "HCHK-f4e96aceb2354a2ab00e38f180e113dd",
+        "fromDate": "2026-08-05",
+        "toDate": "2026-12-02",
+        "ownerScope": "MINE",
+        "pageNumber": 1,
+        "pageSize": 50
+      },
+      "elapsedMs": 58.1,
+      "code": "0000",
+      "totalCount": 4154,
+      "returnedRows": 50,
+      "message": "成功"
+    }
+  ],
+  "targetRows": 240000,
+  "targetTps": 5,
+  "targetLatencyMs": 2000,
+  "schema": "ficc_local_stc",
+  "volume": [
+    {
+      "rows": 14656,
+      "earliest": "2026-09-24 11:23:52.810000+08:00",
+      "latest": "2026-12-02 08:54:55.088000+08:00",
+      "days": 30
+    }
+  ],
+  "indexes": [
+    {
+      "indexname": "quote_history_daily_pkey",
+      "indexdef": "CREATE UNIQUE INDEX quote_history_daily_pkey ON ficc_local_stc.quote_history_daily USING btree (quote_id)"
+    },
+    {
+      "indexname": "history_daily_security_date_idx",
+      "indexdef": "CREATE INDEX history_daily_security_date_idx ON ficc_local_stc.quote_history_daily USING btree (security_id, quote_time)"
+    },
+    {
+      "indexname": "history_daily_owner_date_idx",
+      "indexdef": "CREATE INDEX history_daily_owner_date_idx ON ficc_local_stc.quote_history_daily USING btree (owner_id, quote_time)"
+    },
+    {
+      "indexname": "history_daily_order_idx",
+      "indexdef": "CREATE INDEX history_daily_order_idx ON ficc_local_stc.quote_history_daily USING btree (quote_time DESC NULLS LAST, quote_id)"
+    },
+    {
+      "indexname": "history_daily_formal_security_idx",
+      "indexdef": "CREATE INDEX history_daily_formal_security_idx ON ficc_local_stc.quote_history_daily USING btree (security_id, quote_time, quote_id) WHERE (((snapshot ->> 'status'::text) = 'ACTIVE'::text) OR (((snapshot ->> 'status'::text) = ANY (ARRAY['REFERRED'::text, 'DELETED'::text])) AND (NULLIF(btrim((snapshot ->> 'confirmTime'::text)), ''::text) IS NOT NULL)))"
+    }
+  ]
+}
