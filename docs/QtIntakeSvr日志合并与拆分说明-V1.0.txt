@@ -1,4 +1,4 @@
-QtIntakeSvr 日志合并与拆分说明（V1.8.6更新）
+QtIntakeSvr 日志合并与拆分说明（V1.10.13更新）
 
 适用：本次Common日志修复及配套配置。QuoteSvr、NotificationSvr采用相同规则。
 日志正文仍在普通日志文件内，按主题字节上限输出实际值；不另存payload文件。
@@ -9,7 +9,7 @@ $ATS_ROOT/stc/QtIntakeSvr/control/QtIntakeSvr/log4j.ini
 Jenkins/Salt：该模块salt-formula/cgws-ficc-saletrading-qtintakesvr/files/control/QtIntakeSvr/log4j.ini
 修改源码和Salt对应项，由部署生成运行配置；替换同名项，不重复追加。
 
-一、分开记录（默认）
+一、分开记录（可选，V1.10.13以前默认）
 log4j.logger.ficc.dps.summary=INFO,stdout,file
 log4j.additivity.ficc.dps.summary=false
 log4j.logger.ficc.dps.payload=DEBUG,dpsMessages
@@ -21,7 +21,7 @@ log4j.appender.dpsMessages.Threshold=DEBUG
 DPS文件：QtIntakeSvr-dps_YYYYMMDD.log，每事件一行正文，不再同时写INFO摘要。
 正文自带方向、完整主题、关联信息、sourceLogger、大小上限和截断标记，可独立排查。
 
-二、合并到一个文件
+二、合并到一个文件（V1.10.13默认）
 在上述配置中只改三项：
 log4j.logger.ficc.dps.summary=OFF
 log4j.logger.ficc.dps.payload=DEBUG,file

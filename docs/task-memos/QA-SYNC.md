@@ -458,3 +458,11 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 附单文件merge_dps_logs.py、增量test_merge_dps_logs.py与运行/依赖/恢复说明，Python3.9标准库；真实日志测试可选Java8+现有Log4j1.2.17。本机6项通过含真实日志写出，实际服务重启/QA端到端日志未验。
 - SMTP接受并核实163 UID1321041330；已发送，QA应用/验收待回传，不自动改QA配置。前一任务Common/Quote/Notification开发未完成保持待交付，邮件已说明。
 - [包校验](../test-results/qa-V1.10.12-package-20261203.json)、[回执](../test-results/qa-V1.10.12-send-20261203.json)。
+
+
+## V1.10.13 DPS主日志配置更新已163发送
+- 前序V1.10.12/UID1321041330；主仓bd0316da→19e60ea1，backend c812669e→a44fb105。QtIntake/Quote/Notification各源码control与Salt配置，共6份；三个组件补丁基线试应用及字节比较通过，修改前六文件与QA UID1321041323回传完全一致（忽略换行差异）。
+- 包cgws-salestrading-backend-V1.10.13-20261203.zip，SHA256 5c550b03e47934048fef09f7e68ded1603408e5ce6f3a47c15ff5f89dc99a08d；manifest逐文件验证。含增量Python和现有运行依赖说明，无Java业务/前端/数据库变化。
+- SMTP接受、163收件UID1321041331；本地完成/已发送，QA合并/部署/验收待回传。邮件明确目的与QA冲突优先，禁止整份覆盖路径/滚动等配置，Jenkins需同时使用新模板。六配置真实日志类加载输出通过；实际服务重启及网络全链路未验。
+- 实测旧同名Common重复摘要的负例已告知QA；脚本用部署javalib检查，不能仅看0.1.1名。前一任务性能开发未完成保持待交付；未发Bash切换方案被用户最新配置方案替代，不作为待发工具。V1.10.11修复继续有效、不重复打包。
+- [包校验](../test-results/qa-V1.10.13-package-20261203.json)、[回执](../test-results/qa-V1.10.13-send-20261203.json)、[说明](../QA-DPS主日志配置更新-V1.10.13.md)。
