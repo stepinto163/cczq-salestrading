@@ -451,3 +451,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - SMTP接受且163收件UID1321041329；本地完成/已发送，QA合并/部署/验收待回传。邮件明确候选：54组件通过/10数据库用例跳过，Python20通过，真实本机FIX但下游替身，外部QT/运行中Quote入库/客户端未验。未启动外部QT或重启QA。
 - 前一任务Common/Quote/Notification性能与文本筛选未完成验证，邮件及说明明确保留待交付；没有混入、不称已完成。原生产CRM补丁漏合并、QA基线回传仍待跟进。
 - [包核验](../test-results/qa-V1.10.11-package-20261203.json)、[邮件回执](../test-results/qa-V1.10.11-send-20261203.json)、[合并说明](../QA-QtIntake冲突不中断-V1.10.11.md)。
+
+
+## V1.10.12 DPS日志合并工具已163发送
+- 前序V1.10.11/UID1321041329；主仓59289121→5f542e72，工具增量，无Java/配置运行态变化。包cgws-salestrading-backend-V1.10.12-20261203.zip，SHA256 dccef0dac7bfd3cb87fa7eeeaeeb7a30bb9f8f0574d72e2e1d922cb72997ed5b；manifest逐文件验证通过。
+- 附单文件merge_dps_logs.py、增量test_merge_dps_logs.py与运行/依赖/恢复说明，Python3.9标准库；真实日志测试可选Java8+现有Log4j1.2.17。本机6项通过含真实日志写出，实际服务重启/QA端到端日志未验。
+- SMTP接受并核实163 UID1321041330；已发送，QA应用/验收待回传，不自动改QA配置。前一任务Common/Quote/Notification开发未完成保持待交付，邮件已说明。
+- [包校验](../test-results/qa-V1.10.12-package-20261203.json)、[回执](../test-results/qa-V1.10.12-send-20261203.json)。
