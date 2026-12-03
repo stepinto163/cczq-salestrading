@@ -442,3 +442,12 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 重要：停止执行旧脚本，必须合并删除项；核查实际ATS_ROOT和共享条目是否曾被覆盖，对照配置源和首次备份，不整份回滚。邮件已说明风险和后续核验。
 - 全部本轮Base改动已包含；其他任务Common/Quote未提交文本筛选开发未完成验证，保留待交付；既有其他组件交付不被本增量替代。
 - [发送回执](../test-results/qa-V1.10.10-send-20261202.json)、[包核验](../test-results/qa-V1.10.10-package-20261202.json)。
+
+
+## V1.10.11 QtIntake冲突不中断候选已163发送
+- 前序V1.10.10/UID1321041321；本轮主仓875a61cd→d8afbc6d（业务修复4e4be0de，Python目录被忽略后显式提交d8afbc6d）。QtIntake两个生产类、三个测试文件、增量Python与运行依赖说明齐全，无客户端/配置/共享库变化。
+- 在QA UID1321041323的QtIntake rel_1.0.0原版上试应用补丁并逐文件比较通过。首次试应用因Windows自动换行比较失败，明确关闭core.autocrlf后按源码字节核对通过，未改变业务补丁。
+- 包cgws-salestrading-backend-V1.10.11-20261203.zip，27367字节；SHA256 50210154c6396135b99848cfe275b8e30f02abfbda35914035b5bf0c33643095。
+- SMTP接受且163收件UID1321041329；本地完成/已发送，QA合并/部署/验收待回传。邮件明确候选：54组件通过/10数据库用例跳过，Python20通过，真实本机FIX但下游替身，外部QT/运行中Quote入库/客户端未验。未启动外部QT或重启QA。
+- 前一任务Common/Quote/Notification性能与文本筛选未完成验证，邮件及说明明确保留待交付；没有混入、不称已完成。原生产CRM补丁漏合并、QA基线回传仍待跟进。
+- [包核验](../test-results/qa-V1.10.11-package-20261203.json)、[邮件回执](../test-results/qa-V1.10.11-send-20261203.json)、[合并说明](../QA-QtIntake冲突不中断-V1.10.11.md)。
