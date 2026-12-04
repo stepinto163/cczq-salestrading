@@ -475,3 +475,12 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 验证：最终mvn package成功，75项65通过/10既有数据库用例跳过；增量Python37项全部通过，真实FIX与日志输出，QuoteSvr应答为替身。QA Jenkins、外部QT、真实Quote落库及页面尚未验。包内附增量Python、Java测试、运行方法和现有依赖说明，无新增依赖/前端/DB变更。
 - SMTP接受且163收件UID1321041332核实；本地完成、已提交、已发送。QA合并/部署/验收待回邮。其他Common文本筛选、Quote/Notification性能改动未验证完成仍待交付；QA新基线和旧CRM漏合并待跟进，邮件明确列出。
 - [包核验](../test-results/qa-V1.10.14-package-20261203.json)、[回执](../test-results/qa-V1.10.14-send-20261203.json)、[说明](../QA-QtIntake机构群过滤-V1.10.14.md)。
+
+
+## V1.10.15 QtIntake接收快速修复已163发送
+- 前序14/UID1321041332，业务提交f3a26a76、最终测试bb6fab18；仅QtIntake源码和测试。标准补丁基线4a0e562c，另附df923c88起累计14+15替代补丁（二选一）。
+- 无价/双边接收，Future清算留空；1010字段失败rejected、其他单条失败failed释放队列；满容量不主动停FIX及恢复接收真实回环通过。REF关联撤销、跨群键碰撞未修复，明确REF先保留不新增；容量耗尽当前输入仍可能无法保存，旧积压未自动改写或补发。
+- 最终构建74通过/10数据库跳过，增量Python50全通过，随包包含脚本/依赖/运行说明。真实FIX、下游替身；真实Quote落库、客户端及QA部署未验，候选非验收版。
+- 补丁于QA UID1321041323加11/13试合并通过。首轮逐字节比较发现QA原测试两处中文注释差异；核对执行代码一致后保留QA注释，未覆盖。配置以QA为准。其他Common/Quote/Notification未验工作保留待交付，不混入；五服务HA未完成。
+- 包名：cgws-salestrading-backend-V1.10.15-20261204.zip；SHA256：9de0cff9e2c24f288df66a2fdb21bd928f26525768ce030b209d65e88396ab6e；79587字节。SMTP已接受，163收件UID1321041337核实；QA合并/部署/验收均待回邮。
+- [包核验](../test-results/qa-V1.10.15-package-20261204.json)、[回执](../test-results/qa-V1.10.15-send-20261204.json)、[说明](../QA-QtIntake报价接收-V1.10.15.md)。
