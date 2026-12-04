@@ -700,3 +700,7 @@
 - V1.10.15 QtIntake快速修复：无价/双边/清算留空、单条失败隔离、满队列FIX继续；44项增量通过，真实Quote/页面未验，候选待QA。[说明](../QA-QtIntake报价接收-V1.10.15.md)。
 
 - V1.10.15已163发送UID1321041337，QtIntake无价/双边/清算留空/失败隔离及满队列不断FIX；50增量通过，QA全链路待验。[台账](QA-SYNC.md#v11015-qtintake接收快速修复已163发送)。
+
+- 12月4日Parser双边备注缺陷已组件复现：票面误当报价、报量丢失，正常纯数字双边可用；未改产品/未验真实接口。[调查](../diagnostics/Parser双边备注识别调查-20261204.md)。
+
+- Archive(1)原Parser对照完成：Windows DLL可识别带备注双边2.07/2.0675，当前Java误取票面；P*报量原库亦未提取。仅组件比对未改代码。[证据](../test-results/parser-native-bilateral-20261204.json)。
