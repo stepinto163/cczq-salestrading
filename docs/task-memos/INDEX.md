@@ -708,3 +708,5 @@
 - V1.10.16双边识别：Parser279/Quote14组件通过，真实接口24+28请求通过；客户端及QA待验。[说明](../QA-Parser双边价量修复-V1.10.16.md)、[跨仓记录](sources/backend/2026-12-04.md)。
 
 - V1.10.16已163发送UID1321041338：Parser双边价量及Quote分侧日期同时交付，含增量Python；QA合并/部署/页面待回传。[台账](QA-SYNC.md#v11016-双边文字识别修复已163发送)。
+
+- V1.10.16后续核查：句中‘剩余期限16.37’仍误当报价，真实Parser/Quote均复现；未修复，不能视为上一包已覆盖。[证据](../test-results/parser-remaining-tenor-probe-20261204.json)。
