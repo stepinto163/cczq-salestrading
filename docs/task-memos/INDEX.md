@@ -704,3 +704,7 @@
 - 12月4日Parser双边备注缺陷已组件复现：票面误当报价、报量丢失，正常纯数字双边可用；未改产品/未验真实接口。[调查](../diagnostics/Parser双边备注识别调查-20261204.md)。
 
 - Archive(1)原Parser对照完成：Windows DLL可识别带备注双边2.07/2.0675，当前Java误取票面；P*报量原库亦未提取。仅组件比对未改代码。[证据](../test-results/parser-native-bilateral-20261204.json)。
+
+- V1.10.16双边识别：Parser279/Quote14组件通过，真实接口24+28请求通过；客户端及QA待验。[说明](../QA-Parser双边价量修复-V1.10.16.md)、[跨仓记录](sources/backend/2026-12-04.md)。
+
+- V1.10.16已163发送UID1321041338：Parser双边价量及Quote分侧日期同时交付，含增量Python；QA合并/部署/页面待回传。[台账](QA-SYNC.md#v11016-双边文字识别修复已163发送)。

@@ -484,3 +484,11 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 补丁于QA UID1321041323加11/13试合并通过。首轮逐字节比较发现QA原测试两处中文注释差异；核对执行代码一致后保留QA注释，未覆盖。配置以QA为准。其他Common/Quote/Notification未验工作保留待交付，不混入；五服务HA未完成。
 - 包名：cgws-salestrading-backend-V1.10.15-20261204.zip；SHA256：9de0cff9e2c24f288df66a2fdb21bd928f26525768ce030b209d65e88396ab6e；79587字节。SMTP已接受，163收件UID1321041337核实；QA合并/部署/验收均待回邮。
 - [包核验](../test-results/qa-V1.10.15-package-20261204.json)、[回执](../test-results/qa-V1.10.15-send-20261204.json)、[说明](../QA-QtIntake报价接收-V1.10.15.md)。
+
+
+## V1.10.16 双边文字识别修复已163发送
+- 前序V1.10.15/UID1321041337；Parser最终提交e0f37adf（业务c294fa53），backend a711af6（业务d98bd076）。两个组件源码与Java测试、增量Python/依赖运行说明同包。
+- QA UID1321041323原始两组件源码试应用并逐字节校验通过；首次打包脚本拼写错误已改，第二次因Git自动换行比较失败，显式core.autocrlf=false后通过，未以失败包交付。后端memo因稀疏规则首次未纳入，已追加提交；Python被通用ignore排除，已显式纳入Git。回执后备忘追加初次受Python默认GBK影响失败，改显式UTF-8后追加。
+- 包cgws-salestrading-backend-V1.10.16-20261204.zip，SHA256 5d6219f283679507a35318d0952d0f0680f491f57859fa62f9794bc98ddf661a，44054字节。SMTP接受且163收件UID1321041338核实。QA合并/部署/验收待回邮；本机真实接口通过不等于客户端页面通过。
+- Parser279/Quote14组件通过，真实接口24请求274断言、原回归28请求206断言通过；未补上游数据、未写业务报价。整量勾选完整链路需前端适配待讨论，未宣称已修复。前序QtIntake及其他未完成任务按说明保留，没有重复或静默遗漏。
+- [包核验](../test-results/qa-V1.10.16-package-20261204.json)、[回执](../test-results/qa-V1.10.16-send-20261204.json)、[合并与测试](../QA-Parser双边价量修复-V1.10.16.md)。
