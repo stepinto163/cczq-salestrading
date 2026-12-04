@@ -687,3 +687,5 @@
 
 - QtIntake机构/群过滤：两配置默认空、热加载默认10秒；60组件通过/10跳过，Python32通过含真实FIX及日志；V1.10.14候选待QA完整链路。[记录](2026-12-03.md#qtintake机构与群过滤v11014候选)、[说明](../QA-QtIntake机构群过滤-V1.10.14.md)。
 - V1.10.14已163发送UID1321041332：机构/群过滤默认空、10秒热加载；追加写盘失败不停FIX并继续转发/恢复，网络重连5秒实测；65组件通过/10跳过、Python37通过；QA全链路待验。[台账](QA-SYNC.md#v11014-qtintake过滤与故障恢复候选已163发送)。
+
+- 12月4日本机私募债爬虫 claw_eb_notice 已禁用（非删除），08:46 独立核对 Disabled/Enabled=false、运行实例和关联进程均为0；保留配置/数据。原目录非Git，备忘来源 D:/workspace/claw_eb_notice_20261014/claw_eb_notice/docs/task-memos/；仅本机操作，不涉及FICC产品或QA交付。[原始记录归档](sources/claw-eb-notice/2026-12-04.md)。
