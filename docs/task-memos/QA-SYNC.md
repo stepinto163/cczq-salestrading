@@ -508,3 +508,11 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 包：cgws-salestrading-backend-V1.10.18-20261205.zip；SHA256 3ac589aa449103ec8eb09ce95e7d1d4b38addc8df4afa1d3c451374f518ff61a。SMTP接受、163收件UID1321041342已核实；本地完成/已提交/已发送。QA合并、部署、验收均待回邮，不得自动推进。
 - 邮件要求先Common构建、先CRM后Quote部署，配置冲突以QA为准，Python复用V1.10.4控制台与既有psycopg2，不发客户端或整套测试。其他未完成性能/历史/QT恢复/HA事项继续保留，不称全部I/O已移锁。
 - [包核验](../test-results/qa-V1.10.18-package-20261205.json)、[回执](../test-results/qa-V1.10.18-send-20261205.json)、[说明](../QA-CRM锁外匹配-V1.10.18.md)。
+
+## V1.10.19 CRM重载收尾已163发送
+- 前序V1.10.18/UID1321041342再次邮箱核实；源码根仓codex/topic-payload-intake-20261117提交d06f2019。仅CRM生命周期、Java测试及部署说明变化，增量Python与辅助Java/依赖说明同包；Quote/Common本次只审查，未改代码。
+- QA原件叠加18后试应用、反向还原、再应用通过；交付部署文档保留QA原部署段落，避免用本机说明覆盖。补丁已入Git delivery/V1.10.19；生产连接/启动堆参数未更改。
+- 包cgws-salestrading-backend-V1.10.19-20261205.zip，31905字节，SHA256 37deba4ce7d93bc93673ce3ee99928638b536d3ea091665a1fa45e36a6698776。SMTP接受且163收件UID1321041343核实；本地已提交/已发送，QA合并、部署、验收待回邮。
+- 本机36组件通过/1原数据库跳过；三轮真实重载、10次网络查询、失败恢复及目录回收通过。1.5GB堆测试不代表现有1g启动参数已验，已要求QA确认实际堆上限和余量；未测长期泄漏、并发镜像/页面/QA流水线，候选非全部端到端验收。
+- 剩余锁内I/O审查说明随包同步；原历史期限、QT恢复、HA和未验性能WIP仍待办，不宣称已交付修复。
+- [包核验](../test-results/qa-V1.10.19-package-20261205.json)、[回执](../test-results/qa-V1.10.19-send-20261205.json)、[说明](../QA-CRM重载收尾-V1.10.19.md)。
