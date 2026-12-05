@@ -1,5 +1,7 @@
 # CRM整改后的剩余锁内I/O审查
 
+> 后续决策更正（2026-12-05）：用户要求实时热路径完全内存处理，小型用户目录/群路由启动全量缓存、定时后台刷新，落盘与输出独立异步执行，不能仅把I/O移到请求线程的锁外。下文“锁外准备”不再作为最终设计；需按《开发手册》第一条进一步设计状态所有权、异步持久化及完成事件，消除全局大锁串行化。此为设计更正，尚未改产品。
+
 ## 审查结论
 
 CRM远程调用已在V1.10.18移出报价共享锁，并完成真实接口及30用户短测；这不代表其他锁内I/O已经消除。本次重新核对已提交版本，以下问题仍存在，尚未实施。此前完整审查见《QuoteSvr持锁IO审查-20261205.md》，其中CRM未修复状态已由V1.10.18更新。
@@ -35,3 +37,15 @@ CRM远程调用已在V1.10.18移出报价共享锁，并完成真实接口及30�
 分别阻塞STC用户查询、数据库检查/提交和输出，验证无关内存查询继续完成；同时检查首次群主竞争、同消息重复、启停账号、版本冲突、事务回滚、幂等回执、计算旧结果、日终和事件序号。先组件故障测试、再真实服务单用户，逐档确认后才并发。
 
 本次为源码审查与方案，不是已完成的性能优化。共享业务锁只需保护内存一致性；数据库事务和写入排序需要协调，但不应因此与所有读请求共用一把长时间占用的锁。
+
+## 后续核对STC的实际做法
+
+核对本机`iteration1/sc-app-stc-emssvr`与`iteration1/sc-app-stc`源码，范围是EMS订单链路及异步工具，不宣称已审查整个STC或生产线程状态：
+
+- `order/OrderManager.java:37`用ConcurrentHashMap保存订单簿、渠道订单与成交；不是把所有业务统一锁到一个服务对象。
+- `stream/CommonDataManager.java:480`的insertVenueOrder构造ExecSql，在547行按orderId调用onExecSql；85行附近onExecSql交给mo.add(id, ess)。333行ExecSqlBatchTask继承AsyncSeqThreadGroup，实际DBUtils.update在341行起的process里执行。
+- `sc/app/stc/utils/AsyncSeqThreadGroup.java:50`按业务ID哈希选择工作队列；`AsyncBase.java`由独立线程queue.take后process。正常工作线程集合稳定时，同键任务进入同队列保持顺序，不同分片可并行。它不是所有业务争用一个全局监视器。
+- `strategy/MMSHEStrategy.java:115/134`按策略名+券代码加锁；OrderResource仍有同步onCancelReject方法，CommonDataManager.load也同步。因此不能说STC完全无锁，应该借鉴其内存状态、按业务域协调及异步写入分工。
+- 这些旧工具仍有需审查的边界：AsyncSeqThreadGroup默认Integer.MAX_VALUE队列，工作线程死亡后移除队列并重新取模；AsyncBase.offer失败会记录丢弃。不能不加审查直接复制到FICC，特别是有界积压、同键顺序、失败恢复和应答持久性。
+
+最终目标按用户更正为“内存热路径＋后台参考数据快照＋独立异步持久化/输出＋明确状态所有权”，不是继续保留全局大锁、只把某几个查询搬到锁外。具体重构仍需按跨报价去重/事务/事件顺序逐项设计与回归，本次没有实施。
