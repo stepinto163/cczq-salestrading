@@ -593,3 +593,9 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 本机固定a711af67三组件重编译，1账号/2条报价真实GW与上游验证完成。游标130秒清零；关视图保留used编号，TCP断线8秒视图仍在，重登可清旧状态。未证明生产91%根因，未修产品。
 - 报告、结果、Java只读探针、增量Python和README已通过163发送UID1321041361，SMTP接受且收件核实；各附件哈希见docs/test-results/qa-memory-lifecycle-send-20261206.json。不提升服务版本，不可作为生产修复包。
 - QA待办：核对生产GW/Login的SessionStatus与logout路径及额外过期机制、提供自然GC后存活量。显式logout/UI、日终/长期版本与生产字节归因未验，不标全部通过/验收。
+
+## 周五Quote空闲内存复现（调查，2026-12-06）
+- 源码基线V1.10.16/a711af67；没有产品代码修复或新发布版本。
+- 本机Core组件及完整Quote+真实Base资料链路实测，0报价/视图/游标，旧快照与跨日缓存可回收；未复现生产91%绝对值，未证明全进程无泄漏。
+- 163已发送并核实UID1321041362；生产Home-5复核、报告/JSON、4份增量Java/Python及README，附件SHA见docs/test-results/qa-idle-memory-send-20261206.json。
+- SMTP接受不等于QA复核通过；QA确认待回邮。生产HPROF本体尚未取得，未执行生产操作。
