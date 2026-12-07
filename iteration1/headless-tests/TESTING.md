@@ -51,7 +51,7 @@ python run.py --config config.local.json --profile functional
 
 先按现有启动脚本启动GW/Login、FiccBase、Quote、Notification、CRM及真实计算器。解析由当前山西Parser服务处理，本工具不启动旧解析器替代它；`parserCases`最多12个已确认黄金样本，通过真实`ficc.quote.accurate.identify`验证。未配置时用真实样本券分别测试Bid、Ofr、双边价格/报量以及期限/票面干扰四段文本。节假日、明+N等需要独立日历预期，不猜日期，不代表全部解析修复已验。
 
-QA回邮#1364确认V1.10.24仅在QA本地源码合并，尚未部署；Quote与Notification运行中的Common哈希不同。执行新版期限场景前须部署一致Common并确认Core资料已刷新；旧部署跑失败不能证明新修复无效。
+QA更正回邮#1367已确认V1.10.24部署、Quote与Notification的Common哈希一致，替代#1364旧状态。#1369实连回归219项中189通过、12失败、18阻塞；本更新纠正工具错误，不能将旧结果当作新版本通过。
 
 **本轮没有完成真实服务端到端验收**：本机依赖当前停止，Ubuntu登录配置仍指向55433；不能用本机TCP端点检查代替真实GW。首次收到候选工具应先跑read-only，再在专用QA账户跑smoke，核对清理后才跑functional。
 
@@ -76,3 +76,16 @@ python -X utf8 -m unittest discover -s tests -v
 ```
 
 离线检查独立于219例业务清单，涵盖TCP分包/压缩/断线/空闲、首推竞态、失败不重试、清单上限、DM期望、报告和清理保护；不是服务E2E通过证据。
+
+
+## QA回邮修正与逐例说明
+
+每个用例在源码注释、`--list-cases` JSON和执行后的报告中包含四项：`purpose`测试目的、`inputs`测试输入、`expected`预期输出、`preconditions`前提。源码入口为`cgws_ficc_tests/case_notes.py`，业务函数也有中文注释。完整展开的219例见[用例逐项说明](用例逐项说明.md)。动态取样的实际条件和集合记录在`evidence.jsonl`，说明不冒充实测结果。
+
+本次修正：净价/全价不继承默认yieldType；YY的200为SPECULATIVE_GRADE、210/220为HIGH_RISK；企业性质4/5映射Other，未知999不再猜为Other。映射以已核对iteration_0.1.1 Core默认契约为依据，QA若覆盖过映射须回传实际配置后核对，不能为了通过测试而改业务。
+
+`quote.unrefer-once`必须先配置真实CRM的`testCounterparty.institutionId`及`contactId`，联系人须属于机构；未配置则在写报价前BLOCKED。创建后的真实响应也检查六要素一致且非空。不得手工补入响应字段绕过CRM。两个专用账户、样本券无既有有效/待确认报价、maxQuotes=32保护继续保留。
+
+重跑顺序：在原QA环境先执行39项工具自测，再read-only、smoke，核对cleanup后functional。使用原配置并补有效CRM关联，不切换旧Parser。解析/发行人/owner搜索断言继续保留，不将未定位失败改成通过。回传report.json/md、cleanup.json、样本说明和失败用例对应evidence片段；不得发送密码、认证令牌或整份敏感证据。
+
+搜索范围修正：协议同字段条件按OR合并，因此已有`securityId EQ 单券`时不再追加`securityId IN 全样本`。只有未指定券条件时才补全样本范围；显式券条件必须落在本轮样本内。此前交易员搜索“多9条”与该构造错误吻合，原环境重跑后确认。

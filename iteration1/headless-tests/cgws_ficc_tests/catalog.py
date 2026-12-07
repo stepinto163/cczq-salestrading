@@ -1,4 +1,6 @@
 """固定典型场景清单；用例不随数据库行数和字典枚举数膨胀。"""
+from .case_notes import describe_case
+
 PAGES = ("today", "history", "creditAll", "creditBest", "rateAll", "rateBest")
 FIELDS = (
     "productType", "bondSubtype", "ncdType", "hasExerciseOption", "optionType",
@@ -17,7 +19,7 @@ BUSINESS = (
     ("history.date-range", "历史日期与每日最终行"), ("market.live", "撤销/恢复实时推送"),
     ("groups.shared", "共享分组与提醒"), ("permissions.cross-user", "双账户权限隔离"),
     ("notification.triggers", "对价提醒、已读及开关"), ("filters.combinations", "跨字段AND/同字段OR"),
-    ("quote.retry", "相同requestId重放不重复创建"),
+    ("quote.retry", "相同requestId重放修改不重复生效"),
     ("quote.unrefer-once", "原报价只能Unrefer一次且恢复参与去重"),
     ("quote.pending-delete", "未确认报价删除不入正式历史"),
     ("geography.mixed", "省与区县混合选择OR"),
@@ -74,4 +76,6 @@ def plan(profile, config):
         raise ValueError("用例ID重复")
     if len(result) >= 300:
         raise ValueError(f"计划{len(result)}例，必须小于300；运行前拒绝，不截断用例")
+    for item in result:
+        item.update(describe_case(item["id"]))
     return result

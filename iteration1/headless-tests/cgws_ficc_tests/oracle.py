@@ -9,7 +9,7 @@ ENUMS = {
     "listingStatus": ("listed_status", {0: "NOTSS", 1: "SS"}),
     "issueMethod": ("bond_offering_type", {1: "GM", 2: "SM", 3: "XGM"}),
     "listedMarket": ("second_market", {1: "SZSE", 2: "SSE", 3: "CIB", 78: "BSE"}),
-    "ownershipType": ("business_filter_nature", {1: "YQ", 2: "GQ", 3: "MQ", 999: "Other"}),
+    "ownershipType": ("business_filter_nature", {1: "YQ", 2: "GQ", 3: "MQ", 4: "Other", 5: "Other"}),
     "guaranteeType": ("guaranteed_status", {0: "WDB", 1: "YDB"}),
     "issuerRating": ("com_ext_rating_filter_mapping", {1: "AAA", 2: "AA+", 3: "AA", 4: "AA-", 5: "A+"}),
     "bondRating": ("bond_ext_rating_filter_mapping", {1: "AAA", 2: "AA+", 3: "AA", 4: "AA-", 5: "A+"}),
@@ -91,8 +91,16 @@ def values(row):
     result["municipalLevel"] = MUNICIPAL_LEVELS.get(row.get("udic_administrative_region"))
     result["isPreListing"] = row.get("issue_status") == 0
     result["remainingYears"] = remaining_years(row.get("remaining_tenor_day"))
+    # 已核对Core iteration_0.1.1契约：200仍属投机级，210/220为风险级。
     yy = row.get("com_yy_rating_v2_mapping")
-    result["yyRating"] = "INVESTMENT_GRADE" if yy in range(30, 111, 10) else "SPECULATIVE_GRADE" if yy in range(120, 191, 10) else "RISK_GRADE" if yy in range(200, 221, 10) else None
+    if yy in range(30, 111, 10):
+        result["yyRating"] = "INVESTMENT_GRADE"
+    elif yy in range(120, 201, 10):
+        result["yyRating"] = "SPECULATIVE_GRADE"
+    elif yy in (210, 220):
+        result["yyRating"] = "HIGH_RISK"
+    else:
+        result["yyRating"] = None
     result["hotTags"] = {tag for column, tag in TAGS.items() if row.get(column) == 1} or None
     implied = row.get("bond_implied_rating")
     result["bondCbrRating"] = str(implied).replace("AA(2)", "AA2") if implied not in (None, "", "--") else None

@@ -40,6 +40,8 @@ class Report:
             status, detail = "FAIL", str(error)
         result = {"id": identifier, "page": page, "description": description, "status": status,
                   "elapsedMs": round((time.monotonic() - start) * 1000, 2), "detail": detail}
+        definition = next((item for item in self.plan if item["id"] == identifier), {})
+        result.update({key: definition[key] for key in ("purpose", "inputs", "expected", "preconditions") if key in definition})
         self.cases.append(result)
         print(f"{status:7} {identifier}: {description}" + (f" — {detail[:220]}" if detail else ""), flush=True)
         if len(self.cases) == 1 or len(self.cases) % 20 == 0 or status == "FAIL":
@@ -51,7 +53,7 @@ class Report:
         completed = {case["id"] for case in self.cases}
         for item in self.plan:
             if item["id"] not in completed:
-                self.cases.append({"id": item["id"], "page": "未执行", "description": item["description"],
+                self.cases.append({**item, "page": "未执行",
                                    "status": "BLOCKED", "elapsedMs": 0, "detail": "前置未通过或配置未满足，未执行"})
 
     def gap(self, identifier, reason, status="BLOCKED"):
@@ -69,6 +71,13 @@ class Report:
             detail = case["detail"].replace("|", "/").replace("\n", " ")
             lines.append(f"| {case['id']} | {case['page']} | {case['status']} | {detail or case['description']} |")
         lines += ["", "## 覆盖缺口", ""] + [f"- {gap['id']}：{gap['reason']}" for gap in self.gaps]
+        lines += ["", "## 逐例说明", ""]
+        for case in self.cases:
+            lines += ["### " + case["id"], ""]
+            for key, label in (("purpose", "测试目的"), ("inputs", "测试输入"), ("expected", "预期输出"), ("preconditions", "测试前提")):
+                if key in case:
+                    lines.append(f"- {label}：{case[key]}")
+            lines += [f"- 实际结果：{case['status']}；{case['detail'] or case['description']}", ""]
         fields = {}
         for case in self.cases:
             parts = case["id"].split(".")
