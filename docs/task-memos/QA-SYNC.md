@@ -599,3 +599,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 本机Core组件及完整Quote+真实Base资料链路实测，0报价/视图/游标，旧快照与跨日缓存可回收；未复现生产91%绝对值，未证明全进程无泄漏。
 - 163已发送并核实UID1321041362；生产Home-5复核、报告/JSON、4份增量Java/Python及README，附件SHA见docs/test-results/qa-idle-memory-send-20261206.json。
 - SMTP接受不等于QA复核通过；QA确认待回邮。生产HPROF本体尚未取得，未执行生产操作。
+
+## 2026-12-07 V1.10.24：剩余期限筛选统一Core
+
+- 后端基线b3bec2d8（Common/Quote等于V22目标0038e924），目标84b8567e，分支codex/remaining-years-core-20261207。两处源码+两份Java测试；Core/客户端/配置/数据库未改，Notification需重打新Common依赖。
+- 21组件、132931条Core七操作、真实服务处理入口24万历史查询通过；宽范围629ms/50条快照。GW/UI/真实提醒/正式流水线/并发未验。
+- 包cgws-salestrading-backend-V1.10.24-20261207.zip，27709字节，SHA256 4d5f9f5365b5b4e7d423464fe50b762192bcb289d8ce75dc018253658c781594，增量Python、未修改console依赖、运行说明/manifest齐全。两补丁基线实应用并逐字节核对。
+- 已163发送，SMTP接受、收件UID1321041363；本地完成/已发送，QA合并、部署和验收待回邮。前序V23为工具、V22为产品；本包不取代V22缺失组件，既有暂停Refer及未实施内存优化继续保留。
