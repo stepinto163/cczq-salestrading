@@ -750,3 +750,15 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ### V1.10.36字段说明文档补充
 - 2026-12-08：新增docs/QtIntake接收报文字段说明.md，仅面向使用者的48列字段字典，已与产品69f7666b的SQL核对，不改变代码、配置、数据库结构及测试脚本。
 - 已163发送（SMTP接受，UID1321041395），回执docs/test-results/qa-qt-field-doc-send-20261208.json包含附件SHA256；QA确认待回邮，原V36合并/部署/验收状态不变。
+
+
+## V1.10.36 QA回邮更新（UID1321041396）
+- QtIntake rel_1.0.0 d4d562c→254b6cf，Jenkins #8成功并部署QA，SQL资源实际在jar且后台建表READY；基线与12文件哈希核对一致。原发包不覆盖、不重编号。
+- 真实3条U49已入库，48列结构/39业务列与原tag核对通过，接收STC账号及姓名完整；原业务忽略U49行为不变。本机89通过17跳过，门控跳过不记通过。
+- S/撤销Z/双边y/远期6无真实样本，故障恢复/队列满/生产权限及保留周期待；不是全功能端到端已验收。
+
+## V1.10.37：备注编辑不重算或重复提醒（2026-12-08）
+- 全局前序V36；Notification组件前序V35/f1a84e90（QA 1e9f560/#11）。分支codex/notification-relevant-change-20261208，目标9f7fbaa283739ba6e7f8ad64799b8132ed50e39b，仅最新Notification的3产品Java+3测试Java，附增量Python5组场景；无前端/配置/Common/表结构变更。
+- 81组件通过、1可选性能样本跳过，Python6自检；真实隔离PG、512MB/看门狗。真实GW仍TransportError、UI未验、没有压测；候选待QA实连验收，旧锁/持久化整改不冒充本次完成。
+- 包cgws-salestrading-backend-V1.10.37-20261208.zip，50729字节，SHA256 27ddb4bcf9067c00ac9e98be7c1463fc87a0f4ea5d6faaba10f86c7c90e0f298；补丁基线实际应用与哈希一致。SMTP接受，UID1321041397，回执docs/test-results/qa-V1.10.37-send-20261208.json。
+- 本地完成/已提交/已发送；QA合并、部署、真实接口及UI验收待回邮，不部署生产。已授权完成项均已发送，V35规模/UI及V36缺样本待办保留。
