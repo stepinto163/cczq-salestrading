@@ -662,3 +662,8 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ## 2026-12-08 Notification重同步诊断（无产品发布）
 - 已163发送UID1321041380，附只读报告及脱敏统计，回执qa-notification-resync-diagnosis-send-20261208.json。无代码/配置更新，不占用新发布版本。
 - 已证实129次RETRY/95次READY、5次超时后成功响应迟到；128条业务队列溢出尚无直接日志证据。QA补证待回邮，未修复/部署/验收，不混入新jar缺SQL独立问题。
+
+
+## Notification与Quote日志关联补证（2026-12-08，仅诊断）
+- 基于用户提供3.898GB Quote日志，仅定位两个故障窗口；五笔同步超时逐笔对齐，CRM重复调用及资料刷新共享锁风险见诊断补充。无代码/配置/部署或新发布版本。
+- 163 SMTP接受且已核实UID1321041381；附件为更新报告、notification-quote-correlation-20261208.json。QA回邮待收，未宣称修复或验收。回执：docs/test-results/qa-notification-quote-correlation-send-20261208.json。

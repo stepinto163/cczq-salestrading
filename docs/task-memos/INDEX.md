@@ -825,3 +825,5 @@
 - 12月8日V1.10.30归属人姓名：源码69ab5c94，163 UID1377已发送；38组件+6Python自测，真实GW/UI未验。V29回邮1376确认部分部署，Quote仍暂缓。详见[备忘](2026-12-08.md)及[QA说明](../QA-归属人姓名-V1.10.30.md)。
 
 - 12月8日Notification反复重同步：长期运行进程129 RETRY/95 READY，5次超时均有迟到成功响应；队列溢出待直接证据，未改产品，诊断已163发QA UID1380。[分析](../diagnostics/NotificationSvr反复重同步日志分析-20261208.md)。
+
+- Quote大日志限定窗口补证：09:38 Quote51ms后链路约3秒；10:55内部同步4.2—30.2秒，QT重复CRM及资料刷新共享锁风险。未改产品、未证明唯一根因。[分析补充](../diagnostics/NotificationSvr反复重同步日志分析-20261208.md)、[证据](../test-results/notification-quote-correlation-20261208.json)。
