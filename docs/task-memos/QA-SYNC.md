@@ -709,3 +709,12 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 包cgws-salestrading-backend-V1.10.33-20261208.zip，32920字节，SHA256 53541ae83e3b995a1d4ffb881ec7c27af936c0d050590b315952e462e7f3a1d5，前序V32。随包增量Python+既有V25/V27/V28依赖及运行说明，前端接入由同事实施。
 - SMTP接受并核实UID1321041388，回执docs/test-results/qa-V1.10.33-send-20261208.json。本地完成/已发送；QA合并/部署/验收待回邮。本次为未完成端到端的源码候选，不能记为已验收。
 - 未交付/遗留：V32 Notification最新主线已发送待回邮；3.586秒提醒慢查询未实施修复，不夹带未经验证代码。原始Core完整查询语义只调查，按最新指令不实施。没有遗漏本轮实际Quote代码/config差异，无前端或凭据。
+
+
+## V1.10.34：12月4日生产hotfix通知视图优化（2026-12-08，候选已发送）
+- 用户明确选择旧生产hotfix，父基线e8670cdc/V31（原始a711af67），目标dc992050aac621ccf9ba1a1d36f1744760e89088，codex/notification-hotfix-20261204；对应QA1385 Notification b5968fe旧hotfix分支。全局前序V33，不含主线V30/V32新功能及V33地区目录；不改Common/Core/客户端/配置/POM，保留QA实际数据库配置与hotfix依赖。
+- 产品3份Java+1测试：只读用户快照、完整行内容版本复用、当前页复制、同条件推送复用、stream/view独立会话锁/无DB探测、回复转换锁外。保留事务成功、排序、已读、全匹配推送与RESET语义；未声称旧同步写路径全部整改。
+- Notification29/Common176通过、1项CRM环境依赖跳过；Python6自检、Jar构建及补丁实际应用/逐字节核验。9800构造通知单用户512MB短测打开16.53ms、5次查询3.76～14.87ms；旧算法组件对照452.65ms，非网关/P95。真实Gateway再次TransportError，0业务接口成功；UI/QA规模/并发/长期内存未验。
+- 包cgws-salestrading-backend-V1.10.34-20261208.zip，45329字节，SHA256 bd74e3184d40df6b419085deac89405050357d3fb969165f6726ee390d1984ae。随包增量Python逐用例目的/输入/期望，既有V25+V27/V28依赖/运行说明，无C#、无全量测试包、无凭据。
+- SMTP接受并核实UID1321041389；回执docs/test-results/qa-V1.10.34-send-20261208.json。本地完成/已发送；QA已合并、已部署、已验收均待回邮，不代表生产发布。产品开发分支未推送，文档档案另行同步。
+- 其他范围：V33地区目录已独立发送，V32最新Notification仍独立跟踪；未把旧生产patch强行合入最新含summary的版本。历史未验事项保留，不夹带无关产品修改。
