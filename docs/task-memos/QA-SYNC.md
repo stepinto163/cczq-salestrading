@@ -667,3 +667,8 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ## Notification与Quote日志关联补证（2026-12-08，仅诊断）
 - 基于用户提供3.898GB Quote日志，仅定位两个故障窗口；五笔同步超时逐笔对齐，CRM重复调用及资料刷新共享锁风险见诊断补充。无代码/配置/部署或新发布版本。
 - 163 SMTP接受且已核实UID1321041381；附件为更新报告、notification-quote-correlation-20261208.json。QA回邮待收，未宣称修复或验收。回执：docs/test-results/qa-notification-quote-correlation-send-20261208.json。
+
+
+## QA提醒1009复发报告复核（仅诊断）
+- 824笔小规模不可用问题，最新本地交付未改全量重算热点；需增量计算，反对无保障丢事件/只用token跳过内容比较。
+- 复核说明已163发送UID1321041383，回执docs/test-results/qa-notification-recurrence-review-send-20261208.json。未修改产品、未验收，QA回复待收。

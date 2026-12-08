@@ -827,3 +827,5 @@
 - 12月8日Notification反复重同步：长期运行进程129 RETRY/95 READY，5次超时均有迟到成功响应；队列溢出待直接证据，未改产品，诊断已163发QA UID1380。[分析](../diagnostics/NotificationSvr反复重同步日志分析-20261208.md)。
 
 - Quote大日志限定窗口补证：09:38 Quote51ms后链路约3秒；10:55内部同步4.2—30.2秒，QT重复CRM及资料刷新共享锁风险。未改产品、未证明唯一根因。[分析补充](../diagnostics/NotificationSvr反复重同步日志分析-20261208.md)、[证据](../test-results/notification-quote-correlation-20261208.json)。
+
+- QA新构建1009复发复核：824笔不应失效，最新本地交付未改Notification全量重算热点；否决直接丢事件/仅token替代全部比较，未实施修复。[复核](../diagnostics/QA提醒1009复发报告复核-20261208.md)。
