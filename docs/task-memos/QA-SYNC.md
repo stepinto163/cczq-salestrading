@@ -650,3 +650,11 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 回邮1371核实V26 Quote合并7231deb并构建部署，SQL资源仅QA运行jar补入，正式打包缺陷仍未源码修复；本次不冒称已修，邮件明确新jar需先验证SQL资源/启动。CRM/真实QT/UI等旧待办继续保留。
 - 回邮1373核实工具V27/V28合并d7d69bb；functional199通过/4失败/16阻塞，不是验收。Parser误识别、发行人筛选、历史工具20页保护及缺样本留待单独跟进。
 - 回执：docs/test-results/qa-V1.10.29-send-20261208.json；接口与运行说明：docs/QA-全视图统计-V1.10.29.md。
+
+## 2026-12-08 V1.10.30：归属人姓名（已163发送，候选）
+- 前序V29，基线fb14a641→69ab5c9471f8b701dfa7ddd1674b6719f9a9f575，codex/owner-names-20261208；Common10/Quote3/Notification3文件增量。未含前端/其他工作区未确认修改。
+- 38项Java组件/隔离PG+6项Python自测通过；16文件补丁对基线应用逐字节核对，23附件哈希及解包自测通过。真实GW/UI未验，正式依赖构建待QA。
+- 包cgws-salestrading-backend-V1.10.30-20261208.zip，93113字节，SHA256 1e7d6a2adf023d28d545251ab5fdd59bad59cc064dacb48e7e51716a68cbd06e；SMTP接受并核实UID1321041377，V30合并/部署/验收待回邮。附增量Python及基线依赖/运行说明。
+- V29回邮UID1321041376：Common iteration_0.1.1 d4d71df、Quote rel_1.0.0 190a2f7、Notification rel_1.0.0 7defe18已合并，12文件目标blob一致；Common #35成功（189测试/2跳过），Notification #7成功（17测试/6跳过），Notification已部署SOURCE_SYNC READY。Quote构建/部署暂缓，真实GW/UI未验，不可整体验收。
+- 已回信UID1321041378澄清V25/V27/V28传输为纯Python无需C#桥接，配置未就绪仍阻塞；V30不解除Quote部署暂缓，V26 SQL资源及其他独立失败继续待办。
+- 回执docs/test-results/qa-V1.10.30-send-20261208.json、qa-V1.10.30-followup-20261208.json；说明docs/QA-归属人姓名-V1.10.30.md。
