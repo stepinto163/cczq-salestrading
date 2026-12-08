@@ -700,3 +700,12 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 57定向组件全过无跳过（27/4/26），7项只读脚本+5项配置合并自测；补丁与zip核对、jar构建通过。真实GW尝试仍BLOCKED/TransportError，UI/长期/HA/生产未验，首次全量/原同步I/O整改待办保留。
 - 包cgws-salestrading-backend-V1.10.32-20261208.zip，51361字节，SHA256 274972873d8619fb3720df394d75542f5462f29a83a7fd03780a9ad8bd50c62a；前序发布V31，适用产品基线V30，非旧版累计包。
 - SMTP接受、收件UID1321041386。本地完成/已发送；QA最新主线已合并/已部署/已验收均待回邮。附本轮增量Python及既有工具依赖说明，无前端或凭据。旧V31原件与QA旧版部署状态保留，原最新分支草稿已被本次验证版本替代。
+
+
+## V1.10.33：Core完整地区目录（2026-12-08，候选已发送）
+- 用户最终指令“不支持查询”覆盖先前追加查询要求。仅QuoteSvr提供完整目录ficc.bondsearch.regionTree，保持Core节点格式；未改Core/Common/客户端。含count为全量DM券数，无watermark伪造；非空筛选明确拒绝。
+- 基线b1cf6ed0/V32（Quote沿用V30），分支codex/region-tree-api-20261208，目标112e6bdb662f1c8fc50cb4c078c33b09be192840；10产品文件，3生产Java/2测试/5配置模板。源代码本地提交未推送。QA Quote078b528 SQL打包修复/SalesDB/schema/现有handler须保留，POM未改，不覆盖旧依赖。
+- 27组件全过0跳过；6项Python检查器自测，临时reactor构建/新增类jar/Salt参数默认渲染/补丁逐字节核验通过。原STC数据库仍监听Permission denied，GW实连TransportError，0业务接口成功；UI/客户端缓存未验，无压测。
+- 包cgws-salestrading-backend-V1.10.33-20261208.zip，32920字节，SHA256 53541ae83e3b995a1d4ffb881ec7c27af936c0d050590b315952e462e7f3a1d5，前序V32。随包增量Python+既有V25/V27/V28依赖及运行说明，前端接入由同事实施。
+- SMTP接受并核实UID1321041388，回执docs/test-results/qa-V1.10.33-send-20261208.json。本地完成/已发送；QA合并/部署/验收待回邮。本次为未完成端到端的源码候选，不能记为已验收。
+- 未交付/遗留：V32 Notification最新主线已发送待回邮；3.586秒提醒慢查询未实施修复，不夹带未经验证代码。原始Core完整查询语义只调查，按最新指令不实施。没有遗漏本轮实际Quote代码/config差异，无前端或凭据。
