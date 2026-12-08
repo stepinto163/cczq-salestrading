@@ -672,3 +672,18 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ## QA提醒1009复发报告复核（仅诊断）
 - 824笔小规模不可用问题，最新本地交付未改全量重算热点；需增量计算，反对无保障丢事件/只用token跳过内容比较。
 - 复核说明已163发送UID1321041383，回执docs/test-results/qa-notification-recurrence-review-send-20261208.json。未修改产品、未验收，QA回复待收。
+
+## V29/V30及V26打包问题：QA回邮1379更新
+
+- 回邮UID1321041379确认Common4262080（#36）、Quotea536b51及078b528（#13）、Notification561596f（#8）已合并/构建/部署。Quote暂缓解除；V26SQL父POM排除规则已在Quote源码修复，正式jar包含资源且CRM_FAILURE_SCHEMA正常。
+- 修复位于QA分支，本地产品分支尚未导入该构建修复，不可误称本机已合并。此热修复不改Quote。
+- 真实网关、同事客户端UI、summary/ownerUserName业务验收仍未完成；合并部署不等于验收。QA报告classpath存在历史.bak jar风险，未擅自清理生产或他人备份。
+
+## 2026-12-08 V1.10.31：12月4日Notification增量热修复（已发送，未验收）
+
+- 用户指定旧版紧急修复，产品基线a711af678632571c2d6eb569199e12322a331ac5，目标e8670cdcb578f608fc3d8a23ba21a24f3bf6b296，分支codex/notification-hotfix-20261204。前序发布V30，但不依赖V29/V30新产品字段、不是累计包。
+- 10个Notification文件含本地/Salt配置及4个Java测试文件，另附增量Python、运行/既有V25+V27/V28依赖说明；未改Common/Quote/Core/客户端。实际生产Notification基线仍需QA逐文件/产物核对，不能覆盖QA当前V30源码。
+- Notification22项全过，Common176过/1跳过，Python7自测；本机临时reactor构建成功，新类入jar，10文件补丁实际应用比对通过。GW不可用、真实链路/UI/长期/HA未验；既有同步I/O和首次全量恢复仍待后续整改。未做压力测试、生产部署或宣称已全部解决锁竞争。
+- 包cgws-salestrading-backend-V1.10.31-20261208.zip，55282字节，SHA256 24c489c3ec127f289bf3c7794231553daa9a2afb41b278190ae4ee54f0f7679f。SMTP接受、收件UID1321041384；本地完成/已发送，QA已合并/已部署/已验收均待回邮。
+- 原未发送预检包9e010d2169d872f6ef0f893f57537b757a804d8deb020f12cdcb010c4487a4c4保留outputs/preflight，后续加入旧日志断言修正后重新封包，不得采用旧哈希。此前没有发送或覆盖已发包。
+- 最新分支初步优化按用户要求暂停，后续回合并验证；既有QtIntake暂缓REF、其他缺样本/前端验收等待办不在本包关闭。正式依赖/启动/现场1009验收请QA回传证据。回执qa-V1.10.31-send-20261208.json。
