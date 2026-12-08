@@ -687,3 +687,16 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 包cgws-salestrading-backend-V1.10.31-20261208.zip，55282字节，SHA256 24c489c3ec127f289bf3c7794231553daa9a2afb41b278190ae4ee54f0f7679f。SMTP接受、收件UID1321041384；本地完成/已发送，QA已合并/已部署/已验收均待回邮。
 - 原未发送预检包9e010d2169d872f6ef0f893f57537b757a804d8deb020f12cdcb010c4487a4c4保留outputs/preflight，后续加入旧日志断言修正后重新封包，不得采用旧哈希。此前没有发送或覆盖已发包。
 - 最新分支初步优化按用户要求暂停，后续回合并验证；既有QtIntake暂缓REF、其他缺样本/前端验收等待办不在本包关闭。正式依赖/启动/现场1009验收请QA回传证据。回执qa-V1.10.31-send-20261208.json。
+
+## V1.10.31回邮1385：旧基线QA已合并部署，未验收
+
+- QA Notification rel_1.0.0_hotfix_20261208/b5968fe，notification构建#3、common hotfix#2；独立0.1.1-hotfix20261208-SNAPSHOT产物。12:28:55 SOURCE_SYNC READY，回邮观察窗口无RETRY/ERROR/1009，未做接口脚本/UI，不能记为验收。
+- Java共有文件基线一致，配置不同：QA已用SalesDBConfig.ini/sales_trading；保留原值只加4缓冲键是正确合并。日志断言QA亦保留合流版本，具体与本方最终包的差异未取得原件，未宣称已逐字节核对其测试。主线561596f/V30未被覆盖。
+
+## V1.10.32：热修复合并最新主线（2026-12-08，已发送）
+
+- 用户明确要求最新分支合并发QA。基线0cd60280/V30，目标b1cf6ed0c1342dd60f3f5ffeeb9dfb113e05d573，codex/notification-latest-20261208；产品分支本地提交未推送。
+- 7份Notification Java/测试、2份只追加缓冲键的配置差异；配置参考禁止覆盖QA，附幂等Python合并工具保留所有原值。保留summary/ownerUserName，主线Common4262080为依赖，不能混用旧hotfix Common。Common/Quote产品源码未改，QA Quote078b528打包修复保留。
+- 57定向组件全过无跳过（27/4/26），7项只读脚本+5项配置合并自测；补丁与zip核对、jar构建通过。真实GW尝试仍BLOCKED/TransportError，UI/长期/HA/生产未验，首次全量/原同步I/O整改待办保留。
+- 包cgws-salestrading-backend-V1.10.32-20261208.zip，51361字节，SHA256 274972873d8619fb3720df394d75542f5462f29a83a7fd03780a9ad8bd50c62a；前序发布V31，适用产品基线V30，非旧版累计包。
+- SMTP接受、收件UID1321041386。本地完成/已发送；QA最新主线已合并/已部署/已验收均待回邮。附本轮增量Python及既有工具依赖说明，无前端或凭据。旧V31原件与QA旧版部署状态保留，原最新分支草稿已被本次验证版本替代。
