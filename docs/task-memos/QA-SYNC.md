@@ -781,3 +781,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 36组件无失败/跳过，Python7自检，Jar含新类及004-crm SQL；真实GW登录TransportError、0业务查询，UI/规模未验，未压测。剩余同步I/O/全局锁明确待办，不能记为锁问题全修或生产验收。
 - 包cgws-salestrading-backend-V1.10.39-20261208.zip，87674字节，SHA256 e4e0bea53698dfcf32da90865d124c9945601cb7013c8910fdef27a59c2a0d81；11份差异实际应用/哈希核验。包含两份增量Python、既有V25/V27/V28传输与JDK/Maven依赖说明、报告和manifest。SMTP接受且UID1321041403核实，回执docs/test-results/qa-V1.10.39-send-20261208.json。
 - 状态：本地完成/已提交/已发送；QA已合并/已部署/已验收均待回邮。前序V37 Notification、V38 QtIntake已分别交付且QA确认部署，不重复覆盖。提醒summary提醒总数字段未实施独立待办；settlType3/4限制、共享锁/内部完整快照未夹带修改；本轮已完成授权差异均随包。
+
+
+## 主目录main汇总及QA后续最优性能任务（2026-12-08）
+- 本地按组件合回V39 Quote及依赖、V37 Notification、V38 QtIntake；保留较新Parser/CRM，无新业务补丁、无新源码包，原各包哈希/版本不变。main合并不等于QA验收，V39原待验项不变。
+- 用户授权把后续最优性能交QA实施，源码回传后由本方review。任务文档已准备，发送状态及回执随后追加；未实施、未验收、不得据此直接上线。
+
+- 后续最优性能任务已163发送、回查UID1321041405；附件QA-最优报价后续性能优化任务-20261208.md，回执docs/test-results/qa-best-performance-task-send-20261208.json。状态：任务已发送，QA确认/代码回传/本方review/真实验收待办。主目录集成797d5413不新建发布版本。
