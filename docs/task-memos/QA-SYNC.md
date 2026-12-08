@@ -658,3 +658,7 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - V29回邮UID1321041376：Common iteration_0.1.1 d4d71df、Quote rel_1.0.0 190a2f7、Notification rel_1.0.0 7defe18已合并，12文件目标blob一致；Common #35成功（189测试/2跳过），Notification #7成功（17测试/6跳过），Notification已部署SOURCE_SYNC READY。Quote构建/部署暂缓，真实GW/UI未验，不可整体验收。
 - 已回信UID1321041378澄清V25/V27/V28传输为纯Python无需C#桥接，配置未就绪仍阻塞；V30不解除Quote部署暂缓，V26 SQL资源及其他独立失败继续待办。
 - 回执docs/test-results/qa-V1.10.30-send-20261208.json、qa-V1.10.30-followup-20261208.json；说明docs/QA-归属人姓名-V1.10.30.md。
+
+## 2026-12-08 Notification重同步诊断（无产品发布）
+- 已163发送UID1321041380，附只读报告及脱敏统计，回执qa-notification-resync-diagnosis-send-20261208.json。无代码/配置更新，不占用新发布版本。
+- 已证实129次RETRY/95次READY、5次超时后成功响应迟到；128条业务队列溢出尚无直接日志证据。QA补证待回邮，未修复/部署/验收，不混入新jar缺SQL独立问题。
