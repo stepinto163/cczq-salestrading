@@ -718,3 +718,16 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 包cgws-salestrading-backend-V1.10.34-20261208.zip，45329字节，SHA256 bd74e3184d40df6b419085deac89405050357d3fb969165f6726ee390d1984ae。随包增量Python逐用例目的/输入/期望，既有V25+V27/V28依赖/运行说明，无C#、无全量测试包、无凭据。
 - SMTP接受并核实UID1321041389；回执docs/test-results/qa-V1.10.34-send-20261208.json。本地完成/已发送；QA已合并、已部署、已验收均待回邮，不代表生产发布。产品开发分支未推送，文档档案另行同步。
 - 其他范围：V33地区目录已独立发送，V32最新Notification仍独立跟踪；未把旧生产patch强行合入最新含summary的版本。历史未验事项保留，不夹带无关产品修改。
+
+
+## V32/V33/V34 QA回邮状态更新（2026-12-08，UID1321041390/1391）
+- V33 Quote rel_1.0.0 e4e0bfa / Jenkins #14 已合并部署；目录31省450市2813区及旧接口只读检查通过，UI/负载/生产未验。保留QA SQL资源打包POM修复。
+- V32 Notification rel_1.0.0 e66e9e9 / #10 已合并部署过；缺对价样本，原824重现和UI未验。此部署已被下面V34替换，不能称当前运行V32。
+- V34 Notification旧hotfix e9aabf5 / #4 已合并部署；4份补丁文件哈希匹配。QA测试12通过20跳过，其中7新增PG场景未执行，不能当验收；空账号真实接口9次0000/1次1008、5.7～13.5ms，报告BLOCKED_INSUFFICIENT_NOTIFICATIONS。9800条/状态推送/UI/长期内存未验，老年代85.25%仅观察线索。
+- QA只有一个Notification实例，目前V34旧hotfix替换V32，没有summary/ownerUserName；本次V35要求重建部署主线并核对Common依赖。回邮原件本机邮件留档，不将敏感原日志纳入远端。
+
+## V1.10.35：Notification视图优化最新分支（2026-12-08，候选已发送）
+- 全局前序V34/UID1321041389；源码父基线112e6bdb/V33，Notification本体V32/b1cf6ed0，对应QA主线e66e9e9。分支codex/notification-view-latest-20261208，目标f1a84e90f24ab97c139479365ff6dae18f2e2352；产品3 Java/测试3 Java，保留summary/ownerUserName。不改Common/Core/Quote/前端/表/POM/配置。
+- 74定向组件通过/1可选性能样本跳过，Python9自检，jar新类及增量补丁实际应用/哈希核验。真实Gateway TransportError，0业务接口成功、UI未验；没有重跑9800条或并发压测，不能引用旧基线数字作本版验收。
+- 包cgws-salestrading-backend-V1.10.35-20261208.zip，51789字节，SHA256 128f133eba300ecfd87ef99981a52c23d2ed863d31d29fa57b547e2a95d1ca29；增量Python/运行依赖/合并说明/报告齐全。SMTP接受，UID1321041392，回执docs/test-results/qa-V1.10.35-send-20261208.json。
+- 本地完成/已提交/已发送；QA本次主线合并/部署/验收待回邮，未部署生产。主线Common4262080与SalesDB配置保持，不能混用旧hotfix依赖。其他已交付及未验事项保留，无本轮未同步产品改动；客户端由同事负责。
