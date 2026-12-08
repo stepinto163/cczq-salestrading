@@ -770,3 +770,14 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 包cgws-salestrading-backend-V1.10.38-20261208.zip，34825字节，SHA256 94cfeec49f3789338d669ceb50d18f255a76c1eb4b06cecb671a253950350a62；五文件补丁应用比对通过。SMTP接受、UID1321041400，回执docs/test-results/qa-V1.10.38-send-20261208.json；QA合并/部署/验收待回邮。
 - 前序核销：1396确认V36已合并部署254b6cf/#8，3条U49原始字段映射通过；其他S/撤销/双边/远期仍待。1398确认V37 d0a7cf8/#12已合并部署、只读视图通过；备注实际写路径无测试账号样本BLOCKED，未验收。当前包不重发前序组件源码。
 - 未包含项：summary提醒总数字段为用户新需求，尚未实施，按最新指令先修QT；继续保留待办。对价口径、前端展示仅调查未改，不夹带前端。源代码分支不推远端，工作记录另归档。
+
+
+## V1.10.38 QA回邮（UID1321041401）
+- QtIntake rel_1.0.0 294f404bb9b4357c6c57120d34e57f76b1007558、Jenkins #9成功并部署QA，5份差异哈希核对。真实昵称报文未触发、真实CRM/UI未验收。QA本机114项中18项PG跳过，FIX测试收尾线程超时，不记为全套通过。
+
+## V1.10.39 最优分页与计算复用（候选已发送）
+- 全局前序V38；Quote组件V33/112e6bdb（QA e4e0bfa/#14），根基线9f7fbaa283739ba6e7f8ad64799b8132ed50e39b已核对Quote目录无额外差异。codex/best-view-efficiency-20261208目标bb601437bd128aeaa49d8e46adf620a7e8f67ec5，本地提交、产品分支未推送。
+- 8产品Java+3测试Java，仅Quote：轻量BEST券集合/全量summary/当前页投影与增量、计算按实际输入复用全部价格及在途任务、READY快照恢复/失效换代、同输入回调跨业务版本安全写回。不改Common/Core/客户端/配置/DDL/POM；保留QA SQL打包修复。
+- 36组件无失败/跳过，Python7自检，Jar含新类及004-crm SQL；真实GW登录TransportError、0业务查询，UI/规模未验，未压测。剩余同步I/O/全局锁明确待办，不能记为锁问题全修或生产验收。
+- 包cgws-salestrading-backend-V1.10.39-20261208.zip，87674字节，SHA256 e4e0bea53698dfcf32da90865d124c9945601cb7013c8910fdef27a59c2a0d81；11份差异实际应用/哈希核验。包含两份增量Python、既有V25/V27/V28传输与JDK/Maven依赖说明、报告和manifest。SMTP接受且UID1321041403核实，回执docs/test-results/qa-V1.10.39-send-20261208.json。
+- 状态：本地完成/已提交/已发送；QA已合并/已部署/已验收均待回邮。前序V37 Notification、V38 QtIntake已分别交付且QA确认部署，不重复覆盖。提醒summary提醒总数字段未实施独立待办；settlType3/4限制、共享锁/内部完整快照未夹带修改；本轮已完成授权差异均随包。
