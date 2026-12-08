@@ -731,3 +731,17 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 74定向组件通过/1可选性能样本跳过，Python9自检，jar新类及增量补丁实际应用/哈希核验。真实Gateway TransportError，0业务接口成功、UI未验；没有重跑9800条或并发压测，不能引用旧基线数字作本版验收。
 - 包cgws-salestrading-backend-V1.10.35-20261208.zip，51789字节，SHA256 128f133eba300ecfd87ef99981a52c23d2ed863d31d29fa57b547e2a95d1ca29；增量Python/运行依赖/合并说明/报告齐全。SMTP接受，UID1321041392，回执docs/test-results/qa-V1.10.35-send-20261208.json。
 - 本地完成/已提交/已发送；QA本次主线合并/部署/验收待回邮，未部署生产。主线Common4262080与SalesDB配置保持，不能混用旧hotfix依赖。其他已交付及未验事项保留，无本轮未同步产品改动；客户端由同事负责。
+
+
+## V1.10.35 QA回邮更新（UID1321041393）
+- 主线Notification rel_1.0.0 e66e9e9→1e9f560，6补丁文件哈希一致；已推送、Jenkins #11成功并部署QA。旧hotfix e9aabf5保留，运行实例已换回主线，summary恢复。
+- 主线Common0.1.1-SNAPSHOT唯一，QA报告无旧hotfix Common混装；本轮未重编/重启Quote。QA组件14通过24跳过，PG门控未验不能称全过。
+- test2空账号真实只读PASS_READ_ONLY，summary断言通过；9000规模要求BLOCKED_INSUFFICIENT_NOTIFICATIONS。ownerUserName真实投影、9800规模、自然推送/状态/UI/并发/生产仍待，不能以空账号时延验收。原SMTP记录不改写，回邮状态在此追加。
+
+## V1.10.36：QtIntake结构化接收档案（2026-12-08，候选已发送）
+- 全局前序V35/UID1321041392；Qt组件基线V22/QA1350合并后c00cac4d/be4cd7c2，根树c7fdd81e。分支codex/qt-raw-message-store-20261208，目标69f7666bb893ef2e03a153e38792e9045c6c014a，本机已提交，未推产品分支。
+- 12个Qt组件差异：6 Java产品（3新）、2测试、SQL、3配置；最终39具名业务列/48总列，无structured列。fromApp过滤前采集完整应用报文、独立异步批写、接收重试唯一键、双限制缓冲/单条隔离/状态计数。已获用户确认业务优先，满队列计数告警，崩溃不承诺档案无损。不改原Refer/群路由/Quote/Common/客户端/山西Parser，旧交付继续独立跟踪。
+- 本机60组件全部通过0跳过，增量Python6自检；真实FIX TCP→Qt接收→真实隔离PG→Python只读4样本全字段验证通过。含被过滤双边/远期/零量/撤销/U49，原inbox仅正常1条。SQL/新类入jar、源码/QA/PRD配置渲染及增量patch实际应用/哈希核验通过。临时PG/schema均清理，未压测或改生产。
+- 初次网络受限失败及停机收尾缺陷保留记录，已授权回环重试及修复回归。正式QA/Jenkins、外部QT、实际STC目录和其他业务读取未验，候选不能记为端到端已验收。
+- 包cgws-salestrading-backend-V1.10.36-20261208.zip，60977字节，SHA256 1e198644f07db31500a1622e28297ce50659ce44e1978ed61e9c255329dfbcf4；已163发送UID1321041394，回执docs/test-results/qa-V1.10.36-send-20261208.json。附增量Python、psycopg2依赖/运行说明、全部表字段及SQL，未包含凭据/临时POM/原始日志。
+- 状态：本地完成/已提交/已发送，QA合并/部署/验收待回邮。本轮授权完成改动全随包，无静默遗漏；本表保留周期/消费者水位未另行设计，不自动删数据，不扩大访问权限。
