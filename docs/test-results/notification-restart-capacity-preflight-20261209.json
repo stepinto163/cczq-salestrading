@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-09",
+  "sourceBranch": "main",
+  "sourceCommit": "cfd0b420afe92e11f0778a7efcdfb4530b1f485e",
+  "requestedSecurities": 80000,
+  "denseSecurities": 10000,
+  "denseQuotesPerSecurity": 10,
+  "otherSecurities": 70000,
+  "otherQuotesPerSecurity": 2,
+  "requestedQuotes": 240000,
+  "status": "BLOCKED_BEFORE_LOAD",
+  "loadTestExecuted": false,
+  "restartSyncMeasured": false,
+  "restartSyncMillis": null,
+  "endToEndPassed": false,
+  "host": {
+    "memoryBytes": 33752997888,
+    "availableBytesLastSample": 4831465472,
+    "logicalCpus": 14
+  },
+  "checks": [
+    "Ubuntu运行，但既有ATS service.sh show报告ZK及STC依赖全部停止",
+    "按既有postgres.ps1 start尝试启动失败，未启动报价/提醒负载",
+    "PostgreSQL日志确认55433端口bind Permission denied，netsh确认位于55406—55505系统保留区间",
+    "没有修改系统保留端口、没有启动FIX、没有灌入报价、没有用组件测试冒充重启同步"
+  ],
+  "environmentChanges": "既有postgres启动脚本刷新本机WSL监听地址/访问规则；启动失败，未产生测试业务写入。",
+  "pending": [
+    "等待用户选择释放本机内存或QA机器执行",
+    "确认有效/未确认报价比例与提醒设置",
+    "恢复可用的隔离真实服务链路",
+    "小样本验证看门狗和资源后与用户复核，再执行目标规模"
+  ],
+  "plannedMeasurements": [
+    "进程启动到首次同步READY",
+    "真实查询首次成功及连续可用",
+    "报价和价格增量序列追平",
+    "同步期间Quote查询延迟",
+    "队列条数/字节/拒收/重试",
+    "堆、RSS、GC及输入/恢复计数"
+  ],
+  "limitations": [
+    "没有测试结果可据以认定24万报价能够正常同步",
+    "同券报价归属、方向、偏好会改变提醒配对规模，不能只以输入总数估计负载"
+  ]
+}
