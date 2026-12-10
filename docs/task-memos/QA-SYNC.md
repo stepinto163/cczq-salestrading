@@ -835,3 +835,5 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 已163补发测量口径更正，SMTP接受并回查UID1321041425，回执qa-V1.10.42-latency-correction-20261210.json；仅分析附件，无代码更新、不覆盖原包。
 
 - JFR分析已163同步QA，SMTP接受、回查UID1321041426，回执docs/test-results/qa-notification-profiling-20261210.json。仅报告/汇总，无源码包、不推产品分支；QA现场复核待回邮。
+
+- 订阅重测报告及增量Python已163发送，SMTP接受、UID1321041427；回执docs/test-results/qa-notification-push-retest-20261210.json。依赖V42既有基础测试/transport已列明，无新服务发版。QA实连复核待回邮。测试提交2c869fbb；发送前仅去除一处尾空格并更新脚本SHA256，不改变测试行为。
