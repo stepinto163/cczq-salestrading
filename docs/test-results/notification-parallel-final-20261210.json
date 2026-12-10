@@ -1,0 +1,1181 @@
+{
+  "version": "V1.10.42",
+  "candidate": true,
+  "previousRelease": "V1.10.41",
+  "baseline": "539653e0",
+  "architecture": "按用户并行，同用户有序；小批提交后逐步可见；内存对象交接，独立持久化与输出",
+  "jvm": {
+    "maxHeapMiB": 4096,
+    "activeProcessorCount": 2,
+    "computeThreads": 4,
+    "referenceRows": 132931,
+    "referenceBudgetMiB": 2048
+  },
+  "componentTests": {
+    "total": 87,
+    "passed": 85,
+    "skipped": 2,
+    "failed": 0
+  },
+  "uiTested": false,
+  "limitations": [
+    "每秒1000条新提醒目标未验收；来源仍按轮推进，最后报量追平17.45秒",
+    "已读/设置仍由单持久化线程执行；普通触发键已读检查在后台查库",
+    "真实数据库长时故障和输出故障仅组件测试，不冒充实际网络故障验收",
+    "未验生产全天、跨机器HA、客户端UI及24万报价规模"
+  ],
+  "attempts": {
+    "real-functional": {
+      "status": "FAIL",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 2,
+          "preferencesRestored": 2,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "readinessRetries": 1,
+      "failure": "实际计算未就绪：CALCULATION_FAILED",
+      "failureType": "AssertionError",
+      "requestCount": 84
+    },
+    "real-functional-restored": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "real-calsvr-result-ready",
+          "passed": true
+        },
+        {
+          "case": "create-to-counter-notification-both-users",
+          "passed": true
+        },
+        {
+          "case": "read-state-and-real-push",
+          "passed": true
+        },
+        {
+          "case": "remark-keeps-identity-and-read-state",
+          "passed": true
+        },
+        {
+          "case": "quantity-creates-new-unread-notification",
+          "passed": true
+        },
+        {
+          "case": "refer-removes-pair-for-both-users",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 2,
+          "preferencesRestored": 2,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "requestCount": 49
+    },
+    "real-parallel-functional": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "real-calsvr-result-ready",
+          "passed": true
+        },
+        {
+          "case": "create-to-counter-notification-both-users",
+          "passed": true
+        },
+        {
+          "case": "read-state-and-real-push",
+          "passed": true
+        },
+        {
+          "case": "cross-user-read-isolation",
+          "passed": true
+        },
+        {
+          "case": "remark-keeps-identity-and-read-state",
+          "passed": true
+        },
+        {
+          "case": "quantity-creates-new-unread-notification",
+          "passed": true
+        },
+        {
+          "case": "same-user-consecutive-updates-preserve-order",
+          "passed": true
+        },
+        {
+          "case": "refer-removes-pair-for-both-users",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 2,
+          "preferencesRestored": 2,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "readinessRetries": 1,
+      "requestCount": 64
+    },
+    "real-parallel-30-small": {
+      "status": "FAILED_CLEANUP",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "30-users-all-pages-unique-and-complete",
+          "passed": true
+        },
+        {
+          "case": "30-users-complete-pair-count",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "not logged in"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "not logged in"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "quote",
+          "ok": false,
+          "error": "ficc.quote.get: {'Code': '1003', 'Msg': '[1015] SERVER.QuoteSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "not logged in"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "not logged in"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "view",
+          "ok": false,
+          "error": "ficc.notification.view.close: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        },
+        {
+          "kind": "preference",
+          "ok": false,
+          "error": "ficc.notification.preference.get: {'Code': '1003', 'Msg': '[1015] SERVER.NotificationSvr is not Online'}"
+        }
+      ],
+      "realGatewayTested": true,
+      "failure": "连接中断或请求超时，未自动重发；写请求请先核对服务端结果",
+      "failureType": "TransportError",
+      "requestCount": 2143
+    },
+    "watchdog-cleanup-recovered": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 60,
+          "preferencesRestored": 30,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true
+    },
+    "real-parallel-30-small-retry": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "30-users-all-pages-unique-and-complete",
+          "passed": true
+        },
+        {
+          "case": "30-users-complete-pair-count",
+          "passed": true
+        },
+        {
+          "case": "30-users-mixed-query-read-update",
+          "passed": true
+        },
+        {
+          "case": "30-users-final-quantity-converges",
+          "passed": true
+        },
+        {
+          "case": "30-users-latency-budget",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 60,
+          "preferencesRestored": 30,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "load": {
+        "users": 30,
+        "seconds": 10,
+        "bonds": 2,
+        "expectedNotifications": 900,
+        "seedIntervalMs": 20,
+        "loops": 964,
+        "latency": {
+          "ficc.notification.read": {
+            "count": 338,
+            "p95Ms": 618.38,
+            "maxMs": 925.19
+          },
+          "ficc.notification.view.query": {
+            "count": 964,
+            "p95Ms": 10.6,
+            "maxMs": 66.78
+          },
+          "ficc.quote.get": {
+            "count": 210,
+            "p95Ms": 3.63,
+            "maxMs": 7.24
+          },
+          "ficc.quote.update": {
+            "count": 210,
+            "p95Ms": 4.99,
+            "maxMs": 31.58
+          }
+        },
+        "finalQuantityConvergenceMs": 10366.23
+      },
+      "performancePassed": true,
+      "p95LimitMs": 1000,
+      "requestCount": 2430
+    },
+    "real-parallel-30-grouped": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "30-users-all-pages-unique-and-complete",
+          "passed": true
+        },
+        {
+          "case": "30-users-complete-pair-count",
+          "passed": true
+        },
+        {
+          "case": "30-users-mixed-query-read-update",
+          "passed": true
+        },
+        {
+          "case": "30-users-final-quantity-converges",
+          "passed": true
+        },
+        {
+          "case": "30-users-latency-budget",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 60,
+          "preferencesRestored": 30,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "readinessRetries": 1,
+      "load": {
+        "users": 30,
+        "seconds": 10,
+        "bonds": 2,
+        "expectedNotifications": 900,
+        "seedIntervalMs": 20,
+        "loops": 938,
+        "latency": {
+          "ficc.notification.read": {
+            "count": 330,
+            "p95Ms": 905.63,
+            "maxMs": 955.56
+          },
+          "ficc.notification.view.query": {
+            "count": 940,
+            "p95Ms": 11.07,
+            "maxMs": 75.01
+          },
+          "ficc.quote.get": {
+            "count": 210,
+            "p95Ms": 3.72,
+            "maxMs": 6.73
+          },
+          "ficc.quote.update": {
+            "count": 210,
+            "p95Ms": 4.84,
+            "maxMs": 22.96
+          }
+        },
+        "finalQuantityConvergenceMs": 9500.69
+      },
+      "performancePassed": true,
+      "p95LimitMs": 1000,
+      "requestCount": 2392
+    },
+    "real-parallel-30-wakeup": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "30-users-all-pages-unique-and-complete",
+          "passed": true
+        },
+        {
+          "case": "30-users-complete-pair-count",
+          "passed": true
+        },
+        {
+          "case": "30-users-mixed-query-read-update",
+          "passed": true
+        },
+        {
+          "case": "30-users-final-quantity-converges",
+          "passed": true
+        },
+        {
+          "case": "30-users-latency-budget",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 60,
+          "preferencesRestored": 30,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "readinessRetries": 1,
+      "load": {
+        "users": 30,
+        "seconds": 10,
+        "bonds": 2,
+        "expectedNotifications": 900,
+        "seedIntervalMs": 20,
+        "loops": 1908,
+        "latency": {
+          "ficc.notification.read": {
+            "count": 649,
+            "p95Ms": 156.8,
+            "maxMs": 403.51
+          },
+          "ficc.notification.view.query": {
+            "count": 1908,
+            "p95Ms": 11.38,
+            "maxMs": 82.83
+          },
+          "ficc.quote.get": {
+            "count": 390,
+            "p95Ms": 5.99,
+            "maxMs": 16.21
+          },
+          "ficc.quote.update": {
+            "count": 390,
+            "p95Ms": 7.01,
+            "maxMs": 16.18
+          }
+        },
+        "finalQuantityConvergenceMs": 7644.49
+      },
+      "performancePassed": true,
+      "p95LimitMs": 1000,
+      "requestCount": 3990
+    },
+    "real-parallel-30-9000": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "30-users-all-pages-unique-and-complete",
+          "passed": true
+        },
+        {
+          "case": "30-users-complete-pair-count",
+          "passed": true
+        },
+        {
+          "case": "30-users-mixed-query-read-update",
+          "passed": true
+        },
+        {
+          "case": "30-users-final-quantity-converges",
+          "passed": true
+        },
+        {
+          "case": "30-users-latency-budget",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 600,
+          "preferencesRestored": 30,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "load": {
+        "users": 30,
+        "seconds": 30,
+        "bonds": 20,
+        "expectedNotifications": 9000,
+        "seedIntervalMs": 20,
+        "loops": 2506,
+        "latency": {
+          "ficc.notification.read": {
+            "count": 848,
+            "p95Ms": 311.81,
+            "maxMs": 438.44
+          },
+          "ficc.notification.view.query": {
+            "count": 2538,
+            "p95Ms": 283.98,
+            "maxMs": 427.55
+          },
+          "ficc.quote.get": {
+            "count": 516,
+            "p95Ms": 251.85,
+            "maxMs": 327.33
+          },
+          "ficc.quote.update": {
+            "count": 516,
+            "p95Ms": 249.79,
+            "maxMs": 365.28
+          }
+        },
+        "finalQuantityConvergenceMs": 17452.05
+      },
+      "performancePassed": true,
+      "p95LimitMs": 1000,
+      "requestCount": 8062
+    },
+    "real-parallel-functional-final": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "real-calsvr-result-ready",
+          "passed": true
+        },
+        {
+          "case": "create-to-counter-notification-both-users",
+          "passed": true
+        },
+        {
+          "case": "read-state-and-real-push",
+          "passed": true
+        },
+        {
+          "case": "cross-user-read-isolation",
+          "passed": true
+        },
+        {
+          "case": "remark-keeps-identity-and-read-state",
+          "passed": true
+        },
+        {
+          "case": "quantity-creates-new-unread-notification",
+          "passed": true
+        },
+        {
+          "case": "same-user-consecutive-updates-preserve-order",
+          "passed": true
+        },
+        {
+          "case": "refer-removes-pair-for-both-users",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 2,
+          "preferencesRestored": 2,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "readinessRetries": 1,
+      "requestCount": 63
+    },
+    "real-restart": {
+      "status": "PASS",
+      "uiTested": false,
+      "cases": [
+        {
+          "case": "real-login-and-notification-ready",
+          "passed": true
+        },
+        {
+          "case": "real-process-restart-preserves-pair-identity-and-read-state",
+          "passed": true
+        }
+      ],
+      "cleanup": [
+        {
+          "ok": true,
+          "quotesReferred": 2,
+          "preferencesRestored": 2,
+          "historyRetained": true
+        }
+      ],
+      "realGatewayTested": true,
+      "restartReadyMillis": 12773.61
+    },
+    "database-integrity": {
+      "activeTestQuotes": 0,
+      "activeNotifications": 0,
+      "eventCount": 140585,
+      "firstSequence": 1,
+      "lastSequence": 140585,
+      "publishedSequence": 140585,
+      "sequenceContinuous": true,
+      "outboxCaughtUp": true
+    }
+  },
+  "gc": {
+    "samples": 121,
+    "peakUsedMiB": 3453.56,
+    "lastOldMiB": 1435.33,
+    "youngCollections": 49,
+    "fullCollections": 0
+  },
+  "build": {
+    "actualPomPackage": true,
+    "runtimeClassesMatchJar": true,
+    "classes": 63,
+    "jarSha256": "02498c9a07c38e705039ca8d8537ede1f15ac4bc3aa1992dac38aa31221591b0"
+  }
+}
