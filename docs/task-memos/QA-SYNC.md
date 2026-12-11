@@ -842,3 +842,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - JFR分析已163同步QA，SMTP接受、回查UID1321041426，回执docs/test-results/qa-notification-profiling-20261210.json。仅报告/汇总，无源码包、不推产品分支；QA现场复核待回邮。
 
 - 订阅重测报告及增量Python已163发送，SMTP接受、UID1321041427；回执docs/test-results/qa-notification-push-retest-20261210.json。依赖V42既有基础测试/transport已列明，无新服务发版。QA实连复核待回邮。测试提交2c869fbb；发送前仅去除一处尾空格并更新脚本SHA256，不改变测试行为。
+# V1.10.43 单文件只读文字客户端（2026-12-11）
+
+- 前序V1.10.42/UID1321041424；本次主目录main工具源码7e58ca79，文档34155976。tools目录被全局忽略，第一次提交只有文档，随后明确跟踪两份py并独立提交，未夹带其他tools。
+- 包cgws-salestrading-backend-V1.10.43-20261211.zip，17327字节，SHA256 b695892fd04b63d73ec30c3fe1d526e5f630220455302a33e92cce5cd1af7854。独立客户端完整单文件、增量Python测试、中文README、验证JSON、manifest，逐文件哈希与ZIP完整性通过。运行仅需客户端一个py。
+- SMTP已接受，163回查UID1321041434；回执docs/test-results/qa-V1.10.43-send-20261211.json。状态：本地完成/已提交/已在main/已发送；QA合并、环境使用和验收待回邮。未推产品远端，无生产部署。
+- 18项协议测试通过，真实本机六页开页和三域心跳通过；真实业务增量、非空最优/提醒、跨页、TLS及生产未验。邮件明确不作为全功能验收版本。原QT trace待确认、Quote性能/summary及Notification性能待办保留；QA rel_1.0.2/分片实验回传未擅自合并。本包无服务/前端变更、凭据或原始敏感日志。
+
