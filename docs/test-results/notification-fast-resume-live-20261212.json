@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-12",
+  "branch": "codex/phase1-notification-fast-resume",
+  "sourceCommit": "c4936c1f729cc6ea075e4942bdf42f86432052f6",
+  "status": "PASS",
+  "cases": [
+    {
+      "case": "real-login-and-notification-ready",
+      "passed": true
+    },
+    {
+      "case": "真实双用户报价产生提醒并标记已读",
+      "passed": true
+    },
+    {
+      "case": "进程重启复用检查点并保留提醒ID和已读状态",
+      "passed": true
+    },
+    {
+      "case": "停机期间两次修改经真实报价事件补差并恢复最新价格image",
+      "passed": true
+    },
+    {
+      "case": "缺失检查点时真实分页全量恢复相同非空报价与提醒",
+      "passed": true
+    }
+  ],
+  "cleanup": [
+    {
+      "ok": true,
+      "quotesReferred": 2,
+      "preferencesRestored": 2,
+      "historyRetained": true
+    }
+  ],
+  "realGatewayTested": true,
+  "uiTested": false,
+  "crossHostTested": false,
+  "productionScaleTested": false,
+  "sample": {
+    "users": 2,
+    "securities": 1,
+    "activeQuotes": 2,
+    "referenceRecords": 132931
+  },
+  "recoveries": [
+    {
+      "case": "unchanged",
+      "mode": "CHECKPOINT",
+      "sourceReadyMillis": 2647,
+      "processReadyMillis": 14040
+    },
+    {
+      "case": "quote-gap",
+      "mode": "CHECKPOINT",
+      "sourceReadyMillis": 2664,
+      "processReadyMillis": 14422
+    },
+    {
+      "case": "missing-checkpoint",
+      "mode": "PAGED_COLD",
+      "sourceReadyMillis": 76,
+      "processReadyMillis": 11616
+    }
+  ],
+  "quantityEvidence": {
+    "expected": "4",
+    "actual": [
+      "4"
+    ]
+  },
+  "replayedEvents": 2,
+  "images": 1,
+  "reusedImages": 0,
+  "retainedFailures": [
+    "First replay assertion only checked a textual digit; replaced by exact trigger quoteId/quantity comparison and verified replay/image counts in final rerun",
+    "Strict rerun first failed because archived log filename already existed; quotes were cleaned, preferences initially unavailable while service stopped; service restored and both preferences verified restored before final rerun",
+    "First cleanup retry hit existing per-user initialization 1009; bounded read-only readiness wait completed cleanup",
+    "Initial WSL inline quoting and output encoding checks failed; existing file-based startup script then worked",
+    "Mail access automatic review timed out once; explicit user-authorized retry succeeded"
+  ],
+  "environmentStopped": {
+    "ownedWindowsServices": true,
+    "ownedUbuntuBaseSvr": true,
+    "sharedExistingServicesPreserved": true
+  },
+  "runtimeArtifacts": [
+    {
+      "component": "quotesvr",
+      "jar": "iteration1\\cgws-ficc-saletrading-quotesvr\\target\\cgws-ficc-saletrading-quotesvr-0.1.1-SNAPSHOT.jar",
+      "sha256": "1cbe2a6f9540d3958cf17abc710f5383582e1e1783356a2dbf70eb018b1b4ab8",
+      "sqlSaltCopyMatched": true,
+      "ddlLoading": "QuoteSvr jar resource"
+    },
+    {
+      "component": "notificationsvr",
+      "jar": "iteration1\\cgws-ficc-saletrading-notificationsvr\\target\\cgws-ficc-saletrading-notificationsvr-0.1.1-SNAPSHOT.jar",
+      "sha256": "38978dbf934d402dc21ae691d4a9ec8cc5f450afa45060e4648aa3647b2aa4cc",
+      "sqlSaltCopyMatched": true,
+      "ddlLoading": "NotificationCheckpointStore inline DDL; equivalent SQL deployed by Salt"
+    }
+  ]
+}
