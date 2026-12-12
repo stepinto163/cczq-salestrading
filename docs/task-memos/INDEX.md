@@ -960,7 +960,14 @@
 
 - 12月12日[二期新增接口协议Draft01](../design/FICC二期接口协议-评审稿-Draft01-20261212.md)：Intent独立服务、成交/通知/推荐及IBOR，前后端与服务间合同；21个JSON/4个链接静态检查、20项需求覆盖，C01—C09待用户review。未实现/联调/发QA实施，见[证据](../test-results/ficc-v2-protocol-review-20261212.json)及[当日备忘](2026-12-12.md)。
 
-- 一期快速恢复联网续接：V44 QA3073f909/#23合并部署已核对；独立候选c4936c1f真实GW小样本检查点/补差/分页冷恢复通过，来源2.66秒、含启动14.4秒，目标规模/UI/跨主机未验。见[备忘](2026-12-12.md#一期快速恢复联网续接与v11045交付准备)及[真实证据](../test-results/notification-fast-resume-live-20261212.json)。V45发送状态见QA台账，产品未合main。
+- 一期Notification快速恢复独立候选c4936c1f：工作树C:/Users/loong/.codex/worktrees/phase1-notification-fast-resume/ficc；全量分页/同页重试/事件清理已本地提交，真实链路及规模未验，未发QA。用户计划断网，续接入口见[当日备忘](2026-12-12.md#一期notification快速恢复断网续接入口)。产品未合main，档案待联网。
 
+- QuoteSvr重构断网检查点：固定版本View已获确认，233项208通过/1依赖失败/24样本阻塞，末尾补丁待重跑，整体重构未完；隔离服务已停止，QA/远端待办。见[续接](../design/QuoteSvr重构-断网续接-20261212.md)、[当日备忘](2026-12-12.md#quotesvr重构固定版本view与断网检查点)。
+
+- QuoteSvr恢复后VMS边界9698bcd6及OMS回执/并发目录前置已验证：42项组件、补丁21项相关组件、真实15项全通过；普通订阅与内部价格快照锁外构建。用户确认历史查齐后入同券队列；OMS运行拆锁尚未完成，QA未发。[阶段证据](../test-results/quotesvr-refactor-oms-foundation-20261212.json)、[备忘](2026-12-12.md#quotesvr重构oms回执与并发目录前置价格初始快照锁外构建)。
+
+- Quote重构PMS公共价格投影接入：按券计算、原公共流有序输出，34组件及真实15项通过；RESET隔离晚到结果。OMS/注册表锁仍待迁移、规模未验、QA未发。[证据](../test-results/quotesvr-refactor-pms-output-20261212.json)、[备忘](2026-12-12.md#quotesvr重构pms公共价格推送按券异步投影)。
+
+- 一期快速恢复联网续接：V44 QA3073f909/#23合并部署已核对；独立候选c4936c1f真实GW小样本检查点/补差/分页冷恢复通过，来源2.66秒、含启动14.4秒，目标规模/UI/跨主机未验。见[备忘](2026-12-12.md#一期快速恢复联网续接与v11045交付准备)及[真实证据](../test-results/notification-fast-resume-live-20261212.json)。V45发送状态见QA台账，产品未合main。
 
 - V1.10.45一期快速恢复已163发送UID1321041442，交付38eb8531；完整Quote/Notification及增量测试，QA合并部署验收待回邮。独立产品分支未合重构main。[回执](../test-results/qa-V1.10.45-send-20261212.json)、[说明](../QA-一期提醒快速恢复-候选.md)。
