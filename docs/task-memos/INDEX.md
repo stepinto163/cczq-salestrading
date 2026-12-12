@@ -956,3 +956,6 @@
 
 
 - 12月12日[二期架构修订图](../architecture/FICC二期整体架构-Intent独立服务-20261212.md)：IntentSvr已独立画在QuoteSvr之外，GW/Core/提醒/意向存储同步；替代前稿模块归属，163评审更正UID1321041441，无产品实现。
+
+
+- 12月12日[二期新增接口协议Draft01](../design/FICC二期接口协议-评审稿-Draft01-20261212.md)：Intent独立服务、成交/通知/推荐及IBOR，前后端与服务间合同；21个JSON/4个链接静态检查、20项需求覆盖，C01—C09待用户review。未实现/联调/发QA实施，见[证据](../test-results/ficc-v2-protocol-review-20261212.json)及[当日备忘](2026-12-12.md)。
