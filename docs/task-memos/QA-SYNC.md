@@ -962,3 +962,5 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 
 - Quote 重构增量测试脚本 quote_write_view_probe.py 待随候选送 QA；本机两账号 A/B 已实测，30 账号档待测。仅报价写入及 View 推送，独立 Notification 快照不纳入。[证据](../test-results/quotesvr-write-view-ab-20261212.json)。
 - 上述 QuoteSvr 的 30 账号档已在本机通过，测试脚本和结果待累计同步 QA。[测量结果](../test-results/quotesvr-write-view-ab-20261212.json)。
+
+- 万券新增性能未通过；1009与全局提交锁已登记，本地候选和测试工具待累计同步 QA。[证据](../test-results/quotesvr-credit-burst-20261213.json)。
