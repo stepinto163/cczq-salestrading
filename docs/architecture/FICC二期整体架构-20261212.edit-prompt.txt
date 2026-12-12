@@ -1,0 +1,36 @@
+Edit the supplied FICC architecture image. Preserve its title, legend, attractive blue/orange/purple visual style, four-band structure, all business service names, date, and readable Chinese. This is a precision engineering correction: wrong arrow endpoints MUST be removed. Increase canvas height if needed. Do not add prose or percentages.
+
+1. Remove ALL “约 15%”, “约 43%”, “约 22%”, “约 20%” and parentheses from section headers. They were layout instructions, not diagram content.
+
+2. Redesign only the internal QuoteSvr arrangement to make true connections obvious:
+upper row: OMS 报价生命周期 → PMS 价格簿/最优/深度 → VMS 筛选/分页/订阅.
+lower row: EMS 成交管理 directly UNDER OMS; 模糊报价 原文/条件/券范围 UNDER PMS and VMS; 条件识别与范围计算 directly under 模糊报价.
+Draw a SHORT VERTICAL TWO-WAY arrow OMS ↔ EMS, labelled “成交 / 报价余量”.
+Draw 模糊报价 ↔ 条件识别与范围计算.
+DELETE completely the incorrect arrow between EMS and 模糊报价. They must have NO direct link. Keep shared subtitle “OMS / PMS 按券推进，VMS 按视图推进”. Keep bottom purple strip “独立异步持久化 / 有序事件输出”.
+QuoteSvr’s existing external arrows to NotificationSvr and 推荐模块 can remain. QT→QtIntake→OMS; Parser/Cal connect to QuoteSvr as existing helpers. Never connect QT to Cal directly.
+
+3. To remove crossing ambiguity, DELETE ALL LONG VERTICAL CROSS-BAND ARROWS between band 2, band 3 and band 4. Instead use clearly labeled short destination pills inside source panels. This is intentional: logical destinations are named, not drawn through unrelated services.
+Band 3 three panels:
+A: STC债券基础资料 → BaseSvr; DM数据 → BaseSvr labelled “属性 / 评级 / 中债与中证估值”; IBOR券库归属 → BaseSvr.
+STC also feeds ParserSvr and CalSvr; draw short explicit branch FROM THE STC SOURCE to the two helper labels, NOT from BaseSvr. If no room, put a line next to STC “同时供 ParserSvr / CalSvr 使用”, no false arrow.
+Under BaseSvr put output destination pill “→ QuoteSvr / NotificationSvr / 客户端（经 GW）”.
+B: DM筛选宽表 → BondSearch Core, subtitle “进程内筛选模块”.
+Output destination pill “→ QuoteSvr 筛选 / 模糊券范围 / NotificationSvr”.
+Do not connect BaseSvr to Core or Core to STC. Existing in-process Core is not a standalone server.
+C: IBOR CRM → CRMSvr 机构/联系人.
+Under CRMSvr: “→ QuoteSvr（含客户端 CRM 查询）”.
+Orange CFETS正式机构/交易员目录 box at bottom of this panel, with destination pill “→ EMS 成交管理”.
+DELETE ALL CFETS→CRMSvr and CFETS→推荐模块 arrows. CFETS is independent reference for trading.
+No mislabeled crossing lines “条件匹配” to BaseSvr or “CRM查询” to IBOR source. There should be NO band 3 arrows extending outside its panels.
+
+4. Redesign band 4 cleanly, enlarge vertically if necessary. First row left-to-right:
+- Cylinder “sales_trading 业务库”, small source label “来自 QuoteSvr 后台持久化”, with 3 lines “精准报价 / 最终历史记录”; “模糊报价 / 成交 / 成交腿 / 组合”; “事件明细 / 幂等回执 / 提交后消息”.
+- FROM THIS DATABASE draw horizontal arrow labelled “提交后消息” TO orange “IBOR 成交适配器”, then arrow “成交发送” TO “IBOR 交易系统”; return arrow “业务回执 / 状态核对”. Orange small label “后台异步”.
+- Separate cylinder “提醒与工作流持久化” on far right with source pill “来自 NotificationSvr”. NO CONNECTION from this cylinder to IBOR adapter. NO down-arrow originating at BaseSvr/reference panel.
+Second row in same band, a compact horizontal blue lane: “STC 行情 / 成交 / OHLC” → “MDSvr / EMSSvr / OHLCSvr” → “GW” → “客户端行情缓存”. Keep EMSSvr existing market data separate from new EMS trading module.
+Do not create any business-database → market-data arrows.
+
+5. Preserve GW/client/login arrows from band 1. They are correct. Preserve orange two-phase modules. Only orange/purple are proposed. Small bottom note: “历史主列表：每条报价保留最终记录；操作过程：独立事件明细追溯。”
+Small footer right: “服务框内为逻辑模块，不代表独立部署进程”.
+Everything Chinese crisp and readable, no extra layout percentages, no new architecture technologies, no permission codes, no API paths, no “快照”.

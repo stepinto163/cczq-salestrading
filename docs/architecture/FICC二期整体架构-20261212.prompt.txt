@@ -1,0 +1,55 @@
+Use case: infographic-diagram.
+Create ONE polished, accurate Chinese enterprise software architecture diagram for a manager and engineering review. This is a NEW full FICC phase-two architecture, evolving an existing system. Landscape 4:3 high-resolution canvas, preferably 3200x2400 or larger; extremely legible crisp Chinese typography. White background, dark navy headings, thin orthogonal connectors, flat rounded rectangles, generous spacing, professional technical publication. Not a poster, no decorative illustrations, no tiny paragraphs.
+
+Exact title: “FICC 销售交易平台 · 二期整体架构”
+Subtitle: “现有系统演进方案  |  2026-12-12”
+Compact legend: blue = “现有能力复用”; orange = “二期新增 / 扩展”; purple = “内部重构规划”. All orange and purple features are PROPOSED, not claimed deployed. No “待确认” labels, no permission numeric codes, no API names, no database column names, no “快照” word. Small footer: “服务框内为逻辑模块，不代表独立部署进程”.
+
+Organize a full architecture into FOUR horizontal bands. Use clear section headers, minimal words inside nodes, and directional arrows with short labels. Draw only listed essential connections; no spaghetti or invented direct DB access from clients.
+
+BAND 1, CLIENT AND ACCESS, about 15% height:
+Left large blue container “STP / FICC 客户端” with blue chips “报价录入 / 行情中心 / 报价管理 / 报价提醒” and orange chips “模糊报价 / 成交管理 / 推荐增强”.
+Center blue “GW 统一接入” connected bidirectionally to client, label “请求 / 响应 / 订阅推送”.
+Right blue “LoginSvr / AdminSvr” connected bidirectionally to GW, label “登录 / 会话 / 权限”.
+Below the GW show thin connection toward business services band, label “现有 DPS 协议”. All client business access passes GW; no direct client-to-database arrows.
+
+BAND 2, BUSINESS SERVICES, about 43% height, title “业务服务与二期扩展”:
+Left slim input column:
+- blue “外部 QT” → blue “QtIntakeSvr” → central QuoteSvr OMS. Label first “FIX 报价”, second “接入 / 去重 / 路由”.
+- two stacked blue helpers below intake: “ParserSvr\n精准文本识别”, “CalSvr\n债券价格计算”. Connect QuoteSvr to these with distinct bidirectional short lines “识别” and “异步计算”. These are existing services, not orange.
+Main CENTER wide navy bordered container, title “QuoteSvr · 目标内部架构”.
+Inside this single service boundary:
+Top row three purple-outline modules left-to-right:
+“OMS\n报价生命周期” → “PMS\n价格簿 / 最优 / 深度” → “VMS\n筛选 / 分页 / 订阅”
+Small shared subtitle under top row: “OMS / PMS 按券推进，VMS 按视图推进”.
+Bottom row orange module “模糊报价\n原文 / 条件 / 券范围” beside orange module “EMS 成交管理\n发起 / 确认 / 成交腿 / 组合”.
+Show clear short connection EMS↔OMS label “成交与报价余量原子更新”.
+Show orange narrow submodule under fuzzy “条件识别与范围计算”, connected to fuzzy, with connection DOWN to Core in band3 “条件匹配”.
+Along bottom of QuoteSvr container a thin purple strip “独立异步持久化 / 有序事件输出”.
+Important: fuzzy quotes NEVER flow into PMS as priced quotes. Avoid any arrow implying this.
+On RIGHT of QuoteSvr:
+Blue outer service container “NotificationSvr”, blue inner block “报价提醒”, orange inner block “模糊匹配提醒 / 成交工作流通知”. QuoteSvr event output → NotificationSvr label “报价 / 意向 / 成交事件”. Small upward connector “经 GW 推送客户端”.
+Below NotificationSvr, an orange separate box “推荐模块\n客户偏好 / 规则排序 / 证据”. Connect QuoteSvr to recommendation label “报价 / 成交证据”; connection to foundational CRM/Core can be short lower arrows.
+GW above connects clearly to QuoteSvr and NotificationSvr; for recommendation use labelled “经 GW” if needed instead of crossing many lines.
+Do NOT label EMS as EMSSvr, they are different things.
+Do NOT draw Kafka, Redis, Aeron, a new gateway, independent TradeSvr, or new message broker.
+
+BAND 3, REFERENCE DATA, about 22% height, title “基础资料、估值与业务目录”:
+Organize THREE left-to-right compact source/service groups with short arrows:
+Group A: blue database “STC 债券基础资料” → blue “BaseSvr”; blue database “DM 数据” → BaseSvr labelled “评级 / 属性 / 中债与中证估值”; blue database “IBOR 券库归属” → BaseSvr. BaseSvr output label “基础资料与估值” to QuoteSvr/NotificationSvr above. Show note “客户端经 GW 获取” as very short subtitle. STC source additionally forks to ParserSvr and CalSvr above labelled “债券资料”. Do not claim valuation is from STC.
+Group B: “DM 筛选宽表” → blue “BondSearch Core\n进程内筛选模块”; output connects to QuoteSvr condition/screening and NotificationSvr. Small subtitle “QuoteSvr / NotificationSvr 内复用”. Core is NOT a standalone remote SearchSvr. It provides full security scope based on DM.
+Group C: blue database “IBOR CRM” → blue “CRMSvr\n机构 / 联系人”; output to QuoteSvr labelled “CRM 匹配 / 查询”. Add small text “客户端经 QuoteSvr / GW 获取”. Adjacent orange outlined box “CFETS 正式机构 / 交易员目录” connects to EMS labelled “成交对手资料”. Keep STC user, CRM identity, CFETS identity separate.
+Keep sources compact, do not list SQL tables or fields. Use repeated small endpoint labels if needed to avoid long crossing arrows.
+
+BAND 4, PERSISTENCE & EXTERNAL TRADE/MARKET, about 20% height, title “业务持久化与外部系统”:
+Left blue/orange database container “sales_trading 业务库” with three concise lines:
+“精准报价 / 最终历史记录”
+“模糊报价 / 成交 / 成交腿 / 组合”
+“事件明细 / 幂等回执 / 提交后消息”
+Connect QuoteSvr's independent persistence strip down to this database.
+Adjacent database “提醒与工作流持久化” linked to NotificationSvr with blue/orange outline.
+Center orange “IBOR 成交适配器” connected from “提交后消息” → adapter → external “IBOR 交易系统”, arrow labelled “成交发送”; return arrow “业务回执 / 状态核对”. Make clear outgoing adapter follows transaction commit, does NOT block the quote processor. Short label “后台异步”.
+Right compact existing market lane blue “STC 行情 / 成交 / OHLC” → blue “MDSvr / EMSSvr / OHLCSvr” → blue “GW → 客户端行情缓存”. It is existing market data, distinct from EMS new trade workflow.
+Bottom small emphasis sentence only: “历史主列表：每条报价保留最终记录；操作过程：独立事件明细追溯。”
+
+Priorities: exact service boundaries, correct directional data flow, easy-to-read Chinese, distinguish reused vs proposed. No long explanatory callouts, no per-field schema, no overloaded legend. If space gets tight, simplify redundant connector labels rather than omit entire core services. Keep all main nodes. Maintain clear arrows without crossing node text.
