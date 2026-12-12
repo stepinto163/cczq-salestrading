@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-12",
+  "baseline": "ce7e24cb",
+  "status": "STAGED_REFACTOR_NOT_COMPLETE",
+  "changes": [
+    "日终按ID从内存续页，小批次进入OMS同券队列",
+    "计算结果预留有界交接槽，队列拒绝或提交失败保留结果重试，不重复计算",
+    "计算回填沿用同券顺序和当前输入校验，旧缓存代次不回填",
+    "RF015/027/029协议黑盒新增，原协议及前端未改"
+  ],
+  "componentTests": {
+    "initial": {
+      "total": 44,
+      "passed": 44
+    },
+    "finalAffectedRerun": {
+      "total": 32,
+      "passed": 32
+    }
+  },
+  "runs": [
+    {
+      "runId": "RF-p10-background-ordered-full",
+      "counts": {
+        "PASS": 207,
+        "FAIL": 4,
+        "BLOCKED": 24
+      },
+      "cleanupComplete": true,
+      "reportSha256": "3a2ec428307539a9badd603500d603e7b47d2dfe067690ea07b4b1e2b8281f47"
+    },
+    {
+      "runId": "RF-p11-background-ordered-clean",
+      "counts": {
+        "PASS": 207,
+        "FAIL": 4,
+        "BLOCKED": 24
+      },
+      "cleanupComplete": true,
+      "reportSha256": "66c328bd7836ba0dcb6236ba00dd41324c80ff516aa553f8679b1236c9947fd0"
+    },
+    {
+      "runId": "RF-p12-extended-protocol",
+      "counts": {
+        "PASS": 19,
+        "FAIL": 1
+      },
+      "cleanupComplete": true,
+      "reportSha256": "b7f57aa9bdf972ee73792801cf1b75c5c586fce4135d50f0d80276ee18450956"
+    },
+    {
+      "runId": "RF-p13-extended-protocol",
+      "counts": {
+        "PASS": 20
+      },
+      "cleanupComplete": true,
+      "reportSha256": "7aa01bf3252d8d5201d0a6d299b4c01bd6f332f51c441a9bd6e40454729cce8b"
+    }
+  ],
+  "sourceHashes": {
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/QuoteEndOfDay.java": "43803aa624f3c4b38513175f787b2e332f6fb2061aa106b09a3a7194de8b62c0",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/QuoteOrderExecution.java": "8e365b1725a00e595e52b08c2ebecb560d20ee38433d0e7aad3ad2fbecf4efca",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/QuoteResource.java": "fcc98fdfa1a160254d3e4790341b265593757c4b4eee2aac9315b441e998e905",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/QuoteService.java": "0d8bd27970a645dc7c5ad21a1d502c3120135857e8ef534b2ff8f0fc278c903f",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/CalSvrQuoteYieldResolver.java": "b7217ed8fc8e27d5e1d8040da71e1b6e621faff8276c772a06e4a8773963e2d1",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/CalculationResultDelivery.java": "73ba46d6a85e4ae795f832598511b5c88b364ee1472dc3974736041b27779f0b",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/ImmutableIndex.java": "95a1f12c3bcf8a527649e858deeb6281d6a282a0b8c68b2e537d8b57139ca558",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/QuoteDirectorySnapshot.java": "6a7d7d0aaaefc5bd52ee45e2eecba3d6a741902c6429154a4f94959da4966e67"
+  },
+  "limitations": [
+    "OMS提交和VMS注册表仍使用旧服务监视器，不能称全局拆锁完成",
+    "未完成238项整体通过；Parser/Cal依赖、24项筛选正反样本仍有缺口",
+    "运行日终为隔离PG组件验证，未通过真实网关跨日验证",
+    "UI、真实外部QT、HA、规模和长稳态未验；未向QA发送本阶段源码"
+  ],
+  "failuresRetained": [
+    "旧Smoke启动签名未同步造成testCompile失败，已更新并构建通过",
+    "新增计算测试误按101.2500文本断言，改为十进制值比较后通过",
+    "RF027初用非协议GE/LE，按已有BETWEEN合同更正；未修改产品筛选规则"
+  ]
+}

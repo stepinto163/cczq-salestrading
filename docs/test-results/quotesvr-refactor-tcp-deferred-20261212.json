@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-12",
+  "status": "stage_validated_refactor_incomplete",
+  "sharedLibrary": {
+    "repository": "iteration1/sc-app-common",
+    "base": "f36ee23",
+    "branch": "codex/deferred-gateway-reply",
+    "tests": {"run": 5, "failures": 0, "errors": 0},
+    "scope": "optional deferred TCP reply; old map/CEDA result and short-connection paths unchanged",
+    "runtimeJarSha256": "ee378bebaa3d3b32fd7922bf0325a194630a5a613c2ee2b8c18d2e350141720e",
+    "runtimeBaselineWarning": "Existing jar contains notifyByteFilter extensions absent from source f36ee23; tested jar preserves all other classes. QA must apply patch to its actual source baseline."
+  },
+  "quoteComponents": {"run": 51, "failures": 0, "errors": 0},
+  "realGateway": {
+    "runId": "RF-p9-tcp-deferred-incremental",
+    "passed": 17,
+    "failed": 0,
+    "blocked": 0,
+    "sampleCoverageGaps": 5,
+    "protocolCases": ["RF001", "RF009", "RF010", "RF044", "RF002", "RF004", "RF005", "RF006", "RF007", "RF011", "RF025", "RF014", "RF016", "RF019", "RF021", "RF026"],
+    "workerEvidence": "20:07:19–20:07:23 real request completion on quote-oms-1 through quote-oms-4",
+    "cleanup": "all tracked records cleaned; isolated database has zero ACTIVE/PENDING_CONFIRM rows",
+    "services": "owned Base/Quote/Notification stopped after run"
+  },
+  "failedEarlierAttempt": {
+    "runId": "RF-p8-oms-wired-incremental",
+    "passed": 1,
+    "failed": 16,
+    "reason": "TCP adapter returned {} before business result; CEDA-only extension insufficient",
+    "correction": "optional TCP extension plus original synchronous fallback for unsupported requests",
+    "cleanupCorrection": "late async create occurred after first cleanup scan; all original test client keys rechecked and cleaned in RF-p8-recheck"
+  },
+  "notValidated": ["UI", "external QT FIX", "target scale", "HA", "complete 235-case suite", "all remaining lock migrations"],
+  "knownEnvironmentGap": "Local CalSvr reports 240210.IB missing in background calculation; these protocol cases do not certify complete calculator coverage.",
+  "delivery": "not sent to QA yet; stage in ongoing refactor"
+}

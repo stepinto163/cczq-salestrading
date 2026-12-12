@@ -982,4 +982,9 @@
 
 - 恢复容量第二/三档：用户逐档授权，1万券/3万报价检查点写584ms读800ms通过；十万券/三十万报价在11.94秒触及可用内存4GiB保护线而中止，未得到完整耗时、5秒目标未验。两轮已清理，不提高上限重跑。[证据](../test-results/notification-capacity-stages-20261212.json)、[备忘](2026-12-12.md#一期恢复1万券通过十万券受限预检中止)。
 
+- Quote重构TCP扩展与QT调度：共享库提案b2bf536、5兼容测试/51Quote组件/真实17项通过；修正提前空响应并清理晚到测试残留。保留运行Jar已有扩展，QA需在现用基线应用最小补丁；整轮拆锁未完、QA未发。[证据](../test-results/quotesvr-refactor-tcp-deferred-20261212.json)、[备忘](2026-12-12.md#quote重构qt同券调度与tcp延迟应答接通)。
+
 - 一期真实重启规模工具V1.10.46：用户要求先准备，实际服务/数据库/负载未运行；15离线自检通过。目标Quote持有10万券各1笔，再重启Notification冷/热恢复，完整分页校验。独立一期分支，不混重构；[说明](../QA-真实服务重启规模测试-V1.10.46.md)、[证据](../test-results/notification-restart-script-preparation-20261212.json)。
+
+
+- Quote重构后台同券顺序：日终内存分页、Cal有界结果重试，44组件/末尾32复测通过；真实增量20通过，完整235项仍有依赖及样本阻塞。清单扩为238，整轮拆锁未完成、QA未发。[证据](../test-results/quotesvr-refactor-background-order-20261212.json)、[备忘](2026-12-12.md#quote重构后台同券顺序与扩展协议回归)。
