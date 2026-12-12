@@ -1,0 +1,1152 @@
+{
+  "date": "2026-12-13",
+  "baseline": "2a48bcc9",
+  "workload": "本机真实登录及网关，单用户30在途，每券一笔，MINE ACTIVE视图200行。混合场景29个信用债名额、1个利率债名额。3GiB堆，独立库，客户端无自动重发。",
+  "measurement": "同一轮第一个请求发出到客户端收到所有匹配CREATE/UPDATE推送，及到最后一个成功回执所在事务提交。另核对停服时事件和三张业务表最后提交时间。观察到算价终态不代表算价成功。",
+  "runs": [
+    {
+      "run": "910817bb",
+      "stage": "分组提交及限流，保留原服务锁，计算器离线",
+      "logicalProcessors": 14,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 25.743872,
+        "push": {
+          "count": 10000,
+          "medianMs": 78.285,
+          "maxMs": 253.177,
+          "p95Ms": 166.819,
+          "p99Ms": 185.283
+        },
+        "lastCommitSeconds": 26.755989,
+        "committed": 10000,
+        "commitMinusPushMs": 1012.117,
+        "clockHalfRttMs": 0.017,
+        "clockDriftMs": 0.002,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 26.933,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 388.43,
+        "meanQuoteProcessCores": 1.56,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 25.745,
+        "quotesPerSecond": 388.43,
+        "lastDispatchToFinalReplyMs": 177.29,
+        "reply": {
+          "count": 10000,
+          "medianMs": 78.85,
+          "maxMs": 254.34,
+          "p95Ms": 170.149,
+          "p99Ms": 187.948
+        },
+        "secondsAtEach1000Replies": [
+          1.711,
+          3.635,
+          5.657,
+          7.932,
+          10.503,
+          13.142,
+          15.906,
+          19.012,
+          22.216,
+          25.745
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793"
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 940,
+        "lastWriteIncludingEventsSeconds": 26.755989,
+        "dailySequentialScans": 10002,
+        "dailyRowsScanned": 50001264,
+        "dailyIndexScans": 10000
+      }
+    },
+    {
+      "run": "529f80bd",
+      "stage": "初步拆锁，计算器离线",
+      "logicalProcessors": 14,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 25.385006,
+        "push": {
+          "count": 10000,
+          "medianMs": 82.006,
+          "maxMs": 307.374,
+          "p95Ms": 171.447,
+          "p99Ms": 209.023
+        },
+        "lastCommitSeconds": 26.361542,
+        "committed": 10000,
+        "commitMinusPushMs": 976.536,
+        "clockHalfRttMs": 0.02,
+        "clockDriftMs": 0.002,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 26.512,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 393.96,
+        "meanQuoteProcessCores": 1.52,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 25.383,
+        "quotesPerSecond": 393.96,
+        "lastDispatchToFinalReplyMs": 169.78,
+        "reply": {
+          "count": 10000,
+          "medianMs": 79.582,
+          "maxMs": 310.316,
+          "p95Ms": 174.234,
+          "p99Ms": 211.424
+        },
+        "secondsAtEach1000Replies": [
+          1.535,
+          3.361,
+          5.456,
+          7.697,
+          10.005,
+          12.579,
+          15.28,
+          18.629,
+          21.822,
+          25.383
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793"
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 939,
+        "lastWriteIncludingEventsSeconds": 26.361542,
+        "dailySequentialScans": 10000,
+        "dailyRowsScanned": 50001846,
+        "dailyIndexScans": 10000
+      }
+    },
+    {
+      "run": "df6f4c0e",
+      "stage": "后台事务优先索引，计算器离线，观察到一次未回填",
+      "logicalProcessors": 14,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 14.911939,
+        "push": {
+          "count": 10000,
+          "medianMs": 43.974,
+          "maxMs": 225.891,
+          "p95Ms": 141.505,
+          "p99Ms": 174.012
+        },
+        "lastCommitSeconds": 15.250282,
+        "committed": 10000,
+        "commitMinusPushMs": 338.343,
+        "clockHalfRttMs": 0.02,
+        "clockDriftMs": 0.0,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 15.419,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 670.61,
+        "meanQuoteProcessCores": 2.72,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 14.912,
+        "quotesPerSecond": 670.61,
+        "lastDispatchToFinalReplyMs": 6.15,
+        "reply": {
+          "count": 10000,
+          "medianMs": 24.594,
+          "maxMs": 230.243,
+          "p95Ms": 98.051,
+          "p99Ms": 161.557
+        },
+        "secondsAtEach1000Replies": [
+          1.469,
+          3.043,
+          4.424,
+          5.936,
+          7.555,
+          8.994,
+          10.43,
+          11.887,
+          13.341,
+          14.912
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793"
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 940,
+        "lastWriteIncludingEventsSeconds": 15.250282,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 19999
+      }
+    },
+    {
+      "run": "4e91d262",
+      "stage": "计算器重新连接，拆锁后",
+      "logicalProcessors": 14,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 17.422932,
+        "push": {
+          "count": 10000,
+          "medianMs": 15.861,
+          "maxMs": 196.119,
+          "p95Ms": 123.475,
+          "p99Ms": 174.471
+        },
+        "lastCommitSeconds": 17.759174,
+        "committed": 10000,
+        "commitMinusPushMs": 336.242,
+        "clockHalfRttMs": 0.02,
+        "clockDriftMs": 0.002,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 17.924,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 573.79,
+        "meanQuoteProcessCores": 2.91,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 17.428,
+        "quotesPerSecond": 573.79,
+        "lastDispatchToFinalReplyMs": 8.45,
+        "reply": {
+          "count": 10000,
+          "medianMs": 24.169,
+          "maxMs": 211.023,
+          "p95Ms": 126.227,
+          "p99Ms": 182.523
+        },
+        "secondsAtEach1000Replies": [
+          1.575,
+          3.676,
+          5.612,
+          7.386,
+          9.109,
+          10.922,
+          12.59,
+          14.28,
+          15.939,
+          17.428
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793",
+        "finalRows": 10000,
+        "calculationStates": {
+          "CALCULATION_FAILED": 9533,
+          "CALCULATOR_BUSY": 467
+        },
+        "lastObservedRowCommitSeconds": 17.76338,
+        "calculatedPushIds": 10000,
+        "lastCalculationPushSeconds": 17.441538
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 785,
+        "lastWriteIncludingEventsSeconds": 17.76338,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 30011
+      }
+    },
+    {
+      "run": "46c08e7b",
+      "stage": "限制 QuoteSvr 进程 CPU，计算器已连接",
+      "logicalProcessors": 2,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 17.483444,
+        "push": {
+          "count": 10000,
+          "medianMs": 57.672,
+          "maxMs": 382.029,
+          "p95Ms": 210.067,
+          "p99Ms": 298.137
+        },
+        "lastCommitSeconds": 17.812965,
+        "committed": 10000,
+        "commitMinusPushMs": 329.522,
+        "clockHalfRttMs": 0.018,
+        "clockDriftMs": 0.001,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 17.98,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 573.51,
+        "meanQuoteProcessCores": 1.76,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 17.437,
+        "quotesPerSecond": 573.51,
+        "lastDispatchToFinalReplyMs": 10.82,
+        "reply": {
+          "count": 10000,
+          "medianMs": 39.686,
+          "maxMs": 311.398,
+          "p95Ms": 156.553,
+          "p99Ms": 212.078
+        },
+        "secondsAtEach1000Replies": [
+          2.503,
+          4.451,
+          6.092,
+          7.634,
+          9.111,
+          10.726,
+          12.35,
+          14.179,
+          15.825,
+          17.437
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793",
+        "finalRows": 10000,
+        "calculationStates": {
+          "CALCULATION_FAILED": 4017,
+          "CALCULATOR_BUSY": 5983
+        },
+        "lastObservedRowCommitSeconds": 17.859858,
+        "calculatedPushIds": 10000,
+        "lastCalculationPushSeconds": 17.556139
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 995,
+        "lastWriteIncludingEventsSeconds": 17.859858,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 30117
+      }
+    },
+    {
+      "run": "f293c8d2",
+      "stage": "混合利率债改量，计算器已连接",
+      "logicalProcessors": 14,
+      "metrics": {
+        "hotRate": {
+          "security": "240210.IB",
+          "success": 334,
+          "reply": {
+            "count": 334,
+            "medianMs": 26.356,
+            "maxMs": 221.267,
+            "p95Ms": 134.814,
+            "p99Ms": 179.724
+          },
+          "rejectedByCode": {},
+          "finalQuoteVerified": true
+        },
+        "pushed": 10334,
+        "lastPushSeconds": 18.134653,
+        "push": {
+          "count": 10334,
+          "medianMs": 14.862,
+          "maxMs": 254.205,
+          "p95Ms": 116.875,
+          "p99Ms": 179.864
+        },
+        "lastCommitSeconds": 18.483536,
+        "committed": 10334,
+        "commitMinusPushMs": 348.883,
+        "clockHalfRttMs": 0.018,
+        "clockDriftMs": 0.002,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 18.646,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 551.42,
+        "meanQuoteProcessCores": 3.03,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 18.135,
+        "quotesPerSecond": 551.42,
+        "lastDispatchToFinalReplyMs": 88.99,
+        "reply": {
+          "count": 10000,
+          "medianMs": 25.475,
+          "maxMs": 270.736,
+          "p95Ms": 127.71,
+          "p99Ms": 187.508
+        },
+        "secondsAtEach1000Replies": [
+          1.792,
+          3.738,
+          5.577,
+          7.252,
+          9.073,
+          10.923,
+          12.931,
+          14.782,
+          16.515,
+          18.135
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793",
+        "finalRows": 10001,
+        "calculationStates": {
+          "CALCULATION_FAILED": 9764,
+          "CALCULATOR_BUSY": 237
+        },
+        "lastObservedRowCommitSeconds": 18.483536,
+        "calculatedPushIds": 10000,
+        "lastCalculationPushSeconds": 18.153482
+      },
+      "postgres": {
+        "receipts": 10334,
+        "matchedEventsSameTransaction": 10334,
+        "distinctCommits": 805,
+        "lastWriteIncludingEventsSeconds": 18.483536,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 30348
+      }
+    },
+    {
+      "run": "5b10bacf",
+      "stage": "兼容入口按用户分锁，逐千笔对照",
+      "logicalProcessors": 14,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 17.46626,
+        "push": {
+          "count": 10000,
+          "medianMs": 20.744,
+          "maxMs": 245.436,
+          "p95Ms": 129.161,
+          "p99Ms": 181.297
+        },
+        "progress": [
+          {
+            "pushed": 1000,
+            "pushSeconds": 1.604813,
+            "committedByThen": 782,
+            "commitSeconds": 2.169248
+          },
+          {
+            "pushed": 2000,
+            "pushSeconds": 3.549914,
+            "committedByThen": 1705,
+            "commitSeconds": 4.058565
+          },
+          {
+            "pushed": 3000,
+            "pushSeconds": 5.356595,
+            "committedByThen": 2689,
+            "commitSeconds": 5.87851
+          },
+          {
+            "pushed": 4000,
+            "pushSeconds": 7.169444,
+            "committedByThen": 3721,
+            "commitSeconds": 7.636364
+          },
+          {
+            "pushed": 5000,
+            "pushSeconds": 9.032168,
+            "committedByThen": 4751,
+            "commitSeconds": 9.473672
+          },
+          {
+            "pushed": 6000,
+            "pushSeconds": 10.75164,
+            "committedByThen": 5712,
+            "commitSeconds": 11.224926
+          },
+          {
+            "pushed": 7000,
+            "pushSeconds": 12.452157,
+            "committedByThen": 6725,
+            "commitSeconds": 12.988942
+          },
+          {
+            "pushed": 8000,
+            "pushSeconds": 14.227799,
+            "committedByThen": 7699,
+            "commitSeconds": 14.708315
+          },
+          {
+            "pushed": 9000,
+            "pushSeconds": 15.900398,
+            "committedByThen": 8730,
+            "commitSeconds": 16.339915
+          },
+          {
+            "pushed": 10000,
+            "pushSeconds": 17.46626,
+            "committedByThen": 9701,
+            "commitSeconds": 17.780393
+          }
+        ],
+        "lastCommitSeconds": 17.780393,
+        "committed": 10000,
+        "commitMinusPushMs": 314.133,
+        "clockHalfRttMs": 0.017,
+        "clockDriftMs": 0.0,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 17.956,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 572.54,
+        "meanQuoteProcessCores": 3.19,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 17.466,
+        "quotesPerSecond": 572.54,
+        "lastDispatchToFinalReplyMs": 15.28,
+        "reply": {
+          "count": 10000,
+          "medianMs": 24.977,
+          "maxMs": 253.719,
+          "p95Ms": 135.099,
+          "p99Ms": 187.734
+        },
+        "secondsAtEach1000Replies": [
+          1.616,
+          3.555,
+          5.356,
+          7.17,
+          9.037,
+          10.753,
+          12.461,
+          14.241,
+          15.905,
+          17.466
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793",
+        "finalRows": 10000,
+        "calculationStates": {
+          "CALCULATION_FAILED": 9828,
+          "CALCULATOR_BUSY": 172
+        },
+        "lastObservedRowCommitSeconds": 17.795837,
+        "calculatedPushIds": 10000,
+        "lastCalculationPushSeconds": 17.477769
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 780,
+        "lastWriteIncludingEventsSeconds": 17.795837,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 30013
+      }
+    },
+    {
+      "run": "b2541071",
+      "stage": "换日索引锁外构建，有一笔待算价未回填",
+      "logicalProcessors": 14,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 16.442744,
+        "push": {
+          "count": 10000,
+          "medianMs": 15.692,
+          "maxMs": 374.501,
+          "p95Ms": 197.813,
+          "p99Ms": 295.082
+        },
+        "progress": [
+          {
+            "pushed": 1000,
+            "pushSeconds": 1.435504,
+            "committedByThen": 770,
+            "commitSeconds": 1.962795
+          },
+          {
+            "pushed": 2000,
+            "pushSeconds": 3.265,
+            "committedByThen": 1724,
+            "commitSeconds": 3.721815
+          },
+          {
+            "pushed": 3000,
+            "pushSeconds": 4.988842,
+            "committedByThen": 2747,
+            "commitSeconds": 5.436806
+          },
+          {
+            "pushed": 4000,
+            "pushSeconds": 6.650919,
+            "committedByThen": 3720,
+            "commitSeconds": 7.084489
+          },
+          {
+            "pushed": 5000,
+            "pushSeconds": 8.298477,
+            "committedByThen": 4715,
+            "commitSeconds": 8.749977
+          },
+          {
+            "pushed": 6000,
+            "pushSeconds": 9.915648,
+            "committedByThen": 5701,
+            "commitSeconds": 10.364179
+          },
+          {
+            "pushed": 7000,
+            "pushSeconds": 11.669335,
+            "committedByThen": 6731,
+            "commitSeconds": 12.101157
+          },
+          {
+            "pushed": 8000,
+            "pushSeconds": 13.289658,
+            "committedByThen": 7715,
+            "commitSeconds": 13.72813
+          },
+          {
+            "pushed": 9000,
+            "pushSeconds": 14.910031,
+            "committedByThen": 8721,
+            "commitSeconds": 15.402741
+          },
+          {
+            "pushed": 10000,
+            "pushSeconds": 16.442744,
+            "committedByThen": 9695,
+            "commitSeconds": 16.803902
+          }
+        ],
+        "lastCommitSeconds": 16.803902,
+        "committed": 10000,
+        "commitMinusPushMs": 361.158,
+        "clockHalfRttMs": 0.018,
+        "clockDriftMs": 0.002,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 16.937,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 608.13,
+        "meanQuoteProcessCores": 3.3,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 16.444,
+        "quotesPerSecond": 608.13,
+        "lastDispatchToFinalReplyMs": 11.11,
+        "reply": {
+          "count": 10000,
+          "medianMs": 21.877,
+          "maxMs": 263.01,
+          "p95Ms": 125.984,
+          "p99Ms": 187.717
+        },
+        "secondsAtEach1000Replies": [
+          1.439,
+          3.281,
+          4.996,
+          6.66,
+          8.308,
+          9.926,
+          11.68,
+          13.291,
+          14.917,
+          16.444
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793",
+        "eventsVerified": 10000,
+        "transactions": 766,
+        "finalRows": 10000,
+        "calculationStates": {
+          "CALCULATION_FAILED": 9754,
+          "CALCULATOR_BUSY": 245,
+          "PENDING": 1
+        },
+        "lastObservedRowCommitSeconds": 16.820596,
+        "calculatedPushIds": 9999,
+        "lastCalculationPushSeconds": 16.459254
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 766,
+        "lastWriteIncludingEventsSeconds": 16.820596,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 400010
+      }
+    },
+    {
+      "run": "cf5f1eba",
+      "stage": "修复算价任务发布竞态后的万券复测",
+      "logicalProcessors": 14,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 16.866557,
+        "push": {
+          "count": 10000,
+          "medianMs": 16.55,
+          "maxMs": 229.694,
+          "p95Ms": 131.996,
+          "p99Ms": 177.552
+        },
+        "progress": [
+          {
+            "pushed": 1000,
+            "pushSeconds": 1.719986,
+            "committedByThen": 751,
+            "commitSeconds": 2.324103
+          },
+          {
+            "pushed": 2000,
+            "pushSeconds": 3.814528,
+            "committedByThen": 1739,
+            "commitSeconds": 4.261549
+          },
+          {
+            "pushed": 3000,
+            "pushSeconds": 5.497619,
+            "committedByThen": 2712,
+            "commitSeconds": 5.985707
+          },
+          {
+            "pushed": 4000,
+            "pushSeconds": 7.165294,
+            "committedByThen": 3722,
+            "commitSeconds": 7.643844
+          },
+          {
+            "pushed": 5000,
+            "pushSeconds": 8.899424,
+            "committedByThen": 4736,
+            "commitSeconds": 9.337905
+          },
+          {
+            "pushed": 6000,
+            "pushSeconds": 10.569908,
+            "committedByThen": 5698,
+            "commitSeconds": 10.954722
+          },
+          {
+            "pushed": 7000,
+            "pushSeconds": 12.056611,
+            "committedByThen": 6724,
+            "commitSeconds": 12.497345
+          },
+          {
+            "pushed": 8000,
+            "pushSeconds": 13.675048,
+            "committedByThen": 7759,
+            "commitSeconds": 14.15389
+          },
+          {
+            "pushed": 9000,
+            "pushSeconds": 15.23058,
+            "committedByThen": 8727,
+            "commitSeconds": 15.725744
+          },
+          {
+            "pushed": 10000,
+            "pushSeconds": 16.866557,
+            "committedByThen": 9713,
+            "commitSeconds": 17.213712
+          }
+        ],
+        "lastCommitSeconds": 17.213712,
+        "committed": 10000,
+        "commitMinusPushMs": 347.155,
+        "clockHalfRttMs": 0.017,
+        "clockDriftMs": 0.003,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 17.422,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 592.89,
+        "meanQuoteProcessCores": 3.05,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 16.866,
+        "quotesPerSecond": 592.89,
+        "lastDispatchToFinalReplyMs": 10.97,
+        "reply": {
+          "count": 10000,
+          "medianMs": 22.01,
+          "maxMs": 239.129,
+          "p95Ms": 133.479,
+          "p99Ms": 179.574
+        },
+        "secondsAtEach1000Replies": [
+          1.734,
+          3.821,
+          5.514,
+          7.173,
+          8.908,
+          10.57,
+          12.059,
+          13.676,
+          15.237,
+          16.866
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793",
+        "eventsVerified": 10000,
+        "transactions": 744,
+        "finalRows": 10000,
+        "calculationStates": {
+          "CALCULATION_FAILED": 9852,
+          "CALCULATOR_BUSY": 148
+        },
+        "calculationSettled": true,
+        "calculationReady": false,
+        "lastObservedRowCommitSeconds": 17.223068,
+        "calculatedPushIds": 10000,
+        "lastCalculationPushSeconds": 16.887242
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 744,
+        "lastWriteIncludingEventsSeconds": 17.223068,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 30010
+      }
+    },
+    {
+      "run": "2b0d3dfe",
+      "stage": "最终两核复测，事后按请求键比对事务",
+      "logicalProcessors": 2,
+      "metrics": {
+        "pushed": 10000,
+        "lastPushSeconds": 19.30524,
+        "push": {
+          "count": 10000,
+          "medianMs": 47.373,
+          "maxMs": 382.535,
+          "p95Ms": 186.631,
+          "p99Ms": 267.45
+        },
+        "progress": [
+          {
+            "pushed": 1000,
+            "pushSeconds": 2.342601,
+            "committedByThen": 777,
+            "commitSeconds": 2.938022
+          },
+          {
+            "pushed": 2000,
+            "pushSeconds": 4.434588,
+            "committedByThen": 1733,
+            "commitSeconds": 4.984232
+          },
+          {
+            "pushed": 3000,
+            "pushSeconds": 6.482677,
+            "committedByThen": 2779,
+            "commitSeconds": 7.072028
+          },
+          {
+            "pushed": 4000,
+            "pushSeconds": 8.404336,
+            "committedByThen": 3753,
+            "commitSeconds": 8.780193
+          },
+          {
+            "pushed": 5000,
+            "pushSeconds": 10.192104,
+            "committedByThen": 4743,
+            "commitSeconds": 10.583761
+          },
+          {
+            "pushed": 6000,
+            "pushSeconds": 12.02925,
+            "committedByThen": 5716,
+            "commitSeconds": 12.510997
+          },
+          {
+            "pushed": 7000,
+            "pushSeconds": 13.990713,
+            "committedByThen": 6743,
+            "commitSeconds": 14.59085
+          },
+          {
+            "pushed": 8000,
+            "pushSeconds": 15.828706,
+            "committedByThen": 7786,
+            "commitSeconds": 16.354225
+          },
+          {
+            "pushed": 9000,
+            "pushSeconds": 17.589632,
+            "committedByThen": 8744,
+            "commitSeconds": 18.164705
+          },
+          {
+            "pushed": 10000,
+            "pushSeconds": 19.30524,
+            "committedByThen": 9757,
+            "commitSeconds": 19.623943
+          }
+        ],
+        "lastCommitSeconds": 19.623943,
+        "committed": 10000,
+        "commitMinusPushMs": 318.704,
+        "clockHalfRttMs": 0.017,
+        "clockDriftMs": 0.0,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 19.824,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 518.26,
+        "meanQuoteProcessCores": 1.75,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 19.295,
+        "quotesPerSecond": 518.26,
+        "lastDispatchToFinalReplyMs": 13.08,
+        "reply": {
+          "count": 10000,
+          "medianMs": 36.035,
+          "maxMs": 355.598,
+          "p95Ms": 174.213,
+          "p99Ms": 244.796
+        },
+        "secondsAtEach1000Replies": [
+          2.338,
+          4.423,
+          6.466,
+          8.402,
+          10.2,
+          11.985,
+          13.983,
+          15.782,
+          17.585,
+          19.295
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793",
+        "eventsVerified": 10000,
+        "transactions": 832,
+        "finalRows": 10000,
+        "calculationStates": {
+          "CALCULATION_FAILED": 6380,
+          "CALCULATOR_BUSY": 3620
+        },
+        "calculationSettled": true,
+        "calculationReady": false,
+        "lastObservedRowCommitSeconds": 19.65658,
+        "calculatedPushIds": 10000,
+        "lastCalculationPushSeconds": 19.344672
+      },
+      "postgres": {
+        "receipts": 10000,
+        "matchedEventsSameTransaction": 10000,
+        "distinctCommits": 832,
+        "lastWriteIncludingEventsSeconds": 19.65658,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 30082
+      }
+    },
+    {
+      "run": "ccd4c983",
+      "stage": "最终混合利率债改量，事后按请求键比对事务",
+      "logicalProcessors": 14,
+      "metrics": {
+        "hotRate": {
+          "security": "240210.IB",
+          "success": 333,
+          "reply": {
+            "count": 333,
+            "medianMs": 23.914,
+            "maxMs": 239.13,
+            "p95Ms": 130.433,
+            "p99Ms": 186.792
+          },
+          "rejectedByCode": {},
+          "finalQuoteVerified": true
+        },
+        "pushed": 10333,
+        "lastPushSeconds": 17.515911,
+        "push": {
+          "count": 10333,
+          "medianMs": 17.091,
+          "maxMs": 394.278,
+          "p95Ms": 187.504,
+          "p99Ms": 280.496
+        },
+        "progress": [
+          {
+            "pushed": 1000,
+            "pushSeconds": 1.476648,
+            "committedByThen": 767,
+            "commitSeconds": 2.115705
+          },
+          {
+            "pushed": 2000,
+            "pushSeconds": 3.268121,
+            "committedByThen": 1694,
+            "commitSeconds": 3.805105
+          },
+          {
+            "pushed": 3000,
+            "pushSeconds": 4.950104,
+            "committedByThen": 2683,
+            "commitSeconds": 5.514065
+          },
+          {
+            "pushed": 4000,
+            "pushSeconds": 6.726572,
+            "committedByThen": 3754,
+            "commitSeconds": 7.266493
+          },
+          {
+            "pushed": 5000,
+            "pushSeconds": 8.418346,
+            "committedByThen": 4722,
+            "commitSeconds": 8.969456
+          },
+          {
+            "pushed": 6000,
+            "pushSeconds": 10.277678,
+            "committedByThen": 5738,
+            "commitSeconds": 10.708559
+          },
+          {
+            "pushed": 7000,
+            "pushSeconds": 11.994539,
+            "committedByThen": 6723,
+            "commitSeconds": 12.476876
+          },
+          {
+            "pushed": 8000,
+            "pushSeconds": 13.770746,
+            "committedByThen": 7727,
+            "commitSeconds": 14.205385
+          },
+          {
+            "pushed": 9000,
+            "pushSeconds": 15.439228,
+            "committedByThen": 8736,
+            "commitSeconds": 15.82232
+          },
+          {
+            "pushed": 10000,
+            "pushSeconds": 17.035935,
+            "committedByThen": 9743,
+            "commitSeconds": 17.428338
+          },
+          {
+            "pushed": 10333,
+            "pushSeconds": 17.515911,
+            "committedByThen": 10086,
+            "commitSeconds": 17.840225
+          }
+        ],
+        "lastCommitSeconds": 17.840225,
+        "committed": 10333,
+        "commitMinusPushMs": 324.315,
+        "clockHalfRttMs": 0.018,
+        "clockDriftMs": 0.001,
+        "quoteRowsVerifiedSecondsFromFirstRequest": 18.05,
+        "attempts": 10000,
+        "rejectedByCode": {},
+        "offeredPerSecond": 572.56,
+        "meanQuoteProcessCores": 3.35,
+        "firstRejectDispatchIndex": null,
+        "count": 10000,
+        "activeRowsVerified": 10000,
+        "seconds": 17.465,
+        "quotesPerSecond": 572.56,
+        "lastDispatchToFinalReplyMs": 11.33,
+        "reply": {
+          "count": 10000,
+          "medianMs": 22.936,
+          "maxMs": 249.229,
+          "p95Ms": 128.541,
+          "p99Ms": 189.915
+        },
+        "secondsAtEach1000Replies": [
+          1.667,
+          3.401,
+          5.194,
+          6.969,
+          8.833,
+          10.637,
+          12.434,
+          14.181,
+          15.849,
+          17.465
+        ],
+        "sampleHash": "7e88add8f19dab4ee52a108e365b2dfe516b994e0b0757295f2e86e917bbf793",
+        "eventsVerified": 10333,
+        "transactions": 787,
+        "finalRows": 10001,
+        "calculationStates": {
+          "CALCULATION_FAILED": 9814,
+          "CALCULATOR_BUSY": 187
+        },
+        "calculationSettled": true,
+        "calculationReady": false,
+        "lastObservedRowCommitSeconds": 17.840225,
+        "calculatedPushIds": 10000,
+        "lastCalculationPushSeconds": 17.478101
+      },
+      "postgres": {
+        "receipts": 10333,
+        "matchedEventsSameTransaction": 10333,
+        "distinctCommits": 787,
+        "lastWriteIncludingEventsSeconds": 17.840225,
+        "dailySequentialScans": 5,
+        "dailyRowsScanned": 0,
+        "dailyIndexScans": 30347
+      }
+    }
+  ],
+  "componentTests": {
+    "passed": 274,
+    "excluded": [
+      "RequestParserTest"
+    ]
+  },
+  "functional": {
+    "id": "091cdba3",
+    "counts": {
+      "PASS": 210,
+      "FAIL": 4,
+      "BLOCKED": 25
+    },
+    "differencesFromEarlierRuns": {
+      "ea0e564f": [],
+      "ab9132f1": [],
+      "c132ef61": []
+    },
+    "failed": [
+      "parser.configured",
+      "notification.readiness",
+      "market.original.2",
+      "market.original.3"
+    ],
+    "blocked": [
+      "filter.today.issuerCbrRating.0.EQ",
+      "filter.history.issuerCbrRating.0.EQ",
+      "filter.today.district.0.EQ",
+      "filter.history.district.0.EQ",
+      "filter.today.municipalLevel.0.EQ",
+      "filter.history.municipalLevel.0.EQ",
+      "filter.today.isPerpetual.0.EQ",
+      "filter.history.isPerpetual.0.EQ",
+      "filter.today.isMortgage.0.EQ",
+      "filter.history.isMortgage.0.EQ",
+      "filter.today.quoteType.0.EQ",
+      "filter.history.quoteType.0.EQ",
+      "filter.today.settlType.0.EQ",
+      "filter.history.settlType.0.EQ",
+      "filter.rateAll.productType.0.IN",
+      "filter.rateBest.productType.0.IN",
+      "filter.rateAll.ncdType.0.IN",
+      "filter.rateBest.ncdType.0.IN",
+      "filter.rateAll.hasExerciseOption.0.EQ",
+      "filter.rateBest.hasExerciseOption.0.EQ",
+      "filter.today.remainingYears.0.EXISTS",
+      "filter.history.remainingYears.0.EXISTS",
+      "geography.mixed",
+      "municipal.other",
+      "RF021"
+    ]
+  }
+}

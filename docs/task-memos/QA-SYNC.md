@@ -964,3 +964,5 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 上述 QuoteSvr 的 30 账号档已在本机通过，测试脚本和结果待累计同步 QA。[测量结果](../test-results/quotesvr-write-view-ab-20261212.json)。
 
 - 万券新增性能未通过；1009与全局提交锁已登记，本地候选和测试工具待累计同步 QA。[证据](../test-results/quotesvr-credit-burst-20261213.json)。
+
+- 12月13日主目录 main 74017612 已提交 QuoteSvr 拆锁、分组落库、算价入队竞态及 quote_credit_burst_probe.py，累计源码和增量 Python、运行说明、共享库兼容提案仍待交付。组件274通过，真实239项中210通过、4失败、25阻塞，万券已对账但无成功算价样本。自动审批拒绝从聊天记录提取163授权码，无可用独立凭据；未核实上封交付基线、未定版本、未发信、未合并部署验收。[万券推送与提交证据](../test-results/quotesvr-credit-push-commit-20261213.json)。
