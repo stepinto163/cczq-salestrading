@@ -1,5 +1,9 @@
 # 工作记录统一入口
 
+- 12月12日一期Notification快速恢复候选：独立codex/phase1-notification-fast-resume，基于ca4e151c/V1.10.44，不混入重构或二期。16项增量组件及Python3项通过，Notification126通过/2跳过，两服务打包成功；真实跨节点/客户端/5秒目标未验，QA等待邮件授权及基线核对。[说明](../QA-一期提醒快速恢复-候选.md)、[证据](../test-results/notification-fast-resume-20261212.json)、[备忘](2026-12-12.md)。
+- 独立产品提交：12db4358；main仅登记入口与证据，不合产品实现。
+
+
 - 12月12日Quote重构P1/P2续作：OMS状态归属、按券全局价格镜像及内部快照锁外编码；229项204通过/1依赖失败/24样本阻塞，非空Notification恢复及后续改量通过。全局锁尚未拆，继续实施。见[备忘](2026-12-12.md)、[证据](../test-results/quotesvr-refactor-p2-20261212.json)。
 
 - 12月12日Quote重构P1首步：真实隔离基线补到229例，OMS命令机械抽取；候选204通过/1个Parser依赖失败/24样本阻塞，10个RF通过，全局锁未拆。见[备忘](2026-12-12.md)、[证据](../test-results/quotesvr-refactor-p1-20261212.json)。整轮继续实施，QA同步受邮件工具审批阻塞。
