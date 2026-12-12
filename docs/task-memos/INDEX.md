@@ -993,3 +993,6 @@
 - Quote重构Stream登记归属：每Stream短登记门、旧ViewBuild退出；17组件及真实20项通过，整体拆锁/238项/规模未完，旧同步接入边界待用户选择。[证据](../test-results/quotesvr-refactor-stream-registry-20261212.json)、[备忘](2026-12-12.md#quote重构stream登记状态归属)。
 
 - 12月12日 QuoteSvr，CRM 准备和有效券目录；44 项组件通过，239 项真实基线逐项对照，整轮仍在进行。[回归证据](../test-results/quotesvr-refactor-preparation-20261212.json)。
+
+- QuoteSvr 两账号真实 GW 改前改后对照，跨券、同券、双 View 写入与推送；[测量结果及限制](../test-results/quotesvr-write-view-ab-20261212.json)。
+- QuoteSvr 30 账号 A/B 短测完成，逐场景 300 笔，核对用户双 View 的真实推送。[测量结果](../test-results/quotesvr-write-view-ab-20261212.json)。
