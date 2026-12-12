@@ -1,5 +1,9 @@
 # QA同步台账
 
+- Quote重构PMS固定根/VMS边界：基于3d5ed58e，价格查询锁外投影及单View/Stream聚帧抽取；执行器未接正式生命周期。232项实连207通过/1依赖失败/24阻塞，最终14项增量通过。随P0/P1/P2累计待交付，包含新增Python RF014/016/021及RF025加强；未发送，未定新版本，邮件访问审批待确认。证据`quotesvr-refactor-view-projection-20261212.json`，不是全局拆锁验收版。
+
+- Quote重构P2目录/P3-P4调度准备：基于4a67a0d4，持久版本目录、按键执行器（未接运行链路）、事件提交边界。真实GW204通过/1依赖失败/24阻塞，所有造数清理完成；见`quotesvr-refactor-p3-foundation-20261212.json`。本地阶段候选，未发送；与前序P0/P1/P2一并交付，邮件访问审批待确认。全局锁仍在，非最终重构验收版本。
+
 ### 2026-12-12 一期Notification快速恢复候选（独立分支，未发送）
 - 基线ca4e151c/V1.10.44；分支codex/phase1-notification-fast-resume。产品不合并重构main、不推产品远端；没有Common/Core/客户端改动。
 - 待交付：Quote价格版本/固定image/报价事件分页，Notification共享检查点及增量恢复；源码及Salt配置、006 SQL、16项增量JUnit、Python运行器与3项工具测试、V1.10.44依赖基线和运行说明。组件通过和打包成功详见证据；真实换节点/GW/UI及目标规模未验，明确候选。

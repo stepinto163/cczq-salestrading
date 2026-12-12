@@ -1,5 +1,9 @@
 # 工作记录统一入口
 
+- 12月12日Quote重构PMS固定根/VMS边界：价格查询已锁外投影，View投影和Stream合帧已分离；执行器尚未接业务生命周期。232项实连207通过/1依赖失败/24阻塞，最终14项增量通过；完整拆锁未完成，继续实施。见[证据](../test-results/quotesvr-refactor-view-projection-20261212.json)、[备忘](2026-12-12.md)。
+
+- 12月12日Quote重构固定版本目录及调度准备：真实GW结果保持204通过/1依赖失败/24阻塞，组件140通过/62跳过，真实PG相关19通过；按键执行器尚未接入，全局锁未拆。见[证据](../test-results/quotesvr-refactor-p3-foundation-20261212.json)、[备忘](2026-12-12.md)。
+
 - 12月12日一期Notification快速恢复候选：独立codex/phase1-notification-fast-resume，基于ca4e151c/V1.10.44，不混入重构或二期。16项增量组件及Python3项通过，Notification126通过/2跳过，两服务打包成功；真实跨节点/客户端/5秒目标未验，QA等待邮件授权及基线核对。[说明](../QA-一期提醒快速恢复-候选.md)、[证据](../test-results/notification-fast-resume-20261212.json)、[备忘](2026-12-12.md)。
 - 独立产品提交：12db4358；main仅登记入口与证据，不合产品实现。
 
