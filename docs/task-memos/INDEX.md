@@ -988,3 +988,6 @@
 
 
 - Quote重构后台同券顺序：日终内存分页、Cal有界结果重试，44组件/末尾32复测通过；真实增量20通过，完整235项仍有依赖及样本阻塞。清单扩为238，整轮拆锁未完成、QA未发。[证据](../test-results/quotesvr-refactor-background-order-20261212.json)、[备忘](2026-12-12.md#quote重构后台同券顺序与扩展协议回归)。
+
+
+- Quote重构Stream登记归属：每Stream短登记门、旧ViewBuild退出；17组件及真实20项通过，整体拆锁/238项/规模未完，旧同步接入边界待用户选择。[证据](../test-results/quotesvr-refactor-stream-registry-20261212.json)、[备忘](2026-12-12.md#quote重构stream登记状态归属)。
