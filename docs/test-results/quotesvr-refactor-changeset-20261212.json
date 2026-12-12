@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-12",
+  "sourceBase": "4d87bcf0",
+  "scope": "OMS完整替换变更集及逐位置回执提交边界",
+  "componentTests": {"total": 47, "passed": 47, "failed": 0, "skipped": 0},
+  "realGateway": {"runId": "RF-p6-changeset-incremental", "passed": 15, "cleanupComplete": true, "ownedServicesStopped": true},
+  "failedRun": {
+    "total": 39,
+    "failed": 1,
+    "case": "QuoteUnreferOnceTest.dedupFindsPersistedActiveQuoteEvenWhenMissingFromWorkingSet",
+    "reason": "旧用例人工删除有效内存记录后期待同步查库补漏，与现有实时内存去重契约不符",
+    "baselineReproduction": "独立目录运行4d87bcf0同一用例，1项同样失败：预期REFERRED，实际ACTIVE",
+    "replacement": "真实重建QuoteService，从数据库完成启动恢复后验证Unrefer去重；另验证旧有效报价已在首载进入内存",
+    "oldLog": ".tmp/quotesvr-refactor-baseline-20261212/old-unrefer-4d87bcf0.log"
+  },
+  "observableBehavior": "原REFER/CREATE报价事件及输入结果顺序保持。PMS收到同项操作全部成员变更后再构建，价格水位覆盖该操作尾部，不输出仅撤旧尚未加入新的中间价格簿。此为已批准设计中完整变更集边界。",
+  "limitations": ["OMS分区运行调度及注册表拆锁未完成", "不是完整黑盒、UI、外部QT、HA或性能验收", "未发送本重构阶段到QA"]
+}

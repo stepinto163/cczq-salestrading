@@ -1,6 +1,6 @@
 # 重构前协议黑盒基线（P0工具候选）
 
-本工具复用纯Python `run.py`、真实GW登录、DM取样及隔离数据清理，不改变服务或客户端。当前新增14个可执行场景，带原有219例共233例；设计中的其余46个RF场景尚未实现，不能把规划279例写成已覆盖。新增RF014/016/021覆盖价格并列、按档深度及独立View；RF025同时校验同操作多View聚帧；RF026验证固定快照与后续更新连续衔接。
+本工具复用纯Python `run.py`、真实GW登录、DM取样及隔离数据清理，不改变服务或客户端。当前新增16个可执行场景，带原有219例共235例；设计中的其余44个RF场景尚未实现，不能把规划279例写成已覆盖。RF004覆盖跨券并发client身份冲突及重发；RF019覆盖撤销最优报价后的补位及原价格字段。RF014/016/021覆盖价格并列、按档深度及独立View；RF025同时校验同操作多View聚帧；RF026验证固定快照与后续更新连续衔接。
 
 ## 运行
 
@@ -16,7 +16,7 @@ python protocol_baseline.py collect --report reports/before-fixed --runtime-mani
 
 `run.py`保留独立子进程、超时看门狗及清理清单。新增场景最多同时发两个请求，用于验证竞争语义，不是吞吐压测。不自动启动/停止服务或提升负载。
 
-只运行本次增量：`python run.py --config config.local.json --profile functional --refactor-only`，共15项（环境准备＋14项），不代替完整233项回归。正式before/after分别使用新的隔离业务schema，固定同一批真实券码；API删除仍保留历史，不能复用历史累积的schema冒充相同起点。完整233项的本轮造数预算为49笔，配置maxQuotes=50仍保留硬限制；不在失败时自动扩大预算。
+只运行本次增量：`python run.py --config config.local.json --profile functional --refactor-only`，共17项（环境准备＋16项），不代替完整235项回归。正式before/after分别使用新的隔离业务schema，固定同一批真实券码；API删除仍保留历史，不能复用历史累积的schema冒充相同起点。配置maxQuotes=50仍保留硬限制；不在失败时自动扩大预算。此前233项运行创建49笔，RF004新增1笔；完整235项尚待实际重跑核对总预算，不能把17项增量通过写成全量通过。
 
 第一次用于发现真实样本；正式before/after均使用生成的`config.fixed.local.json`，通过`baselineSampleSecurityIds`固定2至10只券及顺序。每次仍真实读取DM/Base，缺失或不唯一就BLOCKED，不能自动换另一只券。固定代码不等于冻结数据，字段/业务日变化仍须在证据差分中审查。生成配置包含原账号/连接信息，只能本机保存，不能提交Git或随包发送。
 

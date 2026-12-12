@@ -968,8 +968,14 @@
 
 - Quote重构PMS公共价格投影接入：按券计算、原公共流有序输出，34组件及真实15项通过；RESET隔离晚到结果。OMS/注册表锁仍待迁移、规模未验、QA未发。[证据](../test-results/quotesvr-refactor-pms-output-20261212.json)、[备忘](2026-12-12.md#quotesvr重构pms公共价格推送按券异步投影)。
 
+- Quote重构完整替换变更集：47组件、真实15项通过；原事件顺序保留，PMS不捕获半项操作，回执拒绝不标完成。旧查库补漏测试已在前序提交复现失败，改真实重启恢复场景并保留证据。OMS调度仍未切换。[证据](../test-results/quotesvr-refactor-changeset-20261212.json)。
+
 - 一期快速恢复联网续接：V44 QA3073f909/#23合并部署已核对；独立候选c4936c1f真实GW小样本检查点/补差/分页冷恢复通过，来源2.66秒、含启动14.4秒，目标规模/UI/跨主机未验。见[备忘](2026-12-12.md#一期快速恢复联网续接与v11045交付准备)及[真实证据](../test-results/notification-fast-resume-live-20261212.json)。V45发送状态见QA台账，产品未合main。
 
 - V1.10.45一期快速恢复已163发送UID1321041442，交付38eb8531；完整Quote/Notification及增量测试，QA合并部署验收待回邮。独立产品分支未合重构main。[回执](../test-results/qa-V1.10.45-send-20261212.json)、[说明](../QA-一期提醒快速恢复-候选.md)。
 
 - 十万券恢复验证已启动保守预检：1000券/3000报价检查点存取108/155ms、RSS127MiB；合成样本且无完整服务，不能外推5秒。等待用户核对后增至1万券，尚未执行十万券。[证据](../test-results/notification-capacity-preflight-20261212.json)、[备忘](2026-12-12.md#十万券恢复规模验证首轮容量预检)。
+
+- Quote重构同券登记/历史上下文：50项组件与隔离PG通过；已覆盖排队改券、依赖、容量失败及历史入队边界，OMS运行入口尚未启用。[证据](../test-results/quotesvr-refactor-oms-admission-20261212.json)、[备忘](2026-12-12.md#quotesvr重构同券登记与历史准备结果移交)。
+
+- Quote重构OMS执行器组件：17项通过，真实历史锁等待不挡同券新报价；原入口真实GW增量17项通过，新增幂等/最优补位。新执行器尚未接入正式入口，整体拆锁未完、QA未发。[证据](../test-results/quotesvr-refactor-oms-execution-20261212.json)、[备忘](2026-12-12.md#quotesvr重构oms异步执行器组件与历史排序实测)。

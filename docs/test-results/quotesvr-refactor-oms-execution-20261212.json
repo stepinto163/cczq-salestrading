@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-12",
+  "sourceBaseline": "6ccb446a",
+  "stage": "OMS异步执行器组件与原协议增量回归，正式入口未切换",
+  "components": {
+    "tests": 17,
+    "passed": 17,
+    "suites": ["QuoteOrderExecutionTest", "DeferredQuoteReplyTest", "CounterpartyLookupTest", "QuoteCommandLanesTest"],
+    "scope": "真实隔离PG、受控CRM、实际BBox ExecutorImpl延迟应答契约；非新执行器的真实网关验收"
+  },
+  "protocol": {
+    "runId": "RF-p7-admission-incremental",
+    "tests": 17,
+    "passed": 17,
+    "cleanup": "complete",
+    "ownedServices": "stopped",
+    "scope": "原运行入口；新增RF004并发幂等、RF019最优补位，执行时新OMS尚未接入"
+  },
+  "pythonSelfTests": {"tests": 7, "passed": 7},
+  "verified": [
+    "慢CRM不颠倒同券命令，无关券先完成",
+    "同请求在途重发共用执行、异内容1006、应答对象隔离",
+    "跨券client身份唯一及批量响应按输入位置",
+    "无效批次释放队列、重发等待者容量受限且完成后恢复",
+    "真实重启后旧报价不在当日缓存，锁历史表期间同券新报价仍成功；解锁后复制入队成功",
+    "框架处理线程不等待Future，应答由独立输出线程发送，输出异常不重执行业务"
+  ],
+  "preservedFailures": [
+    "首次Python自检工作目录错误；使用headless-tests目录后7项通过",
+    "新组件初次编译缺ProtocolBoundary导入、测试误用不存在的events方法，修正后通过",
+    "历史测试初次构造函数少AccessPolicy参数；随后从sequence=0补拉遇既有重启水位1009，改从恢复水位补拉后通过"
+  ],
+  "notVerified": ["正式OMS入口及QT统一排队", "生命周期和提交锁拆除", "完整235项回归及剩余44项RF", "目标负载、UI、外部QT、HA"],
+  "qaSent": false,
+  "productBranchPushed": false
+}
