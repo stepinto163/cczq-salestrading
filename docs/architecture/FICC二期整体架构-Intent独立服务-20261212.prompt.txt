@@ -1,0 +1,27 @@
+Edit this FICC architecture diagram to correctly extract fuzzy quotes into a SEPARATE SERVICE. Preserve the title, date, four-band professional Chinese style, legend, existing reference data and external flows. This is an architectural correction, not just a renamed box.
+
+MANDATORY BOUNDARIES:
+- Remove BOTH “模糊报价 原文/条件/券范围” and “条件识别与范围计算” entirely from inside the navy QuoteSvr boundary.
+- Create a NEW physically SEPARATE orange-bordered service container labelled “IntentSvr · 意向管理服务”. It must have visible white space separating it from QuoteSvr. Inside it put two stacked orange modules: “模糊报价 / 客户意向” with subtitle “原文 / 方向 / 客户 / 条件 / 生命周期”; and “条件识别 / 匹配券范围”.
+- QuoteSvr contains ONLY OMS, PMS, VMS, EMS and independent persistence/event output as before. Keep OMS→PMS→VMS and OMS↔EMS with label “成交 / 报价余量”. No fuzzy or intent module inside QuoteSvr and NO arrow directly joining IntentSvr to OMS/EMS/PMS.
+- Both QuoteSvr and IntentSvr are separate clients of existing GW. Use short endpoint label “客户端经 GW 访问” for IntentSvr, rather than crossing all other arrows.
+- QuoteSvr → NotificationSvr stays, but label it “精准报价 / 成交事件”.
+- IntentSvr → NotificationSvr gets its OWN distinct arrow labelled “意向 / 券范围变更”.
+- NotificationSvr still has existing 报价提醒 and proposed 模糊匹配提醒 / 成交工作流通知.
+- Keep independent 推荐模块.
+- In band 3 Core destination text replace with “→ QuoteSvr / IntentSvr / NotificationSvr”. Core remains an in-process reusable module, not a new SearchSvr. Add small destination label inside IntentSvr “复用 BondSearch Core” if needed.
+- In band4 existing sales_trading DB line “模糊报价 / 成交 / 成交腿 / 组合” becomes “成交 / 成交腿 / 组合”.
+- Add separate small storage box or cylinder “意向持久化”, short source label “来自 IntentSvr”. It denotes logical storage ownership, NOT a requirement for a new database instance.
+- Keep STC→BaseSvr, DM→BaseSvr, IBOR券库→BaseSvr, STC supplies Parser/Cal. Keep IBOR CRM→CRMSvr. Keep CFETS→EMS textual destination. Keep existing market EMSSvr distinct from new EMS.
+- Keep database→IBOR adapter→external IBOR with receipt return; notifications storage separate.
+- Footer remains “历史主列表：每条报价保留最终记录；操作过程：独立事件明细追溯。”
+- Second footer can say “服务框内为逻辑模块；持久化框表示数据归属”.
+
+LAYOUT: You may increase canvas height and rearrange band2 and band4 locally to fit the extra service. Good option: compact QuoteSvr in upper center, separate IntentSvr BELOW it with visible whitespace, NotificationSvr to right receiving two noncrossing arrows, recommendation lower right. Make the service border around QuoteSvr end clearly ABOVE IntentSvr. Preserve left QT/QtIntake/Parser/Cal column and their actual connections. Do not accidentally enclose IntentSvr in the QuoteSvr border. Orange service boundary must be independent, large label “IntentSvr” prominent. All Chinese crisp and legible. No layout percentages, no permission codes, no API paths, no “待确认” or “快照”. Never invent a direct client database connection. Final consistency check: count QuoteSvr and IntentSvr as TWO sibling service boxes.
+
+--- FINAL CORRECTION ---
+Correct exactly these arrow semantics in this image. Preserve all other text/layout and keep IntentSvr completely outside QuoteSvr.
+1. DELETE the short vertical arrow going from the BOTTOM CENTER of QuoteSvr down into IntentSvr. Delete its adjacent label “客户端经 GW 访问”. QuoteSvr must NOT be the access path to IntentSvr.
+2. Keep the existing long vertical arrow to the RIGHT of QuoteSvr that goes from the GW access layer down to IntentSvr, and put a clear small label “GW → IntentSvr” beside the top of this line. Its origin is the access layer, never QuoteSvr.
+3. The horizontal arrow from IntentSvr to 推荐模块 currently says “报价 / 成交证据”; replace that label with “客户意向 / 偏好”. Keep recommendation independent. Under the recommendation box add the short input note “另读 QuoteSvr 报价 / 成交证据”, without adding a crossing arrow.
+No other changes, especially no fuzzy modules moved back into QuoteSvr. Keep the two separate service borders, Core destinations and independent intent persistence. Crisp Chinese.
