@@ -1,6 +1,6 @@
 # 重构前协议黑盒基线（P0工具候选）
 
-本工具复用纯Python `run.py`、真实GW登录、DM取样及隔离数据清理，不改变服务或客户端。当前新增6个可执行场景，带原有219例共225例；设计中的其余54个RF场景尚未实现，不能把规划279例写成已覆盖。
+本工具复用纯Python `run.py`、真实GW登录、DM取样及隔离数据清理，不改变服务或客户端。当前新增10个可执行场景，带原有219例共229例；设计中的其余50个RF场景尚未实现，不能把规划279例写成已覆盖。
 
 ## 运行
 
@@ -14,7 +14,9 @@ python run.py --config config.fixed.local.json --profile functional --refactor-b
 python protocol_baseline.py collect --report reports/before-fixed --runtime-manifest runtime-before.json --output artifacts/before-001.json
 ```
 
-`run.py`保留独立子进程、超时看门狗及清理清单。6个新增场景最多同时发两个请求，用于验证竞争语义，不是吞吐压测。不自动启动/停止服务或提升负载。
+`run.py`保留独立子进程、超时看门狗及清理清单。新增场景最多同时发两个请求，用于验证竞争语义，不是吞吐压测。不自动启动/停止服务或提升负载。
+
+只运行本次增量：`python run.py --config config.local.json --profile functional --refactor-only`，共11项（环境准备＋10项），不代替完整229项回归。正式before/after分别使用新的隔离业务schema，固定同一批真实券码；API删除仍保留历史，不能复用历史累积的schema冒充相同起点。
 
 第一次用于发现真实样本；正式before/after均使用生成的`config.fixed.local.json`，通过`baselineSampleSecurityIds`固定2至10只券及顺序。每次仍真实读取DM/Base，缺失或不唯一就BLOCKED，不能自动换另一只券。固定代码不等于冻结数据，字段/业务日变化仍须在证据差分中审查。生成配置包含原账号/连接信息，只能本机保存，不能提交Git或随包发送。
 
@@ -26,7 +28,11 @@ python protocol_baseline.py collect --report reports/before-fixed --runtime-mani
 
 | 编号 | 验证内容 |
 |---|---|
+| RF001 | 同六字段两条草稿并发确认，最终一笔ACTIVE、一笔REFERRED |
 | RF002 | 同报价同版本两个更新竞争，只有一个成功，失败者不能覆盖胜出者 |
+| RF009 | 同一原报价并发Unrefer，仅一笔新报价生效，原报价不变 |
+| RF010 | 改券后去重命中目标券，旧券索引不残留 |
+| RF044 | 成功应答后get为新值，已打开View追平且不倒退 |
 | RF005 | 同requestId并发重发，返回相同结果，版本只增加一次 |
 | RF006 | 同requestId不同内容返回冲突，原请求仍可重放 |
 | RF007 | 同/跨券混合成功失败批次按输入位置返回，重放不再次生效 |
@@ -61,4 +67,4 @@ python -X utf8 -m unittest discover -s tests -v
 
 ## 本轮实测边界
 
-2026-12-12本机只读预检36项通过。完整结果和失败/样本缺口见 `docs/test-results/quotesvr-refactor-p0-20261212.json`。山西Parser不可达，部分筛选缺正反样本，客户端UI、外部QT、故障恢复/HA及压测未验。本次只推进P0，尚未开始OMS/PMS/VMS业务代码拆锁。
+2026-12-12本机只读预检36项通过。早期结果见 `docs/test-results/quotesvr-refactor-p0-20261212.json`；空schema回归及OMS首步抽取见 `docs/test-results/quotesvr-refactor-p1-20261212.json`。山西Parser不可达，部分筛选缺正反样本，客户端UI、外部QT、故障恢复/HA及压测未验。首步机械抽取尚未拆锁，不能作为整轮重构验收。
