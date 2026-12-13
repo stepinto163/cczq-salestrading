@@ -1,0 +1,204 @@
+{
+  "date": "2026-12-13",
+  "service": "QuoteSvr",
+  "baseline": "e210469d",
+  "candidate": "3a4a7e61",
+  "method": "本机真实网关、DM信用券10000只每券一笔、30在途、前置算价20ms、4算价线程、14逻辑处理器、JDK8 G1堆3GB，A后B单轮串行。两轮独立schema、同一组业务依赖、独立看门狗、JFR profile。仅隔离配置将两组主日志滚动阈值调至1024MB以保留完整证据。",
+  "definition": "以客户端首笔发出为0。lastPushSeconds为首次推送收齐，allResultsSeconds含后续算价回填，lastObservedRowCommitSeconds为最终报价行提交时间。push分位数统计逐笔首次推送。calQueueRpcP95ms依次为算价排队、远程调用P95。",
+  "limitations": "同一个CalSvr进程连续运行，未清除缓存。回填工作量不同。JFR监视器等待包含线程调度或停顿，不能直接视为锁内CPU执行时间。单轮结果不能推断稳定增益。",
+  "runs": {
+    "A": {
+      "pushed": 10000,
+      "lastPushSeconds": 10.229924,
+      "allResultsSeconds": 11.392639,
+      "lastCommitSeconds": 10.401404,
+      "lastObservedRowCommitSeconds": 11.400608,
+      "push": {
+        "count": 10000,
+        "medianMs": 17.952,
+        "maxMs": 371.691,
+        "p95Ms": 47.263,
+        "p99Ms": 243.894
+      },
+      "reply": {
+        "count": 10000,
+        "medianMs": 22.719,
+        "maxMs": 366.844,
+        "p95Ms": 51.628,
+        "p99Ms": 247.496
+      },
+      "meanQuoteProcessCores": 4.35,
+      "attempts": 10000,
+      "rejectedByCode": {},
+      "firstStatuses": {
+        "READY": 8310,
+        "PENDING": 1671,
+        "CALCULATION_FAILED": 19
+      },
+      "calculationStates": {
+        "READY": 9978,
+        "CALCULATION_FAILED": 22
+      },
+      "sampleHash": "cb7815fcb105e5e9ba5df579217185bdf60d76f4c500616890eba18c4cbd3c40",
+      "committed": 10000,
+      "calculatedPushIds": 1671,
+      "transactions": 906,
+      "quotes": 10000,
+      "events": 11671,
+      "checks": 4,
+      "ready": 9978,
+      "priceHash": "c17d5bc0cdc40a17f308cdee48a29246386ab2eec20fa997f71cf76ceab8239b",
+      "id": "wide-c5e0ecb7",
+      "logStages": {
+        "REQUEST": 10000,
+        "RECEIVED": 10000,
+        "IDENTIFIED": 10000,
+        "COMPLETED": 10000,
+        "REPLY": 10000
+      },
+      "uniqueStages": 50000,
+      "drops": {},
+      "calCount": 10000,
+      "calQueueRpcP95ms": [
+        348.456,
+        6.724
+      ],
+      "consoleBytes": 11082374,
+      "fileBytes": 100590114,
+      "gcPauses": [
+        "50.4 ms",
+        "64.8 ms",
+        "89.3 ms",
+        "108 ms",
+        "115 ms"
+      ],
+      "gcTypes": {
+        "G1New": 5
+      },
+      "monitorSamplesOver100ms": [
+        {
+          "durationMs": 160.0,
+          "site": "ficc.quote.QuoteOrderCommands.executeItem"
+        },
+        {
+          "durationMs": 158.0,
+          "site": "sun.nio.ch.WindowsSelectorImpl.resetWakeupSocket"
+        },
+        {
+          "durationMs": 164.0,
+          "site": "ficc.quote.QuoteOrderCommands.executeItem"
+        },
+        {
+          "durationMs": 207.0,
+          "site": "org.apache.log4j.Hierarchy.getLogger"
+        },
+        {
+          "durationMs": 228.0,
+          "site": "ficc.quote.QuotePersistenceState.commit"
+        }
+      ],
+      "youngPauseSumMs": 427.5,
+      "initialPushPerSec": 977.5
+    },
+    "B": {
+      "pushed": 10000,
+      "lastPushSeconds": 10.36825,
+      "allResultsSeconds": 10.36825,
+      "lastCommitSeconds": 10.629377,
+      "lastObservedRowCommitSeconds": 10.629377,
+      "push": {
+        "count": 10000,
+        "medianMs": 13.781,
+        "maxMs": 411.718,
+        "p95Ms": 33.282,
+        "p99Ms": 315.737
+      },
+      "reply": {
+        "count": 10000,
+        "medianMs": 23.181,
+        "maxMs": 430.723,
+        "p95Ms": 40.117,
+        "p99Ms": 324.862
+      },
+      "meanQuoteProcessCores": 4.55,
+      "attempts": 10000,
+      "rejectedByCode": {},
+      "firstStatuses": {
+        "READY": 9925,
+        "PENDING": 57,
+        "CALCULATION_FAILED": 18
+      },
+      "calculationStates": {
+        "READY": 9978,
+        "CALCULATION_FAILED": 22
+      },
+      "sampleHash": "cb7815fcb105e5e9ba5df579217185bdf60d76f4c500616890eba18c4cbd3c40",
+      "committed": 10000,
+      "calculatedPushIds": 57,
+      "transactions": 851,
+      "quotes": 10000,
+      "events": 10057,
+      "checks": 4,
+      "ready": 9978,
+      "priceHash": "c17d5bc0cdc40a17f308cdee48a29246386ab2eec20fa997f71cf76ceab8239b",
+      "id": "wide-9c808080",
+      "logStages": {
+        "REQUEST": 10000,
+        "RECEIVED": 10000,
+        "IDENTIFIED": 10000,
+        "COMPLETED": 10000,
+        "REPLY": 10000
+      },
+      "uniqueStages": 50000,
+      "drops": {},
+      "calCount": 10000,
+      "calQueueRpcP95ms": [
+        4.151,
+        4.089
+      ],
+      "consoleBytes": 17382,
+      "fileBytes": 93195910,
+      "gcPauses": [
+        "42.9 ms",
+        "60.1 ms",
+        "91.0 ms",
+        "114 ms"
+      ],
+      "gcTypes": {
+        "G1New": 4
+      },
+      "monitorSamplesOver100ms": [
+        {
+          "durationMs": 329.0,
+          "site": "ficc.quote.QuoteOrderExecution.prepare"
+        },
+        {
+          "durationMs": 392.0,
+          "site": "ficc.quote.QuotePersistenceState.commit"
+        },
+        {
+          "durationMs": 300.0,
+          "site": "ficc.quote.KeyedTaskDispatcher.reserve"
+        },
+        {
+          "durationMs": 298.0,
+          "site": "ficc.quote.ViewService.publishChanges"
+        },
+        {
+          "durationMs": 301.0,
+          "site": "ficc.quote.ViewService.publishChanges"
+        },
+        {
+          "durationMs": 302.0,
+          "site": "ficc.quote.ViewService.publishChanges"
+        },
+        {
+          "durationMs": 303.0,
+          "site": "sun.nio.ch.WindowsSelectorImpl$SubSelector.processFDSet"
+        }
+      ],
+      "youngPauseSumMs": 308.0,
+      "initialPushPerSec": 964.5
+    }
+  }
+}
