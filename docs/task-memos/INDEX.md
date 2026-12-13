@@ -1,5 +1,7 @@
 # 工作记录统一入口
 
+- 12月13日 [QuoteSvr 安全点与锁专项](../reviews/QuoteSvr-安全点与锁专项-20261213.md)。空 JVM 和万券对照定位本机 JFR CPU 采样影响。17 类锁有万券样本，11 类仅功能样本。内存提交锁竞争 21.47%。[统计](../test-results/quotesvr-lock-profile-20261213.json)
+
 - 12月13日 [QuoteSvr 锁范围与竞争复核](../reviews/QuoteSvr-锁范围与竞争-20261213.md)。28 类锁，114 个获取点；新日志组 7 条超百毫秒等待均与 3 次安全点同步重叠，真实争用率待测。
 
 - 12月13日 QuoteSvr 3a4a7e61 使用 Log4j2 异步日志并移除普通日志双写。[工作备忘](2026-12-13.md)和[万券 A/B](../test-results/quotesvr-log4j2-ab-20261213.json)。P95 改善，首次收齐与 P99 未改善，QA 待同步。
