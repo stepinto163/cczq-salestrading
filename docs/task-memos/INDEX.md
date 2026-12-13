@@ -1046,3 +1046,5 @@
 - [V1.10.49 一期提醒时间列与冷恢复超时](../QA-Notification时间列迁移-V1.10.49.md)：一期7c6e86e3、main增量dd12cfe8；真实接口6项/Python7项通过，163 UID1321041449已发。QA16万条TBase冷库及UI待验，不含二期重构。[证据](../test-results/notification-time-column-20261213.json)。
 
 - [V1.10.49 QA回邮复核](../reviews/V1.10.49-QA回邮复核-20261213.md)：UID1321041450，已合并部署；16万条回填及范围内验证通过。更正空页10ms口径，完整加载4639→431ms；legacy索引回收及现场边界仍待核查。
+
+- V1.10.49定向核查邮件已发UID1321041451：QA普通VACUUM前后原SQL对照及计时更正，等待回邮；[回执](../test-results/qa-V1.10.49-followup-20261213.json)。

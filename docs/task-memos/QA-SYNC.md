@@ -1022,3 +1022,5 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - UID1321041450确认：Common iteration_0.1.1 d9d72a15ec488a899b3a09613e7b8fbcf9e27fcf/Jenkins#38，Notification rel_1.0.0 52fcba6895223946f16ce5983635811772d4d395/#25，QA已部署。保留Quote/TBase修改，未混二期。
 - 真实TBase159817条回填完成，JSON差异0、历史/已读保留，Python7项通过；附件1aa3a5c73c14884a38ab9ab8957b2ce558dda3ee908f41ccce6fc524b3f1e286校验通过。更新此前未合并/部署状态；整体验收及生产状态不升级。
 - 完整工作集4639→431ms，组件5460→859ms；邮件10ms为空的末页，不当成首轮/全量。剩余legacy分支285ms、QA数据库断线恢复、跨午夜/迁移中断现场、非空提醒/UI及旧P0待验。详情见../reviews/V1.10.49-QA回邮复核-20261213.md。
+
+- 2026-12-13用户授权回邮：UID1321041451已发送并核实，回复1450；请QA做legacy索引回收的定向VACUUM前后对照，并纠正10ms/完整加载口径。无代码更新、不新发版本；QA执行及结果待回邮，原验收边界不变。回执../test-results/qa-V1.10.49-followup-20261213.json。
