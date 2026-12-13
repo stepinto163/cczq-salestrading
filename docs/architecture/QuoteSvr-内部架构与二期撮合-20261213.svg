@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="1290" viewBox="0 0 1880 1290" role="img" aria-labelledby="title desc"><title id="title">QuoteSvr 内部架构与二期撮合</title><desc id="desc">现有报价命令经 OMS 分券执行。PMS 维护价格簿，VMS 更新会话视图，报价事件和价格快照分别发送至 NotificationSvr。下方为同进程 EMS 与撮合引擎的建议设计。</desc><defs>
+<marker id="m0" viewBox="0 0 8 8" refX="7.7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#1554ad"/></marker>
+<marker id="m1" viewBox="0 0 8 8" refX="7.7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#007767"/></marker>
+<marker id="m2" viewBox="0 0 8 8" refX="7.7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#6d49ad"/></marker>
+<marker id="m3" viewBox="0 0 8 8" refX="7.7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#ad5011"/></marker>
+<marker id="m4" viewBox="0 0 8 8" refX="7.7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#557088"/></marker>
+</defs><g font-family="Microsoft YaHei, Microsoft YaHei UI, sans-serif">
+<rect x="0" y="0" width="1880" height="1290" rx="0" fill="#fff" stroke="none" stroke-width="1" />
+<text x="34" y="44" data-max="0" fill="#1554ad" font-size="20" font-weight="700" text-anchor="start">FICC    /    销交平台二期      ·      2026.12.13</text>
+<text x="32" y="99" data-max="0" fill="#10273e" font-size="44" font-weight="700" text-anchor="start">QuoteSvr   内部架构与二期撮合</text>
+<rect x="1110" y="68" width="14" height="14" rx="4" fill="#1554ad" stroke="none" stroke-width="1" />
+<text x="1134" y="83" data-max="0" fill="#405b75" font-size="20" font-weight="600" text-anchor="start">报价处理</text>
+<rect x="1295" y="68" width="14" height="14" rx="4" fill="#007767" stroke="none" stroke-width="1" />
+<text x="1319" y="83" data-max="0" fill="#405b75" font-size="20" font-weight="600" text-anchor="start">行情与视图</text>
+<rect x="1492" y="68" width="14" height="14" rx="4" fill="#6d49ad" stroke="none" stroke-width="1" />
+<text x="1516" y="83" data-max="0" fill="#405b75" font-size="20" font-weight="600" text-anchor="start">存储与事件</text>
+<rect x="1693" y="68" width="14" height="14" rx="4" fill="#ad5011" stroke="none" stroke-width="1" />
+<text x="1717" y="83" data-max="0" fill="#405b75" font-size="20" font-weight="600" text-anchor="start">二期提案</text>
+<rect x="273" y="136" width="1310" height="716" rx="22" fill="#f4f8fc" stroke="#cbd9e9" stroke-width="1.7" />
+<text x="305" y="179" data-max="0" fill="#10273e" font-size="25" font-weight="700" text-anchor="start">01    QuoteSvr 进程内模块</text>
+<text x="1544" y="177" data-max="0" fill="#405b75" font-size="19" font-weight="500" text-anchor="end">本地源码基线   74e3bf76</text>
+<rect x="20" y="232" width="225" height="92" rx="13" fill="#f3f6fa" stroke="#c3cfdb" stroke-width="1.6" />
+<text x="132.5" y="270" data-max="215" fill="#10273e" font-size="22" font-weight="700" text-anchor="middle">STC 经 GW 接入</text>
+<text x="132.5" y="301" data-max="215" fill="#405b75" font-size="18" font-weight="400" text-anchor="middle">QT 经 QtIntakeSvr 接入</text>
+<rect x="20" y="439" width="225" height="92" rx="13" fill="#f3f6fa" stroke="#c3cfdb" stroke-width="1.6" />
+<text x="132.5" y="477" data-max="215" fill="#10273e" font-size="22" font-weight="700" text-anchor="middle">BaseSvr · CRMSvr</text>
+<text x="132.5" y="508" data-max="215" fill="#405b75" font-size="18" font-weight="400" text-anchor="middle">基础资料与对手信息</text>
+<rect x="20" y="646" width="225" height="92" rx="13" fill="#f3f6fa" stroke="#c3cfdb" stroke-width="1.6" />
+<text x="132.5" y="684" data-max="215" fill="#10273e" font-size="22" font-weight="700" text-anchor="middle">CalSvr</text>
+<text x="132.5" y="715" data-max="215" fill="#405b75" font-size="18" font-weight="400" text-anchor="middle">债券价格与收益率换算</text>
+<rect x="1630" y="232" width="225" height="92" rx="13" fill="#f3f6fa" stroke="#c3cfdb" stroke-width="1.6" />
+<text x="1742.5" y="270" data-max="215" fill="#10273e" font-size="22" font-weight="700" text-anchor="middle">GW → STC</text>
+<text x="1742.5" y="301" data-max="215" fill="#405b75" font-size="18" font-weight="400" text-anchor="middle">会话视图与增量</text>
+<rect x="1630" y="439" width="225" height="92" rx="13" fill="#f3f6fa" stroke="#c3cfdb" stroke-width="1.6" />
+<text x="1742.5" y="477" data-max="215" fill="#10273e" font-size="22" font-weight="700" text-anchor="middle">NotificationSvr</text>
+<text x="1742.5" y="508" data-max="215" fill="#405b75" font-size="18" font-weight="400" text-anchor="middle">公共价格快照</text>
+<rect x="1630" y="646" width="225" height="92" rx="13" fill="#f3f6fa" stroke="#c3cfdb" stroke-width="1.6" />
+<text x="1742.5" y="684" data-max="215" fill="#10273e" font-size="22" font-weight="700" text-anchor="middle">NotificationSvr</text>
+<text x="1742.5" y="715" data-max="215" fill="#405b75" font-size="18" font-weight="400" text-anchor="middle">精确报价事件</text>
+<rect x="305" y="215" width="318" height="126" rx="15" fill="white" stroke="#1554ad" stroke-width="1.9" />
+<rect x="321" y="233" width="5" height="24" rx="2" fill="#1554ad" stroke="none" stroke-width="1" />
+<text x="337" y="254" data-max="277" fill="#1554ad" font-size="23" font-weight="700" text-anchor="start">DPS 接入与应答</text>
+<text x="323" y="291" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">会话校验 · 请求分派</text>
+<text x="323" y="320" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">报价写入支持延迟回包</text>
+<rect x="305" y="422" width="318" height="126" rx="15" fill="white" stroke="#1554ad" stroke-width="1.9" />
+<rect x="321" y="440" width="5" height="24" rx="2" fill="#1554ad" stroke="none" stroke-width="1" />
+<text x="337" y="461" data-max="277" fill="#1554ad" font-size="23" font-weight="700" text-anchor="start">OMS 命令准备</text>
+<text x="323" y="498" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">幂等检查 · 依赖键排序</text>
+<text x="323" y="527" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">参考快照 · 后台准备</text>
+<rect x="305" y="629" width="318" height="126" rx="15" fill="white" stroke="#1554ad" stroke-width="1.9" />
+<rect x="321" y="647" width="5" height="24" rx="2" fill="#1554ad" stroke="none" stroke-width="1" />
+<text x="337" y="668" data-max="277" fill="#1554ad" font-size="23" font-weight="700" text-anchor="start">异步算价与缓存</text>
+<text x="323" y="705" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">跨报价复用相同输入结果</text>
+<text x="323" y="734" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">超时先发报价，结果有序回填</text>
+<rect x="767" y="215" width="318" height="126" rx="15" fill="white" stroke="#1554ad" stroke-width="1.9" />
+<rect x="783" y="233" width="5" height="24" rx="2" fill="#1554ad" stroke="none" stroke-width="1" />
+<text x="799" y="254" data-max="277" fill="#1554ad" font-size="23" font-weight="700" text-anchor="start">OMS   报价状态</text>
+<text x="785" y="291" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">同券有序 · 跨券并行</text>
+<text x="785" y="320" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">报价生命周期 · 有效报价索引</text>
+<rect x="767" y="422" width="318" height="126" rx="15" fill="white" stroke="#007767" stroke-width="1.9" />
+<rect x="783" y="440" width="5" height="24" rx="2" fill="#007767" stroke="none" stroke-width="1" />
+<text x="799" y="461" data-max="277" fill="#007767" font-size="23" font-weight="700" text-anchor="start">PMS   价格簿</text>
+<text x="785" y="498" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">按券维护有效报价与深度</text>
+<text x="785" y="527" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">最优价 · 固定版本读视图</text>
+<rect x="767" y="629" width="318" height="126" rx="15" fill="white" stroke="#6d49ad" stroke-width="1.9" />
+<rect x="783" y="647" width="5" height="24" rx="2" fill="#6d49ad" stroke="none" stroke-width="1" />
+<text x="799" y="668" data-max="277" fill="#6d49ad" font-size="23" font-weight="700" text-anchor="start">异步持久化</text>
+<text x="785" y="705" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">有界入队 · 批量写入</text>
+<text x="785" y="734" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">按序提交 · 失败重试</text>
+<rect x="1229" y="215" width="318" height="126" rx="15" fill="white" stroke="#007767" stroke-width="1.9" />
+<rect x="1245" y="233" width="5" height="24" rx="2" fill="#007767" stroke="none" stroke-width="1" />
+<text x="1261" y="254" data-max="277" fill="#007767" font-size="23" font-weight="700" text-anchor="start">VMS   用户视图</text>
+<text x="1247" y="291" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">报价与行情筛选 · 分页</text>
+<text x="1247" y="320" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">按视图计算 · 按订阅流合帧</text>
+<rect x="1229" y="422" width="318" height="126" rx="15" fill="white" stroke="#007767" stroke-width="1.9" />
+<rect x="1245" y="440" width="5" height="24" rx="2" fill="#007767" stroke="none" stroke-width="1" />
+<text x="1261" y="461" data-max="277" fill="#007767" font-size="23" font-weight="700" text-anchor="start">PMS   公共行情</text>
+<text x="1247" y="498" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">分券并行构建价格快照</text>
+<text x="1247" y="527" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">公共流按序发布</text>
+<rect x="1229" y="629" width="318" height="126" rx="15" fill="white" stroke="#6d49ad" stroke-width="1.9" />
+<rect x="1245" y="647" width="5" height="24" rx="2" fill="#6d49ad" stroke="none" stroke-width="1" />
+<text x="1261" y="668" data-max="277" fill="#6d49ad" font-size="23" font-weight="700" text-anchor="start">报价事件日志</text>
+<text x="1247" y="705" data-max="290" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">按连续序号发布与补拉</text>
+<text x="1247" y="734" data-max="291" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">缺口未补齐，后续事件暂缓</text>
+<path d="M245 278H303" fill="none" stroke="#1554ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m0)" />
+<path d="M464 342V420" fill="none" stroke="#1554ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m0)" />
+<rect x="410" y="367" width="108" height="29" rx="6" fill="#f4f8fc" stroke="none" stroke-width="1" />
+<text x="464" y="388" data-max="108" fill="#1554ad" font-size="18" font-weight="600" text-anchor="middle">报价命令</text>
+<path d="M245 485H303" fill="none" stroke="#1554ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m0)" />
+<path d="M245 692H303" fill="none" stroke="#1554ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m0)" marker-start="url(#m0)"/>
+<path d="M464 549V627" fill="none" stroke="#1554ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m0)" marker-start="url(#m0)"/>
+<rect x="395.5" y="574" width="137" height="29" rx="6" fill="#f4f8fc" stroke="none" stroke-width="1" />
+<text x="464" y="595" data-max="137" fill="#1554ad" font-size="18" font-weight="600" text-anchor="middle">预计算与回填</text>
+<path d="M624 484H658V287H765" fill="none" stroke="#1554ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m0)" />
+<path d="M766 319H723V692H765" fill="none" stroke="#6d49ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m2)" />
+<path d="M926 342V420" fill="none" stroke="#007767" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m1)" />
+<rect x="872" y="367" width="108" height="29" rx="6" fill="#f4f8fc" stroke="none" stroke-width="1" />
+<text x="926" y="388" data-max="108" fill="#007767" font-size="18" font-weight="600" text-anchor="middle">报价变化</text>
+<path d="M1086 257H1227" fill="none" stroke="#007767" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m1)" />
+<rect x="1103" y="224" width="108" height="29" rx="6" fill="#f4f8fc" stroke="none" stroke-width="1" />
+<text x="1157" y="245" data-max="108" fill="#007767" font-size="18" font-weight="600" text-anchor="middle">报价变化</text>
+<path d="M1086 315H1178V692H1227" fill="none" stroke="#6d49ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m2)" />
+<path d="M1086 451H1121V306H1227" fill="none" stroke="white" stroke-width="12"/>
+<path d="M1086 451H1121V306H1227" fill="none" stroke="#007767" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m1)" />
+<path d="M1086 485H1227" fill="none" stroke="white" stroke-width="12"/>
+<path d="M1086 485H1227" fill="none" stroke="#007767" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m1)" />
+<path d="M1548 278H1628" fill="none" stroke="#007767" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m1)" />
+<path d="M1548 485H1628" fill="none" stroke="#007767" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m1)" />
+<path d="M1548 692H1628" fill="none" stroke="#6d49ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m2)" />
+<path d="M926 756V804H1628" fill="none" stroke="#6d49ad" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m2)" />
+<rect x="1630" y="771" width="225" height="66" rx="12" fill="#f3f6fa" stroke="#c3cfdb" stroke-width="1.6" />
+<text x="1742" y="812" data-max="0" fill="#10273e" font-size="21" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<text x="307" y="813" data-max="0" fill="#405b75" font-size="19" font-weight="500" text-anchor="start">2048 个提交分片，事件按连续水位对外可见</text>
+<rect x="22" y="886" width="1834" height="337" rx="22" fill="#fff8f0" stroke="#d68a4b" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="52" y="929" data-max="0" fill="#ad5011" font-size="26" font-weight="700" text-anchor="start">02    二期扩展方案     /     EMS 与撮合引擎同进程部署</text>
+<text x="1822" y="927" data-max="0" fill="#405b75" font-size="19" font-weight="500" text-anchor="end">下图复用上方 OMS 和 PMS</text>
+<rect x="340" y="1046" width="345" height="126" rx="15" fill="white" stroke="#ad5011" stroke-width="1.9" />
+<rect x="356" y="1064" width="5" height="24" rx="2" fill="#ad5011" stroke="none" stroke-width="1" />
+<text x="372" y="1085" data-max="304" fill="#ad5011" font-size="23" font-weight="700" text-anchor="start">EMS   成交管理</text>
+<text x="358" y="1122" data-max="317" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">受理执行指令 · 确认与取消</text>
+<text x="358" y="1151" data-max="318" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">统一提交成交与关联数量变化</text>
+<rect x="884" y="1046" width="369" height="126" rx="15" fill="white" stroke="#ad5011" stroke-width="1.9" />
+<rect x="900" y="1064" width="5" height="24" rx="2" fill="#ad5011" stroke="none" stroke-width="1" />
+<text x="916" y="1085" data-max="328" fill="#ad5011" font-size="23" font-weight="700" text-anchor="start">Matching Engine   撮合</text>
+<text x="902" y="1122" data-max="341" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">筛选对手 · 比价 · 分配数量</text>
+<text x="902" y="1151" data-max="342" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">输出具体报价、版本与拟成交量</text>
+<rect x="1438" y="1046" width="381" height="126" rx="15" fill="white" stroke="#ad5011" stroke-width="1.9" />
+<rect x="1454" y="1064" width="5" height="24" rx="2" fill="#ad5011" stroke="none" stroke-width="1" />
+<text x="1470" y="1085" data-max="340" fill="#ad5011" font-size="23" font-weight="700" text-anchor="start">可选撮合策略</text>
+<text x="1456" y="1122" data-max="353" fill="#10273e" font-size="19" font-weight="500" text-anchor="start">人工指定 · 系统建议 · 自动 Cross</text>
+<text x="1456" y="1151" data-max="354" fill="#405b75" font-size="18" font-weight="400" text-anchor="start">可选多档分配与部分成交</text>
+<rect x="54" y="1063" width="215" height="92" rx="13" fill="#f3f6fa" stroke="#c3cfdb" stroke-width="1.6" />
+<text x="161.5" y="1101" data-max="205" fill="#10273e" font-size="22" font-weight="700" text-anchor="middle">STC 经 GW 接入</text>
+<text x="161.5" y="1132" data-max="205" fill="#405b75" font-size="18" font-weight="400" text-anchor="middle">发起 · 确认 · 取消</text>
+<rect x="340" y="955" width="345" height="53" rx="10" fill="#e9f1ff" stroke="none" stroke-width="1" />
+<text x="512" y="990" data-max="0" fill="#1554ad" font-size="20" font-weight="700" text-anchor="middle">OMS   数量预留、扣减与释放</text>
+<rect x="884" y="955" width="369" height="53" rx="10" fill="#dcf4ef" stroke="none" stroke-width="1" />
+<text x="1068" y="990" data-max="0" fill="#007767" font-size="20" font-weight="700" text-anchor="middle">PMS   价格、深度与版本快照</text>
+<path d="M512 1010V1044" fill="none" stroke="#ad5011" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m3)" marker-start="url(#m3)"/>
+<path d="M1068 1010V1044" fill="none" stroke="#007767" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m1)" />
+<path d="M270 1109H338" fill="none" stroke="#ad5011" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m3)" />
+<path d="M686 1080H882" fill="none" stroke="#ad5011" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m3)" />
+<text x="784" y="1068" data-max="0" fill="#ad5011" font-size="18" font-weight="600" text-anchor="middle">撮合指令</text>
+<path d="M883 1138H687" fill="none" stroke="#ad5011" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m3)" />
+<text x="784" y="1165" data-max="0" fill="#ad5011" font-size="18" font-weight="600" text-anchor="middle">分配方案</text>
+<path d="M1254 1108H1436" fill="none" stroke="#ad5011" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#m3)" marker-start="url(#m3)"/>
+<text x="1345" y="1094" data-max="0" fill="#ad5011" font-size="18" font-weight="600" text-anchor="middle">按策略执行</text>
+<text x="340" y="1205" data-max="0" fill="#ad5011" font-size="19" font-weight="500" text-anchor="start">成交提交后，独立发送待办通知和 IBOR 推送任务。自动 Cross 需要单独授权，默认关闭。</text>
+<text x="34" y="1267" data-max="0" fill="#10273e" font-size="20" font-weight="700" text-anchor="start">读图说明</text>
+<text x="146" y="1267" data-max="0" fill="#405b75" font-size="19" font-weight="400" text-anchor="start">箭头表示主要业务数据流。外部服务按调用位置重复展示。用户视图查询由接入层直接分派，图中省略查询与回包连线。</text>
+</g></svg>

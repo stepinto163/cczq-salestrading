@@ -1030,3 +1030,5 @@
 - 12月13日 [IntentSvr 识别与离线学习方案](../design/IntentSvr-二期识别与离线学习-20261213.md) · 裸 AAA 按债项，首个本机识别模块和 18736 原型联调。669 条旧原文只作覆盖盘点。[验证](../test-results/intentsvr-first-slice-20261213.json)、[工作记录](2026-12-13.md#intentsvr-二期核对首个识别增量与离线学习设计)。
 
 - 12月13日 [IntentSvr 独立架构与技术路线](../architecture/IntentSvr-架构与技术路线-20261213.md) · [架构图](../architecture/IntentSvr-架构与技术路线-20261213.png) · 在线识别、意向管理与离线学习评估。[工作记录](2026-12-13.md#intentsvr-独立架构与技术路线)。
+
+- 12月13日 [QuoteSvr 内部架构与二期撮合](../architecture/QuoteSvr-内部架构与二期撮合-20261213.md) · [架构图](../architecture/QuoteSvr-内部架构与二期撮合-20261213.png) · OMS/PMS/VMS 实现与 EMS/撮合规划。[工作记录](2026-12-13.md#quotesvr-内部架构与二期撮合)。
