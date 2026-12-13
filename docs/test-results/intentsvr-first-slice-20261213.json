@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-13",
+  "scope": "IntentSvr 本机识别与二期原型。非生产或 QA 验收",
+  "source": "研究引擎 0b8a9090，原型宿主 f7726eba，二期需求包 UID1321041431，相关条款以设计说明所列原件行号为准",
+  "rulesVersion": "intent-v2.1",
+  "policy": "无修饰 AAA 按债项，明确标注主体/债项时分别处理",
+  "summary": {
+    "rows": 669,
+    "states": {
+      "PARTIAL": 623,
+      "RECOGNIZED": 36,
+      "UNRECOGNIZED": 9,
+      "CONFLICT": 1
+    },
+    "rowsWithIssue": {
+      "UNKNOWN": 383,
+      "EXCLUSION": 28,
+      "NON_BOND": 219,
+      "REVIEW": 44,
+      "BRANCHES": 79,
+      "DIRECTION_MISSING": 540,
+      "NO_FILTER": 33,
+      "DIRECTION_CONFLICT": 1,
+      "RANGE": 8,
+      "UNSUPPORTED": 2
+    },
+    "preview": 200,
+    "previewWithDirection": 36,
+    "modelHash": "0d9debea74b7d27ff7896c0f6bb820da87b7bc01d8ddaaa069deecc92c167b64"
+  },
+  "javaValidated": 200,
+  "javaTotal": 200,
+  "meaning": "单次回放，问题码按行去重、可交叉。无二期独立真值，不能计算准确率。Common 校验语法与字段，不验证 Core 结果。",
+  "tests": {
+    "recognition": 7,
+    "offlineGate": 5,
+    "existingDemo": 4,
+    "localAuthenticatedApi": true,
+    "unauthedRejected": true,
+    "readOnlyRecognition": true,
+    "htmlBrowser": {
+      "port": 18736,
+      "api": "intent-recognition/parse",
+      "tagsAndClientStateVerified": [
+        "bond_rating",
+        "issuer_rating"
+      ],
+      "savedDemoIntents": 6,
+      "matchCounts": {
+        "Bid 国债 3-5Y": 1,
+        "Ofr 国开": 4,
+        "Bid 中票 1-3Y": 2,
+        "收 AAA 中票": 2,
+        "收主体AAA中票": 2
+      },
+      "unknownTextPreservedAndBlocked": true,
+      "manualSource": "tools/ficc-v2-demo/model.py 样例券，不用于正式范围",
+      "localScripts": [
+        ".tmp/v2-run-check/intent.js",
+        ".tmp/v2-run-check/tags.js"
+      ]
+    }
+  },
+  "notVerified": [
+    "Java ATS/DPS 注册、GW 登录和 STC 客户端",
+    "真实 Core/DM 券范围与提醒",
+    "正式持久化、模型训练、LLM 调用、生产性能和 QA 验收"
+  ]
+}
