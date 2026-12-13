@@ -1034,3 +1034,5 @@
 - 12月13日 [IntentSvr 独立架构与技术路线](../architecture/IntentSvr-架构与技术路线-20261213.md) · [架构图](../architecture/IntentSvr-架构与技术路线-20261213.png) · 在线识别、意向管理与离线学习评估。[工作记录](2026-12-13.md#intentsvr-独立架构与技术路线)。
 
 - 12月13日 [QuoteSvr 内部架构与二期撮合](../architecture/QuoteSvr-内部架构与二期撮合-20261213.md) · [架构图](../architecture/QuoteSvr-内部架构与二期撮合-20261213.png) · OMS/PMS/VMS 实现与 EMS/撮合规划。[工作记录](2026-12-13.md#quotesvr-内部架构与二期撮合)。
+
+- [一期真实 1000 券重启预检](../QA-一期重启预检-V1.10.47.md)，来源 391 ms，整体 14.104 秒，提醒断言失败，清理后触发内存保护。热恢复和 10 万券未验。[证据](../test-results/notification-real-restart-1000-20261213.json)
