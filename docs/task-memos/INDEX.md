@@ -1016,3 +1016,5 @@
 - QuoteSvr 30 账号 A/B 短测完成，逐场景 300 笔，核对用户双 View 的真实推送。[测量结果](../test-results/quotesvr-write-view-ab-20261212.json)。
 
 - 12月13日万券连续新增、1009队列及保留的报价全局提交锁。[证据](../test-results/quotesvr-credit-burst-20261213.json)。
+
+- [12月13日二期原型本机演示](2026-12-13.md#二期-html-原型本机演示) · tools/ficc-v2-demo，原版页面、模拟接口、双账号确认及模糊报价验证。
