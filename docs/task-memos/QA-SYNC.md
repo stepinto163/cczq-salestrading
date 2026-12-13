@@ -1015,3 +1015,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - Common/Notification源码、组件patch、自动配置、增量Java/Python、运行依赖与说明齐备。Quote及QA兼容修复保留，前端不动。包417文件、654595字节，SHA256 34854b7c948750001a02d7b518d6be73309d41b2de8b67f77deb8ba9b529f179；ZIP/manifest/patch/Python语法核验通过。
 - 163 SMTP接受并回查UID1321041449，附件哈希一致。QA合并、部署、验收均未确认；QA16万条冷库/TBase及UI现场验证仍待办。本机真实6项、Python7项通过，内存保护失败及重跑清理如实随包。
 - [交付说明](../QA-Notification时间列迁移-V1.10.49.md)、[回执](../test-results/qa-V1.10.49-send-20261213.json)、[包检查](../test-results/qa-V1.10.49-package-20261213.json)。未推产品、未部署生产。
+
+
+### V1.10.49 QA合并部署及局部验收回邮（2026-12-13）
+
+- UID1321041450确认：Common iteration_0.1.1 d9d72a15ec488a899b3a09613e7b8fbcf9e27fcf/Jenkins#38，Notification rel_1.0.0 52fcba6895223946f16ce5983635811772d4d395/#25，QA已部署。保留Quote/TBase修改，未混二期。
+- 真实TBase159817条回填完成，JSON差异0、历史/已读保留，Python7项通过；附件1aa3a5c73c14884a38ab9ab8957b2ce558dda3ee908f41ccce6fc524b3f1e286校验通过。更新此前未合并/部署状态；整体验收及生产状态不升级。
+- 完整工作集4639→431ms，组件5460→859ms；邮件10ms为空的末页，不当成首轮/全量。剩余legacy分支285ms、QA数据库断线恢复、跨午夜/迁移中断现场、非空提醒/UI及旧P0待验。详情见../reviews/V1.10.49-QA回邮复核-20261213.md。
