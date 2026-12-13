@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-13",
+  "revision": "8dbac391",
+  "scenario": "单账号一万只信用债，每券一笔，30在途，OMS与算价各4线程，3GB堆，均开启JFR。首轮采样在上一轮前置算价收尾优化前，属于观察对照，不能用于单因素归因。",
+  "library": [
+    "fastjson2 2.0.52",
+    "log4j 1.2.17"
+  ],
+  "runs": [
+    {
+      "localRun": "c641de59",
+      "verified": {
+        "quotes": 10000,
+        "events": 10575,
+        "checks": 4,
+        "ready": 9978,
+        "priceHash": "c17d5bc0cdc40a17f308cdee48a29246386ab2eec20fa997f71cf76ceab8239b"
+      },
+      "allocationMiB": {
+        "dps": 2475.92,
+        "fingerprint": 185.57,
+        "logFile": 943.8,
+        "payload": 1358.12,
+        "push": 2572.02,
+        "strings": 1145.68,
+        "total": 8687.18
+      },
+      "gcPauseMs": [
+        55.0,
+        82.9,
+        118.0,
+        140.0,
+        90.0,
+        103.0,
+        117.0
+      ],
+      "log4jMonitorMs": [
+        167.0,
+        59.9,
+        84.1
+      ],
+      "pushed": 10000,
+      "lastPushSeconds": 10.196168,
+      "allResultsSeconds": 10.196168,
+      "lastObservedRowCommitSeconds": 11.711651,
+      "push": {
+        "count": 10000,
+        "medianMs": 16.548,
+        "maxMs": 323.623,
+        "p95Ms": 73.349,
+        "p99Ms": 219.336
+      },
+      "reply": {
+        "count": 10000,
+        "medianMs": 23.02,
+        "maxMs": 300.619,
+        "p95Ms": 65.577,
+        "p99Ms": 211.039
+      },
+      "sampleHash": "cb7815fcb105e5e9ba5df579217185bdf60d76f4c500616890eba18c4cbd3c40",
+      "firstStatuses": {
+        "READY": 9405,
+        "PENDING": 575,
+        "CALCULATION_FAILED": 20
+      },
+      "calculationStates": {
+        "READY": 9978,
+        "CALCULATION_FAILED": 22
+      },
+      "meanQuoteProcessCores": 4.93,
+      "queue": {
+        "50": 0.06,
+        "95": 18.233,
+        "99": 58.758
+      },
+      "rpc": {
+        "50": 1.33,
+        "95": 4.08,
+        "99": 12.958
+      }
+    },
+    {
+      "localRun": "06d75c47",
+      "verified": {
+        "quotes": 10000,
+        "events": 11940,
+        "checks": 4,
+        "ready": 9978,
+        "priceHash": "c17d5bc0cdc40a17f308cdee48a29246386ab2eec20fa997f71cf76ceab8239b"
+      },
+      "allocationMiB": {
+        "dps": 1242.7,
+        "fingerprint": 11.28,
+        "logFile": 1010.57,
+        "payload": 402.76,
+        "push": 1704.71,
+        "strings": 173.82,
+        "total": 7476.13
+      },
+      "gcPauseMs": [
+        36.0,
+        43.6,
+        62.4,
+        84.2,
+        75.8,
+        73.3
+      ],
+      "log4jMonitorMs": [
+        11.4,
+        11.8,
+        12.4,
+        18.2,
+        22.1,
+        17.9,
+        11.8,
+        10.1,
+        13.9,
+        14.0,
+        16.1,
+        16.7,
+        10.1,
+        11.7,
+        13.2,
+        14.6
+      ],
+      "pushed": 10000,
+      "lastPushSeconds": 10.992369,
+      "allResultsSeconds": 10.992369,
+      "lastObservedRowCommitSeconds": 11.249721,
+      "push": {
+        "count": 10000,
+        "medianMs": 16.901,
+        "maxMs": 412.949,
+        "p95Ms": 58.292,
+        "p99Ms": 260.788
+      },
+      "reply": {
+        "count": 10000,
+        "medianMs": 24.729,
+        "maxMs": 408.185,
+        "p95Ms": 51.994,
+        "p99Ms": 267.074
+      },
+      "sampleHash": "cb7815fcb105e5e9ba5df579217185bdf60d76f4c500616890eba18c4cbd3c40",
+      "firstStatuses": {
+        "READY": 8041,
+        "PENDING": 1940,
+        "CALCULATION_FAILED": 19
+      },
+      "calculationStates": {
+        "READY": 9978,
+        "CALCULATION_FAILED": 22
+      },
+      "meanQuoteProcessCores": 4.49,
+      "queue": {
+        "50": 0.688,
+        "95": 53.995,
+        "99": 310.608
+      },
+      "rpc": {
+        "50": 1.946,
+        "95": 6.904,
+        "99": 13.816
+      }
+    }
+  ],
+  "notes": "queue 和 rpc 为按输出日志统计的 P50、P95、P99 毫秒。分配量按 JFR 的 TLAB 大小和 TLAB 外分配估算，排除可识别的基础资料预检。各调用栈可能重叠。锁等待不可相加为端到端耗时。",
+  "offline": {
+    "description": "单线程同一批1500条真实推送对象，新旧各自对12、63、256、8192字节上限的正文和截断标记逐条比对，随后按8192字节上限交错运行，ThreadMXBean 记录分配。",
+    "checks": 6000,
+    "mismatches": 0,
+    "allocatedBytes": {
+      "before": [
+        50017992,
+        50024872
+      ],
+      "after": [
+        11304104,
+        11113864
+      ]
+    }
+  },
+  "logProbe": {
+    "createRequests": 4,
+    "createReplies": 4,
+    "accessLines": 12,
+    "sameSessions": true,
+    "matchedIdentityAfterAuth": true
+  }
+}

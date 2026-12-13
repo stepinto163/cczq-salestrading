@@ -1,5 +1,7 @@
 # 工作记录统一入口
 
+- 12月13日 FICC common、QuoteSvr 8dbac391 降低 DPS 正文与身份日志编码分配。原文差分一致，万券端到端未提速，未切换日志框架。见[工作备忘](2026-12-13.md)和[实测数据](../test-results/quotesvr-log-20261213.json)，QA 待同步。
+
 - 12月13日 QuoteSvr f8e8d6b8 已将异步前置算价接入 OMS，含 20ms 窗口和超时回填。更新下条“前置未合入”的状态。正式默认4个算价线程，8线程仅为隔离对照。[工作备忘](2026-12-13.md)及[万券与分配采样](../test-results/quotesvr-async-preprice-20261213.json)，QA 待同步。
 
 - 12月13日 QuoteSvr 8faabca3 新增算价输入缓存，明确失败保留30分钟。4/28/42 个 OMS 线程与两阶段、同步及异步前置的九组本机对照见[工作备忘](2026-12-13.md)及[实测数据](../test-results/quotesvr-oms-cal-20261213.json)。前置未合入，QA 待同步。
