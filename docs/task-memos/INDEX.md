@@ -1,5 +1,7 @@
 # 工作记录统一入口
 
+- 12月13日 QuoteSvr 并发瓶颈复核，分离后台写库、客户端推送和共享提交区等待。见[工作备忘](2026-12-13.md)和[分段实测数据](../test-results/quotesvr-throughput-breakdown-20261213.json)。
+
 - 12月13日 QuoteSvr 74017612，服务大锁拆分、异步分组写入与万券收齐计时。见[当日备忘](2026-12-13.md)和[万券推送与提交证据](../test-results/quotesvr-credit-push-commit-20261213.json)。
 
 - 12月12日Quote重构PMS固定根/VMS边界：价格查询已锁外投影，View投影和Stream合帧已分离；执行器尚未接业务生命周期。232项实连207通过/1依赖失败/24阻塞，最终14项增量通过；完整拆锁未完成，继续实施。见[证据](../test-results/quotesvr-refactor-view-projection-20261212.json)、[备忘](2026-12-12.md)。
