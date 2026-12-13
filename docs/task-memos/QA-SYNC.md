@@ -1,5 +1,7 @@
 # QA同步台账
 
+- 本地 main 0d508f47，前序产品 74e3bf76，FICC common 免锁读取、QuoteSvr 默认与源码及 Salt 配置 cal.workers=8、GW 日志位置调整、主文件异步日志队列 4096 槽和 16 MiB，附 Python 3 标准库增量 verify_quote_gateway_timing.py。[版本读取与算价排队](../reviews/QuoteSvr-版本读取与算价排队-20261213.md)。保留 20 ms。需核对 QA 的 GW 配置，关注共享 CalSvr 负载和日志缺失。163 登录会话及累计基线未核，待同前序未发重构一起核销，无版本、包名、哈希或发信回执，未合并部署验收。
+
 - QuoteSvr 74e3bf76，前序产品 9809608b，含分券提交、连续事件发布、回放保护、Java 回归和增量 Python 3 verify_quote_commit_order.py，依赖既有万券探针、写库与对照脚本、psycopg2。[按券提交与连续事件发布](../reviews/QuoteSvr-按券提交与连续事件发布-20261213.md)。本机真实回归完成，稳定性能收益未证实。待与此前未发重构一并核销。163 未核实可用登录和已发送基线，未编号、打包、发信，无包哈希，未确认 QA 合并、部署或验收。
 
 - QuoteSvr 9809608b，前序 QuoteSvr 5ed2c56a。待核实上次交付基线，随未交付重构累计核销。含推送通道、对象分配、目录及 Java 回归、增量 Python 3 verify_quote_allocation_ab.py。配套已有万券探针及回读脚本。[使用和结果](../reviews/QuoteSvr-对象分配与推送队列-20261213.md)。本机已测，末笔耗时未稳定改善。163 登录未核实，未发，未分配版本、包名与哈希。QA 合并、部署、验收均未确认。
