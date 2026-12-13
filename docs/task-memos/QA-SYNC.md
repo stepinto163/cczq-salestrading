@@ -1,5 +1,7 @@
 # QA同步台账
 
+- QuoteSvr 5ed2c56a，前序产品 3a4a7e61，随待交付重构累计核销。含 OMS 登记、回执与事件发布缩锁、编码复用、Java 回归和 Python 3 增量 verify_quote_write_pipeline.py 第五、六项。依赖既有万券探针和 psycopg2。[运行方法及实测](../reviews/QuoteSvr-准入与提交缩锁复测-20261213.md)。本机完成，未证明稳定提速。163 登录未核实，待核上次发送基线和回执，无版本、包名或哈希，未发邮件，QA 未确认合并、部署或验收。
+
 - QuoteSvr 3a4a7e61，前序 e210469d。源码、Salt 与本机 XML、日志依赖、配置故障脚本、Python 3 增量 verify_quote_log4j2.py 及部署说明。54项专项、独立进程故障、真实网关四笔及万券 A/B 通过功能核对，P99 有回退。见[结果](../test-results/quotesvr-log4j2-ab-20261213.json)。与前序重构累计待核销，独立163会话未就绪，未定发布版本、无交付包或邮件回执、未合并部署验收。
 
 - Quote重构PMS固定根/VMS边界：基于3d5ed58e，价格查询锁外投影及单View/Stream聚帧抽取；执行器未接正式生命周期。232项实连207通过/1依赖失败/24阻塞，最终14项增量通过。随P0/P1/P2累计待交付，包含新增Python RF014/016/021及RF025加强；未发送，未定新版本，邮件访问审批待确认。证据`quotesvr-refactor-view-projection-20261212.json`，不是全局拆锁验收版。

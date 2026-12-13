@@ -1,5 +1,7 @@
 # 工作记录统一入口
 
+- 12月13日 [QuoteSvr 准入与提交缩锁复测](../reviews/QuoteSvr-准入与提交缩锁复测-20261213.md)，main 5ed2c56a，159 项回归及万券 A/B。[逐锁与端到端统计](../test-results/quotesvr-lock-retest-20261213.json)。锁等待下降，稳定提速未证实，QA 待同步。
+
 - 12月13日 [QuoteSvr 安全点与锁专项](../reviews/QuoteSvr-安全点与锁专项-20261213.md)。空 JVM 和万券对照定位本机 JFR CPU 采样影响。17 类锁有万券样本，11 类仅功能样本。内存提交锁竞争 21.47%。[统计](../test-results/quotesvr-lock-profile-20261213.json)
 
 - 12月13日 [QuoteSvr 锁范围与竞争复核](../reviews/QuoteSvr-锁范围与竞争-20261213.md)。28 类锁，114 个获取点；新日志组 7 条超百毫秒等待均与 3 次安全点同步重叠，真实争用率待测。
