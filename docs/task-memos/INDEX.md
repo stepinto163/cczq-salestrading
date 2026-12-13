@@ -1042,3 +1042,5 @@
 - 二期候选V1.10.48已163发送UID1321041446，产品d8ea8f97；[交付说明](../QA-FICC二期基线-V1.10.48.md)、[回执](../test-results/qa-V1.10.48-send-20261213.json)。QA合并部署验收待回邮。
 
 - 12月13日 [Common冷启动8秒超时邮件复核](../reviews/Common-冷启动8秒超时邮件复核-20261213.md)：QA UID1321041448/#267，V48仍受影响；索引结论证据不足，历史保留语义不改。另登记QA两处TBase兼容改动尚未入二期。只读核查，未修复。
+
+- [V1.10.49 一期提醒时间列与冷恢复超时](../QA-Notification时间列迁移-V1.10.49.md)：一期7c6e86e3、main增量dd12cfe8；真实接口6项/Python7项通过，163 UID1321041449已发。QA16万条TBase冷库及UI待验，不含二期重构。[证据](../test-results/notification-time-column-20261213.json)。

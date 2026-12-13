@@ -1,0 +1,148 @@
+{
+  "release": "V1.10.49",
+  "sourceBaseline": "d2325354 / codex/phase1-notification-fast-resume",
+  "target": "一期生产版加V1.10.45启动同步优化",
+  "productSemanticsChanged": false,
+  "uiTested": false,
+  "qaCold159795RowsTested": false,
+  "tbaseTestedLocally": false,
+  "tests": {
+    "common": {
+      "tests": 193,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "notificationsvr": {
+      "tests": 135,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    }
+  },
+  "realGateway": {
+    "status": "PASS",
+    "cases": [
+      {
+        "case": "real-login-and-notification-ready",
+        "passed": true
+      },
+      {
+        "case": "真实双用户报价产生提醒并标记已读",
+        "passed": true
+      },
+      {
+        "case": "真实旧版表重启自动建列回填且提醒正文不变",
+        "passed": true
+      },
+      {
+        "case": "进程重启复用检查点并保留提醒ID和已读状态",
+        "passed": true
+      },
+      {
+        "case": "停机期间两次修改经真实报价事件补差并恢复最新价格image",
+        "passed": true
+      },
+      {
+        "case": "缺失检查点时真实分页全量恢复相同非空报价与提醒",
+        "passed": true
+      }
+    ],
+    "cleanup": [
+      {
+        "ok": true,
+        "quotesReferred": 2,
+        "preferencesRestored": 2,
+        "historyRetained": true
+      }
+    ],
+    "recoveries": [
+      {
+        "case": "unchanged",
+        "processReadyMillis": 11957,
+        "sourceReadyMillis": 2343
+      },
+      {
+        "case": "quote-gap",
+        "processReadyMillis": 12780,
+        "sourceReadyMillis": 2281
+      },
+      {
+        "case": "missing-checkpoint",
+        "processReadyMillis": 9963,
+        "sourceReadyMillis": 167
+      }
+    ]
+  },
+  "pythonAudit": {
+    "status": "PASS",
+    "uiTested": false,
+    "realGatewayTested": true,
+    "cases": [
+      {
+        "case": "test_column",
+        "passed": true,
+        "detail": null,
+        "elapsedMs": 8.15
+      },
+      {
+        "case": "test_backfill",
+        "passed": true,
+        "detail": {
+          "rows": 8,
+          "pending": 0
+        },
+        "elapsedMs": 0.98
+      },
+      {
+        "case": "test_same_value",
+        "passed": true,
+        "detail": null,
+        "elapsedMs": 0.19
+      },
+      {
+        "case": "test_legacy_writer",
+        "passed": true,
+        "detail": null,
+        "elapsedMs": 0.55
+      },
+      {
+        "case": "test_indexes",
+        "passed": true,
+        "detail": null,
+        "elapsedMs": 0.57
+      },
+      {
+        "case": "test_working_set",
+        "passed": true,
+        "detail": {
+          "matchingRows": 8,
+          "orderedIdsSha256": "faa87c8274d3b23f805613e094d28fa4b26cbc66128e01a12170d7bc756421ee"
+        },
+        "elapsedMs": 1.28
+      },
+      {
+        "case": "test_gateway",
+        "passed": true,
+        "detail": {
+          "pageRows": 0,
+          "totalCount": 0
+        },
+        "elapsedMs": 80.37
+      }
+    ]
+  },
+  "priorFailures": [
+    "本机768MB Notification及512MB Base测试堆不足，基础资料加载OOM；恢复既有1.5GB/768MB配置",
+    "第一次完整重启回归末轮触发4GB系统空闲保护，服务停止；用户释放内存后重跑成功",
+    "在服务重启窗口提前运行Python网关检查失败；改为功能回归完成后单独执行，7项通过",
+    "第一次隔离端口探测受工具限制误判，提升工具访问后确认数据库正常",
+    "文档复核期间曾误判中文Git路径，已纠正；本轮无产品回滚"
+  ],
+  "cleanup": {
+    "servicesStopped": true,
+    "priorInterruptedQuotesAndPreferencesRestored": true,
+    "historicalRowsRetainedInIsolatedSchema": true,
+    "productionUnchanged": true
+  }
+}
