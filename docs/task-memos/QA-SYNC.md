@@ -1,5 +1,7 @@
 # QA同步台账
 
+- QuoteSvr 9809608b，前序 QuoteSvr 5ed2c56a。待核实上次交付基线，随未交付重构累计核销。含推送通道、对象分配、目录及 Java 回归、增量 Python 3 verify_quote_allocation_ab.py。配套已有万券探针及回读脚本。[使用和结果](../reviews/QuoteSvr-对象分配与推送队列-20261213.md)。本机已测，末笔耗时未稳定改善。163 登录未核实，未发，未分配版本、包名与哈希。QA 合并、部署、验收均未确认。
+
 - QuoteSvr 5ed2c56a，前序产品 3a4a7e61，随待交付重构累计核销。含 OMS 登记、回执与事件发布缩锁、编码复用、Java 回归和 Python 3 增量 verify_quote_write_pipeline.py 第五、六项。依赖既有万券探针和 psycopg2。[运行方法及实测](../reviews/QuoteSvr-准入与提交缩锁复测-20261213.md)。本机完成，未证明稳定提速。163 登录未核实，待核上次发送基线和回执，无版本、包名或哈希，未发邮件，QA 未确认合并、部署或验收。
 
 - QuoteSvr 3a4a7e61，前序 e210469d。源码、Salt 与本机 XML、日志依赖、配置故障脚本、Python 3 增量 verify_quote_log4j2.py 及部署说明。54项专项、独立进程故障、真实网关四笔及万券 A/B 通过功能核对，P99 有回退。见[结果](../test-results/quotesvr-log4j2-ab-20261213.json)。与前序重构累计待核销，独立163会话未就绪，未定发布版本、无交付包或邮件回执、未合并部署验收。
