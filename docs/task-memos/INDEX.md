@@ -1036,3 +1036,7 @@
 - 12月13日 [QuoteSvr 内部架构与二期撮合](../architecture/QuoteSvr-内部架构与二期撮合-20261213.md) · [架构图](../architecture/QuoteSvr-内部架构与二期撮合-20261213.png) · OMS/PMS/VMS 实现与 EMS/撮合规划。[工作记录](2026-12-13.md#quotesvr-内部架构与二期撮合)。
 
 - [一期真实 1000 券重启预检](../QA-一期重启预检-V1.10.47.md)，来源 391 ms，整体 14.104 秒，提醒断言失败，清理后触发内存保护。热恢复和 10 万券未验。[证据](../test-results/notification-real-restart-1000-20261213.json)
+
+- 12月13日 [FICC二期基线整合与联测](../reviews/FICC-二期基线整合与联测-20261213.md)：Quote重构与Notification快速恢复合并、提醒Log4j2异步日志；真实恢复5项、万券30在途A/B/B/A通过，预热提醒约改善2.6%。[证据](../test-results/ficc-phase2-integration-20261213.json)，QA待验收。
+
+- 二期候选V1.10.48已163发送UID1321041446，产品d8ea8f97；[交付说明](../QA-FICC二期基线-V1.10.48.md)、[回执](../test-results/qa-V1.10.48-send-20261213.json)。QA合并部署验收待回邮。
