@@ -1,5 +1,7 @@
 # 工作记录统一入口
 
+- 12月13日 QuoteSvr 208370f8 按主题并行输出、批量写库及算价回填去重。万券本机实连和隔离数据库故障验证见[工作备忘](2026-12-13.md)及[三轮结果](../test-results/quotesvr-parallel-output-20261213.json)。CalSvr 全部缺券或繁忙，成功换算及 QA 待验。
+
 - 12月13日 QuoteSvr 并发瓶颈复核，分离后台写库、客户端推送和共享提交区等待。见[工作备忘](2026-12-13.md)和[分段实测数据](../test-results/quotesvr-throughput-breakdown-20261213.json)。
 
 - 12月13日 QuoteSvr 74017612，服务大锁拆分、异步分组写入与万券收齐计时。见[当日备忘](2026-12-13.md)和[万券推送与提交证据](../test-results/quotesvr-credit-push-commit-20261213.json)。
