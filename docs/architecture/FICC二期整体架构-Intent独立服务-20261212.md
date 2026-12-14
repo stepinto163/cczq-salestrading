@@ -2,6 +2,8 @@
 
 日期：2026-12-12。用途：架构评审；不是已部署架构。
 
+**2026-12-14 架构变更**　下图保留 12 月 12 日设计。最新[服务协作图](FICC二期-IntentSvr服务协作架构-20261214.md)中，QuoteSvr、NotificationSvr、RecommendSvr 和 IntentSvr 均调用独立的 BondSearchSvr。交易后管理见[独立 PTSvr](FICC二期-PTSvr交易后架构-20261214.md)。
+
 [查看修订图](FICC二期整体架构-Intent独立服务-20261212.png)。使用内置imagegen，生成与修正提示保存于同名prompt.txt。
 
 用户指出前图仍把模糊报价留在QuoteSvr内。本次把模糊报价、客户意向、条件识别及券范围管理移至独立IntentSvr，客户端经GW直接访问；Core复用对象加入IntentSvr，意向/范围变更独立发给NotificationSvr，持久化单列数据归属。没有QuoteSvr代理IntentSvr的调用箭头；推荐接收客户意向，报价/成交证据来源仍为QuoteSvr。

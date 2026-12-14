@@ -1055,3 +1055,5 @@
 - 12月14日 [二期独立 PTSvr 架构与 GR 参考](../architecture/FICC二期-PTSvr交易后架构-20261214.md) · [图](../architecture/FICC二期-PTSvr交易后架构-20261214.png) · EMS 撮合、PT 确认与广播、OMS 数量、IBOR 归属提案。[记录](2026-12-14.md#二期-ptsvr-交易后架构评审)。
 
 - 12月14日 [IntentSvr 服务协作与职责](../architecture/FICC二期-IntentSvr服务协作架构-20261214.md) · [整体图](../architecture/FICC二期-IntentSvr服务协作架构-20261214.png) · 意向、精确报价、匹配提醒、推荐与成交衔接。[记录](2026-12-14.md#intentsvr-服务协作架构)。
+
+- 12月14日 [BondSearchSvr 四个调用方](../architecture/FICC二期-IntentSvr服务协作架构-20261214.md) 统一债券筛选边界与异步券集方案。[记录](2026-12-14.md#二期-bondsearchsvr-独立服务)。
