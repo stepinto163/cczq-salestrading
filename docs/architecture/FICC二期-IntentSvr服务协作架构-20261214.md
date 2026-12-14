@@ -18,7 +18,7 @@
 | 预览 | IntentSvr 异步调用独立的 BondSearchSvr，在固定的 DM 筛选快照上查询券集。BaseSvr 提供债券资料、DM 估值及券库展示信息。后台加载与更新目录 | 只读预览，每页最多 50 只。预览不产生持续意向，也不触发提醒 |
 | 保存 | A 确认后由 IntentSvr 持久保存原文、最终条件、方向、归属和客户，生成业务版本。后台向 BondSearchSvr 取齐完整去重券集，校验后由 IntentSvr 发布范围版本 | 保存结果和圈券进度分别可见。计算中不显示为零只。有效意向跨日保留 |
 | 匹配 | NotificationSvr 加载有效范围。交易员 B 的一笔有效 Ofr 由 QuoteSvr 发布，NotificationSvr 校验方向、券、报价有效性、生效边界及 A 的可见权限 | A 收到一条匹配提醒。本人报价、同向报价、已撤销报价均不触发 |
-| 推荐 | 用户主动查询时，RecommendSvr 读取授权意向及完整券集，结合 QuoteSvr 报价和 FiccPTSvr 已确认成交形成候选与依据 | 查看推荐客户或债券，检查推荐证据。意向不能计入报价或成交次数 |
+| 推荐 | 用户主动查询时，RecommendSvr 读取授权意向及完整券集，结合 QuoteSvr 报价和 IB 汇集的全渠道成交形成候选与依据 | 查看推荐客户或债券，检查推荐证据。意向不能计入报价或成交次数 |
 | 成交 | A 另行选择具体 Ofr 及版本。QuoteSvr 内 EMS 调用撮合引擎，OMS 核验数量。执行回报交给 FiccPTSvr，由 PT 管理双方确认、变更、待办、状态和 IBOR | 点击提醒可进入报价详情。发起成交、确认成交、推送 IBOR 是三个独立业务动作 |
 
 **职责边界**　IntentSvr 保存意向与范围，QuoteSvr 保存精确报价，NotificationSvr 保存匹配提醒与已读状态，FiccPTSvr 保存成交和成交待办。各自以本服务记录为准。IntentSvr 不写报价簿、不占用报价数量、不向 IBOR 发单。识别模型的训练和发布也不修改已确认的意向。
@@ -44,13 +44,13 @@
 | 数据提供方 → 使用方 | 通道 | 如何使用 |
 |---|---|---|
 | CRMSvr → IntentSvr | `stc.crm.search/get/resolve` | 后台准备正式客户目录，校验联系人和机构关系。姓名不能替代内部标识 |
-| BaseSvr → IntentSvr | `ficc.base.get/query` 及既有资料同步 | 补充预览和范围明细展示。估值来源 DM，缺失保持空值。禁止匹配时逐券同步回源 |
+| FiccBaseSvr → IntentSvr | `ficc.reference.sync` | 补充预览和范围明细展示。基础资料、评级与估值来源 DM，缺失保持空值。禁止匹配时逐券同步回源 |
 | DM 筛选宽表 → BondSearchSvr | 后台加载 DM 快照，由服务内部的 BondSearch Core 执行债券筛选 | 保留 Core 字段、操作符、缺失值与 NCD 口径。筛选数据版本与 BaseSvr 的估值日期分别标识 |
 | IntentSvr → NotificationSvr、推荐服务 | `ficc.intent.internal.snapshot.open/page/close` | 消费端读取权限范围内的意向目录并取得固定版本和续传位置 |
 | IntentSvr → 同上 | `ficc.intent.internal.scope.query` | 依据 `intentId + dataVersion + scopeVersion` 拉取完整券代码，校验去重数量、摘要和数据水位。客户端的一页预览不能替代完整券集 |
 | IntentSvr → 同上 | `ficc.intent.internal.events`、`ficc.intent.internal.events.query` | 发布意向变更、撤销、恢复及范围变化。按序补拉，版本失效后丢弃旧计算结果 |
 | QuoteSvr → NotificationSvr | `ficc.quote.events`、`ficc.quote.event.query` 及内部状态快照 | 以有身份和版本的有效精确报价做匹配。仅有最优行情快照无法还原逐笔事件 |
-| QuoteSvr、FiccPTSvr → 推荐服务 | 已授权报价数据与 `ficc.trade.internal.snapshot.open/page/close`、`ficc.trade.internal.events`、`ficc.trade.internal.events.query` | 报价和确认成交来自各自权威服务。推荐只用用户有权读取的证据，成交证据按独立 PT 方案取自 PT |
+| QuoteSvr、IB → RecommendSvr | QuoteSvr 提供授权报价。IB 汇集全部渠道成交，具体取数方式和主题待核实 | 销交成交由 FiccPTSvr 送至 IB。推荐服务从 IB 统一取成交，不另外订阅 PT 成交事件 |
 
 ### 3.1 四个业务服务直接调用 BondSearchSvr
 
@@ -78,6 +78,6 @@
 
 当前已验证的是本机识别模块和原型适配器。服务间协作、GW 正式接入、完整券集、双源恢复、推荐及成交联动均为设计目标。本稿未修改代码，未执行端到端联调。
 
-- [二期全系统架构](FICC二期整体架构-Intent独立服务-20261212.md)用于定位独立意向服务。原图中嵌入式筛选已由独立 BondSearchSvr 方案取代，成交证据归属按后续 PT 提案调整。
+- [二期全系统架构](FICC二期整体架构-20261214.md)列出独立债券筛选、IB 全量成交来源和按场景划分的业务主题。
 - [IntentSvr 内部识别与学习](IntentSvr-架构与技术路线-20261213.md)解释如何把自然语言转成条件并控制模型发布。
 - [QuoteSvr 内部架构](QuoteSvr-内部架构与二期撮合-20261213.md)解释精确报价、价格簿和执行指令。[PTSvr 交易后架构](FICC二期-PTSvr交易后架构-20261214.md)解释收到执行回报后的处理。

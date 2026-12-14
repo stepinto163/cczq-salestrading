@@ -96,7 +96,7 @@
 | PT → EMS | `ficc.execution.internal.reports.query` | `ExecutionReportQueryHandler` 按来源、流代次、连续水位补拉。超出保留期须对账 |
 | PT → EMS | `ficc.execution.internal.receipts` | `ExecutionReceiptInputStream` 接收落单结果，回传 executionId、tradeId、revision。重放返回原映射 |
 | PT → QuoteSvr / OMS | `ficc.quote.internal.quantity.apply`、`ficc.quote.internal.quantity.query` | `QuoteQuantityHandler` 处理预留、调整、确认扣减、释放和结果核查，禁止客户端调用 |
-| PT → 授权下游 | `ficc.trade.internal.snapshot.open/page/close`、`ficc.trade.internal.events`、`ficc.trade.internal.events.query` | PT 作为成交唯一事件源，支持按版本重建和断线补拉，不向客户端广播全量明细 |
+| PT → 授权下游 | `ficc.trade.internal.snapshot.open/page/close`、`ficc.trade.internal.events`、`ficc.trade.internal.events.query` | 仅供授权下游同步销交自身的成交。RecommendSvr 从 IB 获取全渠道成交，不订阅本流 |
 
 斜杠为同前缀主题简写。回报示例为拟议的单笔他人报价成交。这里 A 只发起请求，B 提供精确报价，不能自动关联 A 名下的其他报价。
 
