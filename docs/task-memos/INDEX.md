@@ -1061,3 +1061,5 @@
 - 12月14日 [二期整体架构总图](../architecture/FICC二期整体架构-20261214.md) · [高清 PNG](../architecture/FICC二期整体架构-20261214.png) · [可编辑 SVG](../architecture/FICC二期整体架构-20261214.svg) · [记录](2026-12-14.md#二期系统总图更新)。
 
 - 12月14日 [二期整体架构简报 PDF](../architecture/FICC二期整体架构-20261214.pdf) · [Markdown](../architecture/FICC二期整体架构-20261214.md) · [记录](2026-12-14.md#二期整体架构简报)。
+
+- 12月14日 [四页二期架构评审稿](../architecture/FICC二期整体架构-20261214.pdf) · [正文与三张服务内部图](../architecture/FICC二期整体架构-20261214.md) · [记录](2026-12-14.md#二期整体架构服务详图)。更新前述两页简报。
