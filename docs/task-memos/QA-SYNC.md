@@ -1033,3 +1033,13 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ### V1.10.50 发送核实（2026-12-14）
 
 - 源码0ef7c95c、main集成4852bd07，163 UID1321041454附件核对一致；cgws-salestrading-backend-V1.10.50-20261214.zip，71365字节，SHA256 b39383b2e96f8cd57f8cbb9e7d6debce3ba7accbbf0182ee7bd0690c4be6eae1。状态：本地完成、已发送；QA合并/部署/验收待回邮。只含一期Notification增量，前序V49和QA52fcba6/rel_1.0.0明确；不关闭原规模/HA/legacy/UI待办。[回执](../test-results/qa-V1.10.50-send-20261214.json)。
+
+### V1.10.50 QA回邮补记（2026-12-14）
+
+- 本轮为核对补发基线读取 UID1321041456 正文：QA确认 Notification rel_1.0.0 b57e8b68508508454b7972d46e606972ed6a39a4、Jenkins#26 已部署；真实PG140项通过，线程8+8+2+1实证。更新V50合并/QA部署状态，不升级全面/生产验收；双账号Python、隔离实例断连、UI/HA/长稳仍缺。附件未在本轮重新运行或完整复核。
+
+### V1.10.51 二期main冷启动修复补发（已发送）
+
+- 用户澄清仅补发startup-time-column最后一次更新合入main的增量，不发送两分支全部差异。前序发布V50/UID1454；适用二期V48/d8ea8f97，main补丁dd12cfe8、一期原实现7c6e86e3。Common/Notification8文件与两组件patch、增量Python/依赖说明齐备，无Quote/GW/前端/共享库代码。已发V50保留，QA的TBase修复保留；其他研究及设计继续独立，不扩大本轮范围。
+- cgws-salestrading-backend-V1.10.51-20261214.zip，79700字节，SHA256 70dc6266a121b4c8c10eec4bbe46b36af5727a47d618f628f8872c39a807b733；163 SMTP接受，UID1321041458及附件哈希核实。独立补丁应用/完整组件比对、ZIP/manifest/Python语法通过，无新增实现及真实环境重跑。
+- 本地main早已包含此修复，本次补齐二期定向交付；QA对二期main的合并、部署、端到端验收待回邮，用户计划生产切main不等于本轮自动部署授权。V49/V50历史缺口及legacy热点保留。见[说明](../QA-二期冷启动修复补发-V1.10.51.md)、[发送证据](../test-results/qa-V1.10.51-send-20261214.json)。
