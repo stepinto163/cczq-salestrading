@@ -2,6 +2,8 @@
 
 日期：2026-12-12。用途：架构评审；不是已部署架构。
 
+**最新总图**　[二期整体架构](FICC二期整体架构-20261214.md)汇总接入、业务服务、数据来源与归属。以下为历史方案。
+
 **2026-12-14 架构变更**　下图保留 12 月 12 日设计。最新[服务协作图](FICC二期-IntentSvr服务协作架构-20261214.md)中，QuoteSvr、NotificationSvr、RecommendSvr 和 IntentSvr 均调用独立的 BondSearchSvr。交易后管理见[独立 PTSvr](FICC二期-PTSvr交易后架构-20261214.md)。
 
 [查看修订图](FICC二期整体架构-Intent独立服务-20261212.png)。使用内置imagegen，生成与修正提示保存于同名prompt.txt。
