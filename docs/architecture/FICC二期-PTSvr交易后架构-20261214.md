@@ -83,7 +83,9 @@
 | FiccPTSvr | `ficc.trade.confirm`、`ficc.trade.cancel`、`ficc.trade.update` | `TradeConfirmHandler`、`TradeCancelHandler`、`TradeUpdateHandler`，统一进入 `TradeFacade` |
 | FiccPTSvr | `ficc.trade.get`、`ficc.trade.history.query` | `TradeGetHandler`、`TradeHistoryHandler`，主单及事件明细 |
 | FiccPTSvr | `ficc.trade.stream.open`、`ficc.trade.view.open/query/close` | `TradeStreamHandler`、`TradeViewHandler`，按会话推送 `ficc.trade.report.<route>` |
-| FiccPTSvr | `ficc.trade.package.create/unpackage/get`、`ficc.trade.counterparty.query`、`ficc.trade.dictionary.query` | `TradePackageHandler`、`TradeCounterpartyHandler`、`TradeDictionaryHandler` |
+| FiccPTSvr | `ficc.trade.package.create/unpackage/get` | `TradePackageHandler` |
+| QuoteSvr → CRMSvr | `ficc.base.query/get` → `stc.crm.search/get` | 复用客户目录。PT 按正式 ID 校验机构和交易员关系及成交腿权限 |
+| QuoteSvr | `ficc.quote.dictionary.query`、`ficc.price.dictionary.query` | 复用报价类型、收益率类型与清算速度。手工录入仅允许 T+0、T+1 |
 | FiccPTSvr | `ficc.workflow.stream.open`、`ficc.workflow.view.open/query/close`、`ficc.workflow.read` | `TradeWorkflowHandler`。从原 Notification 方案移入，已读与处理完成分开 |
 | FiccPTSvr | `ficc.trade.ibor.push`、`ficc.trade.ibor.query` | `TradeIborPushHandler`、`TradeIborQueryHandler` |
 | 原写入服务 | `ficc.trade.operation.get` | `TradeOperationHandler`。原始 create 的执行回执查 QuoteSvr，其他交易后操作查 PT。客户端保存 operation 所属服务与请求号 |
@@ -164,3 +166,9 @@
 4. 待人工路径可用后再开放辅助撮合。自动 Cross 需另行确认授权、价格、数量、失败处置及审计规则。
 
 **验证范围**　本次为参考源码和配置核对、架构图及接口设计。未对 GR 生产现场抓包，未启动参考服务，未实现 FICC 的 PT、撮合及数量协议，未执行端到端或生产部署。
+
+## 成交目录与权限
+
+成交发起、接收确认、行内编辑和补录均使用 CRM 与 CFETS 两套独立目录。四字段均可空，换机构清空原交易员。非空值按正式 ID 验证后保存名称快照。目录不可用时允许留空，已填但无法核验的值不得保存。成交权限由 PT 复核，客户信息不从报价、平台账号或另一腿自动补填。
+
+CFETS 正式目录、渠道与中介主数据仍需确认。中介使用正式机构 ID。报价发起方和报价方式暂按规格说明书取只读来源快照，原型的可编辑选项留待产品确认。详见[接口评审稿](../design/FICC二期接口协议-评审稿-Draft01-20261212.md)第 5 节。

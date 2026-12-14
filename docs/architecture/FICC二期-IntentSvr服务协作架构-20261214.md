@@ -15,7 +15,7 @@
 | 步骤 | 交互与责任 | 交易员看到的结果 |
 |---|---|---|
 | 录入 | STC 经 GW 向 IntentSvr 提交原文。沿用现有登录会话和用户权限，服务端核验归属。客户可空，有客户时从 CRMSvr 取得正式机构、联系人及关联关系 | Bid、剩余期限 ≤ 2 年、债项 AAA、城投。可以检查证据、删改条件 |
-| 预览 | IntentSvr 异步调用独立的 BondSearchSvr，在固定的 DM 筛选快照上查询券集。BaseSvr 提供债券资料、DM 估值及券库展示信息。后台加载与更新目录 | 只读预览，每页最多 50 只。预览不产生持续意向，也不触发提醒 |
+| 找券 | 激活录入候选、编辑条件或翻页时，客户端经 GW 调用 BondSearchSvr。仅按可查询债券条件找券，排除方向，空条件不查全市场。勾选只改变确认范围 | 每页 50 只，展示剩余期限、代码、简称、债券库和中债估值，包含无报价债券。无匹配或查询失败仍可确认 |
 | 保存 | A 确认后由 IntentSvr 持久保存原文、最终条件、方向、归属和客户，生成业务版本。后台向 BondSearchSvr 取齐完整去重券集，校验后由 IntentSvr 发布范围版本 | 保存结果和圈券进度分别可见。计算中不显示为零只。有效意向跨日保留 |
 | 匹配 | NotificationSvr 加载有效范围。交易员 B 的一笔有效 Ofr 由 QuoteSvr 发布，NotificationSvr 校验方向、券、报价有效性、生效边界及 A 的可见权限 | A 收到一条匹配提醒。本人报价、同向报价、已撤销报价均不触发 |
 | 推荐 | 用户主动查询时，RecommendSvr 读取授权意向及完整券集，结合 QuoteSvr 报价和 IB 汇集的全渠道成交形成候选与依据 | 查看推荐客户或债券，检查推荐证据。意向不能计入报价或成交次数 |
@@ -29,22 +29,35 @@
 
 | 客户端操作 | 目标服务 | 主题 |
 |---|---|---|
-| 识别、只读预览 | IntentSvr | `ficc.intent.recognize`、`ficc.intent.scope.preview` |
+| 识别候选 | IntentSvr | `ficc.intent.recognize` 仅返回原文依据、标准筛选条件、方向和识别问题 |
+| 自动找券 | 客户端经 GW → BondSearchSvr | `ficc.bondsearch.query/catalog`。只读授权，展示字段由已同步的 FiccBaseSvr 资料补充 |
 | 保存、编辑、撤销、恢复 | IntentSvr | `ficc.intent.create/update/refer/unrefer` |
 | 详情、范围、重算与操作结果 | IntentSvr | `ficc.intent.get`、`ficc.intent.scope.query/retry`、`ficc.intent.operation.get` |
 | 意向列表与增量 | IntentSvr | `ficc.intent.stream.open`、`ficc.intent.view.open/query/close`、`ficc.intent.report.<route>` |
-| 复制为筛选分组 | IntentSvr → 客户端 → QuoteSvr | `ficc.intent.filterGroup.prepare` 返回不含方向的分组草稿。用户确认后调用已有 `ficc.filterGroup.save` 写入共享分组 |
+| 加入筛选分组 | 客户端 → QuoteSvr | 从正式记录取得最新条件，必要时用 `ficc.intent.get` 刷新。剔除方向，校验信用和利率适用性，复用 `ficc.filterGroup.query/save` |
 | 匹配提醒、已读 | NotificationSvr | `ficc.notification.intent.stream.open`、`ficc.notification.intent.view.open/query/close`、`ficc.notification.intent.read` |
-| 查推荐、查证据、反馈 | RecommendSvr（暂名） | `ficc.recommendation.v2.query`、`ficc.recommendation.v2.evidence.query`、`ficc.recommendation.v2.feedback` |
+| 查推荐、查证据、反馈 | RecommendSvr | `ficc.recommendation.v2.query`、`ficc.recommendation.v2.evidence.query`、`ficc.recommendation.v2.feedback` |
+| 券找人后发送报价 | RecommendSvr → QtIntakeSvr | 另选有效报价和可发送联系人，人工核对 QT 号和文本。仅匹配意向不触发外发。见[发送流程](../design/FICC二期接口协议-评审稿-Draft01-20261212.md#81a-人工发送报价) |
 | 从精确报价发起成交 | QuoteSvr | `ficc.trade.create`，引用具体报价和版本 |
 | 成交确认、编辑及待办 | FiccPTSvr | `ficc.trade.confirm/update/cancel`、`ficc.workflow.*`。成交待办与意向匹配提醒分别管理 |
+
+### 两种编辑和两种状态操作
+
+录入候选只在本地修改、删除。点击确认才调用 `create`，最多 500 行，按行返回结果并保留失败草稿。正式意向的业务状态和找券进度独立。
+
+| 行情中心操作 | 数据变化 |
+|---|---|
+| 双击原文后点“保存更新” | 重新识别。有过人工调整时，选择采用新识别或保留人工条件。两者都按原 ID 保存新版本 |
+| 双击识别结果后点“保存” | 直接提交最终条件和唯一方向，不再识别原文。版本冲突保留草稿 |
+| Refer / Unrefer | 原 ID 上撤销或恢复。撤销退出提醒与偏好，恢复须重新核验可用范围。普通编辑不改变撤销状态 |
+| 加入筛选分组 | 选一条有效记录，按市场生成草稿或合并已有分组。同字段取并集，不同字段取交集。保存前复核来源有效性与版本，取消无写入 |
 
 ## 3. 服务间接口与数据来源
 
 | 数据提供方 → 使用方 | 通道 | 如何使用 |
 |---|---|---|
 | CRMSvr → IntentSvr | `stc.crm.search/get/resolve` | 后台准备正式客户目录，校验联系人和机构关系。姓名不能替代内部标识 |
-| FiccBaseSvr → IntentSvr | `ficc.reference.sync` | 补充预览和范围明细展示。基础资料、评级与估值来源 DM，缺失保持空值。禁止匹配时逐券同步回源 |
+| FiccBaseSvr → 客户端、IntentSvr | `ficc.reference.sync` | 客户端展示录入页资料，IntentSvr 提供正式范围明细。DM 基础资料、评级与估值缺失保持空值，匹配时不逐券回源 |
 | DM 筛选宽表 → BondSearchSvr | 后台加载 DM 快照，由服务内部的 BondSearch Core 执行债券筛选 | 保留 Core 字段、操作符、缺失值与 NCD 口径。筛选数据版本与 BaseSvr 的估值日期分别标识 |
 | IntentSvr → NotificationSvr、推荐服务 | `ficc.intent.internal.snapshot.open/page/close` | 消费端读取权限范围内的意向目录并取得固定版本和续传位置 |
 | IntentSvr → 同上 | `ficc.intent.internal.scope.query` | 依据 `intentId + dataVersion + scopeVersion` 拉取完整券代码，校验去重数量、摘要和数据水位。客户端的一页预览不能替代完整券集 |
@@ -61,9 +74,9 @@
 | QuoteSvr | 打开或调整行情、报价管理视图，按债券属性查历史报价 | 在本地叠加报价方向、状态、价格、归属和可见性。历史按最新债券条件过滤，展示当时报价快照 |
 | NotificationSvr | 提醒筛选分组建立、修改或筛选数据换版时 | 维护本地匹配索引。匹配已有意向时，使用 IntentSvr 发布的范围和版本 |
 | RecommendSvr | 按推荐任务中的债券条件筛选候选券 | 依据授权证据排序。若目标是已保存意向，读取该版本完整券集，附加筛选只在原范围内收窄 |
-| IntentSvr | 只读预览、确认保存、编辑或筛选快照更新时 | 保存人工确认条件，校验返回版本和完整性，发布意向范围、变更及失效事件 |
+| IntentSvr | 正式记录保存、编辑或筛选快照更新时 | 保存人工确认条件，校验返回版本和完整性，发布意向范围、变更及失效事件 |
 
-**建议的调用约定**　输入规范化债券条件与翻页信息，首批结果给出固定数据版本、总数、券代码和续页位置，后续页绑定同一版本。结果过期则重新查询，禁止不同版本混页。具体 DPS 主题、分页及失效通知合同待定。Core 由 BondSearchSvr 调用，客户端仍只访问各业务服务。
+**调用约定**　客户端通过 GW 另有只读找券入口。首批结果返回总数、代码、固定数据版本和续页位置。过期重新查询，禁止跨版本混页。提醒和推荐取正式范围时沿用意向版本，不能用录入页数据替代。
 
 **实时路径**　每笔报价到达时只查本地已就绪的券集或索引。筛选调用和刷新由独立异步任务执行，按条件及数据版本复用结果。新条件尚未完成时报告处理中，超时明确报错，不能当成空集合或放行全市场。旧条件已撤销或改版时立即停用旧范围，迟到结果不得复活它。首次加载与刷新失败须分别报告。
 
@@ -72,7 +85,7 @@
 1. **编辑或撤销。** A 把“两年内”改为“一年内”，IntentSvr 递增 `dataVersion` 并发布事件。NotificationSvr 收到新版本后先停旧索引。撤销同样停止匹配，恢复沿用原意向编号并递增业务版本。
 2. **数据刷新。** 条件未改、BondSearchSvr 筛选快照更新时，IntentSvr 异步重新查询并生成新的 `scopeVersion`。消费者固定版本取齐所有页，校验后整体切换。推荐服务同步使旧查询凭据失效，不把不同版本的候选拼成一页。
 3. **防重与恢复。** 只允许有效意向和 `ready` 或 `partial` 中可靠的券代码参与匹配。按意向、业务版本、报价、报价版本和接收方向去重。范围刷新本身不应重复提醒。失效事件到达后旧提醒标记失效，已读状态与有效性分开。
-4. **生效边界待评审。** 10:00 意向保存、10:01 出现报价、10:02 券集就绪。建议从保存起算，NotificationSvr 以可重放的报价来源位置补齐中间事件，再接实时流。协议 C05 尚需明确跨服务锚点和哪些报价修改触发匹配。恢复窗口不足要报告缺口，不能承诺已补齐。
+4. **保存时生效。** 10:00 保存、10:01 出现反向报价、10:02 券集就绪。按 V2-031，须补匹配这笔仍有效且可见的报价。重登或切换日期不重弹历史命中。跨服务事件位置与重放窗口仍需联调，窗口不足应报告缺口。
 
 ## 5. 当前进度与关联设计
 
