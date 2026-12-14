@@ -1059,3 +1059,5 @@
 - 12月14日 [BondSearchSvr 四个调用方](../architecture/FICC二期-IntentSvr服务协作架构-20261214.md) 统一债券筛选边界与异步券集方案。[记录](2026-12-14.md#二期-bondsearchsvr-独立服务)。
 
 - 12月14日 [二期整体架构总图](../architecture/FICC二期整体架构-20261214.md) · [高清 PNG](../architecture/FICC二期整体架构-20261214.png) · [可编辑 SVG](../architecture/FICC二期整体架构-20261214.svg) · [记录](2026-12-14.md#二期系统总图更新)。
+
+- 12月14日 [二期整体架构简报 PDF](../architecture/FICC二期整体架构-20261214.pdf) · [Markdown](../architecture/FICC二期整体架构-20261214.md) · [记录](2026-12-14.md#二期整体架构简报)。
