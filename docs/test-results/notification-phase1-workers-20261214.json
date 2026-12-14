@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-14",
+  "scope": "一期 NotificationSvr rel_1.0.0 / QA 52fcba6；本地V1.10.49独立基线",
+  "componentTests": {
+    "total": 140,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2
+  },
+  "realGateway": {
+    "status": "PASS",
+    "cases": [
+      {
+        "case": "real-login-and-notification-ready",
+        "passed": true
+      },
+      {
+        "case": "real-calsvr-result-ready",
+        "passed": true
+      },
+      {
+        "case": "create-to-counter-notification-both-users",
+        "passed": true
+      },
+      {
+        "case": "read-state-and-real-push",
+        "passed": true
+      },
+      {
+        "case": "remark-keeps-identity-and-read-state",
+        "passed": true
+      },
+      {
+        "case": "quantity-creates-new-unread-notification",
+        "passed": true
+      },
+      {
+        "case": "refer-removes-pair-for-both-users",
+        "passed": true
+      },
+      {
+        "case": "idle-real-db-disconnect-keeps-memory-view-and-read-state",
+        "passed": true
+      },
+      {
+        "case": "post-reconnect-quote-update-reaches-both-users",
+        "passed": true
+      }
+    ],
+    "databaseRecoveryMillis": 681,
+    "cleanup": [
+      {
+        "ok": true,
+        "quotesReferred": 4,
+        "preferencesRestored": 2,
+        "historyRetained": true
+      }
+    ]
+  },
+  "realRestart": {
+    "status": "PASS",
+    "cases": [
+      {
+        "case": "real-login-and-notification-ready",
+        "passed": true
+      },
+      {
+        "case": "真实双用户报价产生提醒并标记已读",
+        "passed": true
+      },
+      {
+        "case": "进程重启复用检查点并保留提醒ID和已读状态",
+        "passed": true
+      },
+      {
+        "case": "停机期间两次修改经真实报价事件补差并恢复最新价格image",
+        "passed": true
+      },
+      {
+        "case": "缺失检查点时真实分页全量恢复相同非空报价与提醒",
+        "passed": true
+      }
+    ],
+    "recoveries": [
+      {
+        "case": "unchanged",
+        "processReadyMillis": 13961
+      },
+      {
+        "case": "quote-gap",
+        "processReadyMillis": 13578
+      },
+      {
+        "case": "missing-checkpoint",
+        "processReadyMillis": 10340
+      }
+    ],
+    "cleanup": [
+      {
+        "ok": true,
+        "quotesReferred": 2,
+        "preferencesRestored": 2,
+        "historyRetained": true
+      }
+    ]
+  },
+  "actualThreads": {
+    "computeWorkers": 8,
+    "outputWorkers": 8,
+    "dispatchers": 2,
+    "oldPerUserWorkers": 0,
+    "storageWorkers": 1
+  },
+  "activeTestQuotesAfterCleanup": 0,
+  "minAvailableGiB": 8.329,
+  "failuresRetained": [
+    "首次Common安装与Notification测试重叠，依赖类缺失；顺序安装后通过",
+    "新增断连用例最初未等后台重连即断言成功，得到1009；改为验证连接PID变化后补发通过",
+    "新增事务故障用例误将SELECT放入写入批次导致超时，改为合法UPDATE后通过",
+    "首次真实功能因CalSvr首次请求超时失败，已清理；真实计算恢复后同规模重测通过"
+  ],
+  "notVerified": [
+    "客户端UI",
+    "QA TBase断连与线程配置现场验收",
+    "十万券/多用户持续负载",
+    "整体启动5秒目标",
+    "数据库主备切换及另一写入实例接管",
+    "legacy索引空转优化"
+  ],
+  "productFiles": "NotificationSvr和增量测试；没有Quote、Common或客户端产品改动"
+}

@@ -1024,3 +1024,12 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 完整工作集4639→431ms，组件5460→859ms；邮件10ms为空的末页，不当成首轮/全量。剩余legacy分支285ms、QA数据库断线恢复、跨午夜/迁移中断现场、非空提醒/UI及旧P0待验。详情见../reviews/V1.10.49-QA回邮复核-20261213.md。
 
 - 2026-12-13用户授权回邮：UID1321041451已发送并核实，回复1450；请QA做legacy索引回收的定向VACUUM前后对照，并纠正10ms/完整加载口径。无代码更新、不新发版本；QA执行及结果待回邮，原验收边界不变。回执../test-results/qa-V1.10.49-followup-20261213.json。
+
+### V1.10.50 一期Notification有界线程（准备发送）
+
+- 前序V49/UID1321041449，QA已合并52fcba6/rel_1.0.0。最新UID1453评审已核对；独立分支codex/notification-phase1-bounded-workers，基线2909d68f。只交Notification增量源码、配置、Java/Python回归及说明；Quote/Common/客户端没有本轮产品改动。
+- 140组件138通过2跳过，真实GW9项与重启5项通过，失败、清理、未验范围见V50说明。legacy热点及旧规模/UI/HA待办不关闭。源码提交/包哈希/发送回执随后追加；QA合并部署验收待回邮，不部署生产。
+
+### V1.10.50 发送核实（2026-12-14）
+
+- 源码0ef7c95c、main集成4852bd07，163 UID1321041454附件核对一致；cgws-salestrading-backend-V1.10.50-20261214.zip，71365字节，SHA256 b39383b2e96f8cd57f8cbb9e7d6debce3ba7accbbf0182ee7bd0690c4be6eae1。状态：本地完成、已发送；QA合并/部署/验收待回邮。只含一期Notification增量，前序V49和QA52fcba6/rel_1.0.0明确；不关闭原规模/HA/legacy/UI待办。[回执](../test-results/qa-V1.10.50-send-20261214.json)。
