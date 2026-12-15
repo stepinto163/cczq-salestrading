@@ -1061,3 +1061,18 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ### V1.10.52发送核实
 
 - 本地main 361f8c53。cgws-salestrading-backend-V1.10.52-20261214.zip，102866字节，SHA256 1468aa393775f6f8ffd8de0e3cfb0270b4ea66ab87da5c8d3d0ca0fc047b403b；163 UID1321041459及附件核验。状态：本地完成、已发送；QA已合并/已部署/已验收均待回邮。38项Python脚本和运行依赖说明随包，既有helper及传输未改不重复发送。页面/Cal在线/规模/HA未验；V49 legacy等旧待办仍保留。[回执](../test-results/qa-V1.10.52-send-20261214.json)。
+
+### V1.10.52 QA回邮及更正（12月15日接收）
+
+- UID1321041460确认common/iteration_1.1.0 9bc22af、Quote/rel_1.1.0 dfa9686、Notification/rel_1.1.0 162b960，Jenkins#3/#5/#3成功并部署QA，保留QA的PG10/TBase和共享库坐标差异。UID1461更正前封“未重跑”：QA纯Python38/38通过，6笔撤销、2账号设置恢复；另只读28通过1阻塞。按回邮更新已合并/QA已部署/本轮功能回归通过，非全面或生产验收。
+- QA使用既有V25系列传输，未找到V52 manifest指定的确切传输哈希但接口实测兼容。QA Cal返回CALCULATION_FAILED，与本机离线不同；成功算价值、UI、规模/HA仍未验。不据此合入任何未收到或未审查的QA产品差异。
+
+### V1.10.53 QT群去重（待发送）
+
+- 前序V52/UID1459；Qt沿用V38/QA294f404集成源码，main起点b44f72dd。范围仅QtIntake增量，保留QA较新POM/部署值，不带Quote/Common/前端源码。35定向与6真实服务回归通过，全套119/120通过及旧失败、fork退出问题保留；桌面/外部QT/HA/生产未验。附增量纯Python和运行依赖说明，供QA复核回归的候选。
+- 包名cgws-salestrading-backend-V1.10.53-20261215.zip；提交、哈希和SMTP/回查证据发送后追加。尚不标已发送、QA合并、部署或验收。
+
+### V1.10.53发送核实
+
+- Qt源码266308e0已合入本地main；cgws-salestrading-backend-V1.10.53-20261215.zip，42261字节，SHA256 21a1f1db8ba451c0566772ad782590f4d8519c32f7dbdd2484f6f3aa59612e16。163 UID1321041463，回查附件一致。[发送证据](../test-results/qa-V1.10.53-send-20261215.json)。
+- 状态：本地完成、已发送；QA合并/部署/验收待回邮。35定向、6真实服务通过，全套旧失败保留；客户端页面/外部QT/生产/HA未验，明确候选。附6场景纯Python及配置依赖说明。V52起产品差异仅Qt7文件，全部提供；其他历史未验及待办仍保留。
