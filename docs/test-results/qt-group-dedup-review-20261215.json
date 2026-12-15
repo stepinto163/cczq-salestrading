@@ -1,0 +1,28 @@
+{
+  "sourceBaseline": "21ba3e7c",
+  "scope": "当前QTradeQuoteMapper和QtGroupRouting源码重新编译，本机真实PG隔离表；下游Delivery仅采集请求，未启动QuoteSvr，不是生产端到端复现",
+  "cases": [
+    {"case": "三接收人业务字段完全相同", "createCalls": 3, "uniqueOwners": 1, "uniqueRequestIds": 1, "uniqueClientQuoteIds": 1},
+    {"case": "相同群帖，一份行权收益率类型、两份到期收益率类型", "createCalls": 3, "uniqueOwners": 1, "uniqueRequestIds": 2, "uniqueClientQuoteIds": 2},
+    {"case": "相同群帖，三份源时间分别相差一秒", "createCalls": 3, "uniqueOwners": 1, "uniqueRequestIds": 3, "uniqueClientQuoteIds": 3},
+    {"case": "相同群帖，三份均缺18058发送人标识", "createCalls": 3, "uniqueOwners": 1, "uniqueRequestIds": 3, "uniqueClientQuoteIds": 3}
+  ],
+  "exitCode": 0,
+  "isolatedSchemaCleanup": true,
+  "heapLimitMiB": 128,
+  "timeoutSeconds": 25,
+  "historicalEvidence": {
+    "date": "2026-12-04",
+    "source": "D:/workspace/greatewall/ficc/data/QtIntakeSvr_20261204.log/QtIntakeSvr_20261204.log",
+    "lines": [105651, 105692, 105738],
+    "securityCode": "102480080",
+    "side": "2",
+    "sourceTime": "20261204-13:18:06",
+    "sameGroupSenderTextPriceQuantity": true,
+    "differentField": "18043",
+    "values": ["2", "1", "1"],
+    "limitation": "历史原报文说明严格报价行指纹会受收件副本的解析类型差异影响；不代表12月15日生产故障已逐笔定位。扫描计数不作为重复报价数量。"
+  },
+  "productChanges": false,
+  "pending": ["今日生产实际触发分支未核对", "真实QuoteSvr创建及客户端结果未验", "修复范围和冲突报价取舍未确定"]
+}
