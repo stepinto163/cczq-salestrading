@@ -1076,3 +1076,13 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 
 - Qt源码266308e0已合入本地main；cgws-salestrading-backend-V1.10.53-20261215.zip，42261字节，SHA256 21a1f1db8ba451c0566772ad782590f4d8519c32f7dbdd2484f6f3aa59612e16。163 UID1321041463，回查附件一致。[发送证据](../test-results/qa-V1.10.53-send-20261215.json)。
 - 状态：本地完成、已发送；QA合并/部署/验收待回邮。35定向、6真实服务通过，全套旧失败保留；客户端页面/外部QT/生产/HA未验，明确候选。附6场景纯Python及配置依赖说明。V52起产品差异仅Qt7文件，全部提供；其他历史未验及待办仍保留。
+
+### V1.10.54 报价管理有效报价数（待发送）
+
+- 前序V53/UID1321041463，最新main起点b700862c；Common＋QuoteSvr增量，不含前端/Qt/Notification源码，不覆盖QA较新配置与POM。V53 Qt已另发且待QA回邮，本包不把它视为已合并。
+- summary.activeCount按全权限/筛选/状态匹配集内ACTIVE逐笔统计，覆盖quote.view查询及推送、quote.query游标；22组件和12真实网关回归通过。首次脚本错误删除ACTIVE被正确拒绝，修正先Refer再Delete后全12通过，清理完整。页面/QA/生产/压力/HA未验；供QA复核候选，附12例纯Python和前端接入说明。提交/包/哈希/发送证据随后追加。
+
+### V1.10.54已发送
+
+- main源码5666cca5；cgws-salestrading-backend-V1.10.54-20261215.zip，44121字节，SHA256 8791c3816fb150de18ad0988e8c0441cf39a2c997a89c61b4c0aa33458c7042b。163 UID1321041464及附件已回查；22组件/12真实GW通过，增量Python与前端说明随包。[回执](../test-results/qa-V1.10.54-send-20261215.json)。
+- 状态：本地完成、已发送；QA合并/部署/验收待回邮；前端未改、实际客户端页面/生产/压力/HA未验。自前序V53起Common/Quote9文件全部覆盖，无新增配置/DDL。V53 Qt及历史待办状态不因本包被视为闭环。
