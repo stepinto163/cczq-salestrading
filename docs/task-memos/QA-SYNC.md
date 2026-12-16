@@ -1086,3 +1086,9 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 
 - main源码5666cca5；cgws-salestrading-backend-V1.10.54-20261215.zip，44121字节，SHA256 8791c3816fb150de18ad0988e8c0441cf39a2c997a89c61b4c0aa33458c7042b。163 UID1321041464及附件已回查；22组件/12真实GW通过，增量Python与前端说明随包。[回执](../test-results/qa-V1.10.54-send-20261215.json)。
 - 状态：本地完成、已发送；QA合并/部署/验收待回邮；前端未改、实际客户端页面/生产/压力/HA未验。自前序V53起Common/Quote9文件全部覆盖，无新增配置/DDL。V53 Qt及历史待办状态不因本包被视为闭环。
+
+### V1.10.53/V1.10.54 QA回邮（12月16日读取UID1321041465）
+
+- V54：Common iteration_1.1.0/13786c5，Quote rel_1.1.0/56acec7，Jenkins Common#4/Quote#6成功并部署QA。附件确认包SHA256与本地8791c381...58c7042b一致，9文件补丁目标一致；12/12真实GW通过，5笔已DELETED，7条真实推送证据。更新为QA已合并/已部署/本轮功能回归通过；客户端缓存/页面仍待前端接入验收，非全面/生产验收。
+- V53：Qt rel_1.0.0/32b243f，Jenkins#10成功并部署QA，初始化/路由READY、FIX CONNECTED；独立FIX环境6项Python尚未执行。更新已合并/已部署，功能验收保持待办。
+- Notification未重启，沿用旧Common；此轮新增可选字段兼容，但不声称实际全链路回归。未据此变更本地源码或部署生产。原始回邮与附件位于.tmp/qt-nickname-review-20261216，评审记录见docs/reviews/QT昵称机构补全-邮件核查-20261216.md。
