@@ -1113,3 +1113,7 @@
 - 12月17日[最优行情/提醒点差V1.10.57候选](../QA-最优行情和提醒点差-V1.10.57.md)：用户最终选择完全对齐同事12/17算法，Common/Quote/Notification新增点差与可选排序；73组件通过1跳过、12真实GW通过，Cal两项和页面未验，候选待QA；[协议](../protocols/最优行情和提醒点差接入-20261217.md)、[证据](../test-results/ofr-bid-spread-20261217.json)、[记录](2026-12-17.md)。V56回邮已合6a078f0/Jenkins#12，隔离FIX仍待验。
 
 - V1.10.57已合main/7087f449，163 UID1321041479已发送且附件哈希核验；Common/Quote/Notification三组件增量及Python/接入说明齐备，Cal两项/页面及QA验收仍待办。[发送回执](../test-results/qa-V1.10.57-send-20261217.json)。
+
+- 12月17日[对价筛选V1.10.58候选](../QA-对价筛选-V1.10.58.md)：用户确认沿用summary双边券口径，三页查询/推送与普通提醒query；93组件及15真实GW通过，页面待QA接入，无压力测试。[协议](../protocols/对价筛选接入-20261217.md)、[证据](../test-results/two-sided-filter-20261217.json)。
+
+- V1.10.58对价筛选已合main/18a55883、163发送UID1321041480且附件哈希核验；三组件/Python/接入说明齐备，93组件及15真实GW通过，页面/QA验收待办。[回执](../test-results/qa-V1.10.58-send-20261217.json)。

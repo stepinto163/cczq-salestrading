@@ -1,0 +1,195 @@
+{
+  "backendStatus": "PASS",
+  "overallStatus": "CANDIDATE_UI_PENDING",
+  "components": {
+    "common": {
+      "passed": 17,
+      "skipped": 0
+    },
+    "quotesvr": {
+      "passed": 43,
+      "skipped": 0
+    },
+    "notificationsvr": {
+      "passed": 33,
+      "skipped": 1
+    }
+  },
+  "skipReason": "可选9800条性能样本本轮未授权，环境开关未启用",
+  "realGateway": {
+    "status": "PASS",
+    "uiTested": false,
+    "cases": [
+      {
+        "case": "real-login-and-notification-ready",
+        "passed": true
+      },
+      {
+        "case": "真实资料与隔离前提",
+        "passed": true
+      },
+      {
+        "case": "price单边不进入对价列表",
+        "passed": true
+      },
+      {
+        "case": "notification单边不进入对价列表",
+        "passed": true
+      },
+      {
+        "case": "price与summary同口径及跨页",
+        "passed": true
+      },
+      {
+        "case": "pricefalse与旧请求一致",
+        "passed": true
+      },
+      {
+        "case": "notification与summary同口径及跨页",
+        "passed": true
+      },
+      {
+        "case": "notificationfalse与旧请求一致",
+        "passed": true
+      },
+      {
+        "case": "CREDIT对价筛选",
+        "passed": true
+      },
+      {
+        "case": "RATE对价筛选",
+        "passed": true
+      },
+      {
+        "case": "price单边退出双边重入的真实推送",
+        "passed": true
+      },
+      {
+        "case": "notification单边退出双边重入的真实推送",
+        "passed": true
+      },
+      {
+        "case": "提醒已读范围先筛选后判断双边",
+        "passed": true
+      },
+      {
+        "case": "普通提醒查询与View一致",
+        "passed": true
+      },
+      {
+        "case": "非法类型和不支持模式明确拒绝",
+        "passed": true
+      }
+    ],
+    "cleanup": [
+      {
+        "ok": true,
+        "quotesReferred": 7,
+        "preferencesRestored": 2,
+        "historyRetained": true
+      }
+    ],
+    "runId": "NB-e9d6c15e1254",
+    "realGatewayTested": true,
+    "summaryEvidence": [
+      {
+        "domain": "price",
+        "beforeRows": 3,
+        "beforeTwoSidedCount": 2,
+        "afterRows": 2,
+        "afterTwoSidedCount": 2
+      },
+      {
+        "domain": "notification",
+        "beforeRows": 5,
+        "beforeTwoSidedCount": 2,
+        "afterRows": 4,
+        "afterTwoSidedCount": 2
+      },
+      {
+        "domain": "price",
+        "beforeRows": 3,
+        "beforeTwoSidedCount": 1,
+        "afterRows": 1,
+        "afterTwoSidedCount": 1
+      },
+      {
+        "domain": "price",
+        "beforeRows": 3,
+        "beforeTwoSidedCount": 2,
+        "afterRows": 2,
+        "afterTwoSidedCount": 2
+      },
+      {
+        "domain": "notification",
+        "beforeRows": 4,
+        "beforeTwoSidedCount": 1,
+        "afterRows": 2,
+        "afterTwoSidedCount": 1
+      },
+      {
+        "domain": "notification",
+        "beforeRows": 5,
+        "beforeTwoSidedCount": 2,
+        "afterRows": 4,
+        "afterTwoSidedCount": 2
+      }
+    ],
+    "pushEvidence": [
+      {
+        "domain": "price",
+        "twoSidedCount": 1,
+        "upsertCount": 0,
+        "removeCount": 1
+      },
+      {
+        "domain": "price",
+        "twoSidedCount": 2,
+        "upsertCount": 1,
+        "removeCount": 0
+      },
+      {
+        "domain": "notification",
+        "twoSidedCount": 1,
+        "upsertCount": 2,
+        "removeCount": 2
+      },
+      {
+        "domain": "notification",
+        "twoSidedCount": 2,
+        "upsertCount": 2,
+        "removeCount": 2
+      },
+      {
+        "domain": "notification",
+        "twoSidedCount": 1,
+        "upsertCount": 0,
+        "removeCount": 0
+      }
+    ]
+  },
+  "cleanup": {
+    "quoteStatuses": {
+      "REFERRED": 17
+    },
+    "isolatedSchemasRemoved": true,
+    "watchlistsDeleted": 2
+  },
+  "uiTested": false,
+  "performanceTested": false,
+  "failuresAndCorrections": [
+    "新增组件测试漏传view.query必填pageSize导致1001，补齐测试输入后通过，未改产品协议",
+    "首轮真实请求在服务注册就绪前发出，1003退出且未创建报价；等待真实SOURCE_SYNC READY后重跑",
+    "首轮以每方向一笔触发我的最优的测试前提错误，现有规则需同方向至少两笔；3笔已Refer清理，改真实关注分组形成单边提醒后通过，未手工写通知"
+  ],
+  "knownLimits": [
+    "前端按钮/缓存/页面尚未接入验收",
+    "本机CalSvr离线；使用可直接比较的原始收益率验证对价，无新增换算依赖",
+    "V57混合点差及此前Qt隔离验收仍为各自待办"
+  ],
+  "dependencyHashes": {
+    "tools/verify_notification_bounded.py": "f36d6215fd1453cc2b08a3a9a526dce1a969d662c83581f9f570e5a5e6428803",
+    "iteration1/headless-tests/cgws_ficc_tests/transport.py": "4eabfa1e4d3e2d302254e89be9b5b311db0df55f2fc26632247184cd30212b5e",
+    "iteration1/headless-tests/cgws_ficc_tests/gateway_wire.py": "a456ea1640215ec19030eca114b91600586e7871825942b3a37b09e1fdb772a7"
+  }
+}
