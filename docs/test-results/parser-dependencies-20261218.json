@@ -1,0 +1,81 @@
+{
+  "status": "STATIC_REVIEW_DATA_REQUEST_SENT",
+  "archiveSha256": "a22a73717ba75cf952b9d44e9abc6bd095838c6f000848c1fcf16c211ba4b17c",
+  "binaryHashes": {
+    "libparser.so": "4fbc101617e301a15453b283d2b801f0a474a2c8533dbd97d26ab7542a6581e2",
+    "javalib/sc-app-stc-parsersvr-4.0.6.jar": "23020055a5d6f0d4169bc1d5f9e2e728f73d3c9c80117fc709934bfb3da9a9eb",
+    "javalib/Parsing-1.0.0-SNAPSHOT.jar": "0a40e4550046b9a63876e369e51509a3373122e56c0223ba57589eb5a2e04ff8",
+    "javalib/sc-app-stc-0.1.1-SNAPSHOT.jar": "16b215f56eab1c6ce8fa1db60511a57016ec9edf0a26ceead6ec4c996051fd0f",
+    "config/WordMap.xml": "c1e6fe47317b643ae541acc4c710a8b7589bcfde4958be466f31647a4891a1ea",
+    "function.xml": "0d617a238183fd571a85508445ffc23eb39a2a1353dc60380d3c86f733c28197",
+    "config/function.xml": "0d617a238183fd571a85508445ffc23eb39a2a1353dc60380d3c86f733c28197"
+  },
+  "dependencies": [
+    {
+      "table": "bond_list_info",
+      "method": "com.sumscope.BondQuoteParser.loadData / CodeDataItem.LoadData / sc.app.stc.parser.utils.BondCacheHelper.loadData",
+      "columns": [
+        "Bond_Id",
+        "Short_name",
+        "Bond_Key",
+        "listed_market",
+        "Delisted_Date"
+      ]
+    },
+    {
+      "table": "bond",
+      "method": "com.sumscope.BondQuoteParser.loadData",
+      "join": "bond.Bond_Key=bond_list_info.Bond_Key",
+      "columns": [
+        "Bond_Key",
+        "Option_Date",
+        "Maturity_Date",
+        "option_type",
+        "Bond_Subtype",
+        "Bond_Type"
+      ]
+    },
+    {
+      "table": "china_bond_valuation",
+      "method": "com.sumscope.BondQuoteParser.loadData -> DbOperator.getValuationTable",
+      "columns": [
+        "Bond_Id",
+        "listed_market",
+        "Valuation_yield",
+        "Valuation_net_Price"
+      ],
+      "source": "package config/database.xml SQL; export valuation_date too for provenance"
+    },
+    {
+      "table": "holiday_info",
+      "method": "com.basedata.HolidayInfo.LoadData",
+      "where": "market_type='CIB' and delflag='0'",
+      "columns": [
+        "holiday_date"
+      ]
+    },
+    {
+      "table": "stc_tbook_system_parameter",
+      "method": "ParserStream.init -> CommonDataUtils.init -> loadSystemParas",
+      "where": "param_key IN ('STC_TD_VenueTypeGWs','STC_MD_VenueTypeGWs','STC_Venues_Setting')",
+      "role": "full service bootstrap"
+    },
+    {
+      "table": "stc_tbook_venue_securityids",
+      "method": "ParserStream.init -> CommonDataUtils.init -> loadVenueSecurityids",
+      "role": "full service bootstrap"
+    }
+  ],
+  "serviceDependency": {
+    "service": "STC BaseSvr",
+    "topic": "stc.base.allholiday",
+    "requiredDirectory": "CNY_CIB",
+    "method": "HolidayCalendarBridge.subscribe -> SettlementCalendar.resolve",
+    "notEquivalentToDatabaseReady": true
+  },
+  "dateLimit": "BondQuoteHelper.parsingAll uses current date; resolveSettlement uses LocalDate.now(Asia/Shanghai); historical evaluation needs separate date/data provenance",
+  "native": "ELF64 little-endian x86_64; com.sumscope.Parser loads user.dir/libparser.so on Linux; Windows expects ParseLib not supplied",
+  "parserExecuted": false,
+  "productionLogicChanged": false,
+  "qaRequestUid": "1321041483"
+}
