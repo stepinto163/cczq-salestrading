@@ -1186,3 +1186,9 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ## 2026-12-20 Parser任务改为本机WorkBuddy交接
 - 用户明确取消本次邮件发送，改用handoff/tasks/wb-20261220-001本机交换。已整理完整相关源码快照、工具、文档、样本及大数据路径；补偿候选266cfcf1保持独立未合main。
 - 771文件哈希、8工具自检及240录制样本复算通过；无新在线验收、无部署。WorkBuddy尚未执行。旧V59整条回退/身份/在线等未完成项及V60未验状态仍保留。此项本地交接不记为QA收到/合并/验收。
+
+## 2026-12-21 QT / Parser本机独立复核（不发邮件）
+
+- 用户本轮明确在WorkBuddy本机系统继续研判，沿用本机交换，不作为新生产版本交付。来源 work/wb-20261220-001 @792ff4b3；新增 qt-parser-review @f3b1c37c，工具与本轮文档集成main，产品补偿候选不合入。
+- 新页 /independent.html，报告 docs/reviews/QT-Parser独立复核-20261221.md；12字段逐条研判、11项发现；增量Python脚本 tools/parser_quality/review/verify_independent_http.py、test_independent_review.py 与运行说明齐全。
+- 状态：本机完成、真实HTTP验证；32+8组件测试通过，浏览器连接不可用导致视觉未验；QA未发送/未合并/未部署/未验收。旧规则问题未宣称全部修复，补偿服务仍未验收。
