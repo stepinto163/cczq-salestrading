@@ -1232,3 +1232,18 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 包cgws-salestrading-backend-V1.10.62-20261221.zip，24017字节，SHA256 6be6e6d78343a007950bc9ed195758f0071e97b1ed7f3b3e289ccf56d7cc5617；V61→c978e592三个Qt文件差异全覆盖，应用补丁后完整组件与main一致。未改或覆盖QA990fdec POM；邮件请求回传该构建补丁以便准确同步。
 - 163 SMTP接受，UID1321041505回查附件哈希一致；增量Python、执行前提、旧文件兼容及真实场景步骤齐备。状态本地完成/main已合/已发送；QA合并、部署及修复后端到端验收待回邮，不能以发送成功当验收。原始日志与凭据未入包。
 - 50组件回归通过、Python5项通过、旧QA日志负控FAIL已保留。未改生产、未启动真实FIX争抢会话、未推产品分支；仅文档分支归档。用户docs/sql/README.md仍未改动。
+
+
+## QuoteSvr生产启动超时配置（V1.10.63）
+
+- 用户确认生产18:04 workingQuotes被8秒statement_timeout取消，18:16因socket预算不大于普通/恢复预算初始化失败；授权最新main更新配置。先前只给两个参数的建议不完整，已更正为三项联动。慢查询实际执行计划未取，不能断言一定全表扫描或数据库瞬时问题。
+- main两份QuoteSvr service.properties（源码与Salt模板）显式普通SQL30秒、恢复30秒、socket45秒；不改Common默认、SQL、历史池、其他服务或生产文件。adapters无同名覆盖，DBPool桥接不覆盖三个预算。workingQuotes未接恢复API，普通预算必须同时放宽。
+- 增量Python tools/verify_quote_db_timeouts.py包含配置覆盖及可选本次真实启动日志检查。源码/模板4项通过，diff检查通过；未做真实启动、Jenkins渲染、端到端或压测。尝试查本机Jinja2缺模块，未安装；明确配置检查不等于渲染/启动验收。
+- 邮箱首轮查询因未导入email.header失败，补导入后成功核对最新至UID1321041505/V62，无更新交付。V63仅两份Quote配置增量，前序V62 Qt待验继续保留；QA待发送、合并、部署、验收。用户docs/sql/README.md未触碰。
+
+
+### V1.10.63已提交main并同步QA
+
+- main配置提交3b00ed7f；包cgws-salestrading-backend-V1.10.63-20261221.zip，11029字节，SHA256 230b4f6bb072f5e44d032c43dbd7f69f4187efc89942cd79ef09ab1d104a4432。对比V62基线c978e592，所有iteration1差异恰好为两份Quote配置，补丁应用后完整组件逐文件一致。
+- 163 SMTP接受，UID1321041506回查附件哈希一致；已发送增量Python、操作说明、配置影响及未验范围。QA合并/部署/验收待回邮；生产未修改，实连/页面未验。本次仅缓解预算，不关闭SQL优化待办；V62 Qt验收继续保留。
+- 本地源码和模板4项检查通过；未装Jinja2、未启动服务/数据库或压测。无新增运行依赖、未改业务代码与客户端。保留用户docs/sql/README.md改动，产品分支不推送，仅工作档案文档分支同步。
