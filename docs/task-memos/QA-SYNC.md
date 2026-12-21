@@ -1215,3 +1215,20 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 用户提供12月21日17:31的56行日志，确认PARSER模式运行；1次Parser调用52ms，6次Quote创建全部待确认成功，群重复3条被抑制、最终pending=0，不把6条直达+群创建误判为同群去重失效。
 - 发现标题额外生成无价Ofr；3次内容冲突为null与缺字段差异。实际ParserDecisionJournal+DurableInbox合成重放复现（首次BUFFERED、重放CONFLICT_DISCARDED、原件保留1条）；未改产品，不剔除合法无价报价。源码main产品a971495e，证据.tmp/qt-parser-qa-log-20261221。
 - 报告docs/reviews/QA-Parser补偿日志核查-20261221.md；仅日志+局部重放，非完整验收。用户称QA已更新、日志证实功能启用，仍无完整合并提交/构建及验收证据，V61不升级为已验收。两项缺陷待修复范围确认；原文/凭据不入记录。
+
+
+## Parser空值重放修复（V1.10.62候选）
+
+- 用户要求修复已定位的内容冲突，从main139f4eb1建立codex/qt-parser-null-replay-20261221。仅改Qt ParserDecisionJournal：新档案统一WriteNulls；旧PARSER_WHOLE_MESSAGE档案读取恢复finalQuotes必有的price/quantity空键，不改写旧文件、不改Inbox比较、不清队列、不重新生成ID。Parser标题误识别及其他业务语义不改。
+- 新增ParserDecisionReplayTest、Stage双边同文＋空价行重启回归；空价/空量/零值、pending/sent重启、真实改价改量改方向仍冲突、QT回退原样均验证。50项相关回归零失败零跳过；Python增量5项通过。旧QA日志负控正确FAIL，唯一失败条件为3次内容冲突，未冒充升级后实连成功。
+- Python首次报告目录参数未生效，JUnit5项成功但脚本没有找到报告判FAIL；已改默认报告路径、只接受本次更新的两份XML，复跑通过。测试中依赖缺本机ATS配置堆栈和故障注入日志保留，不能据此称整服务启动验收。未启动真实FIX/网关或执行压测。
+- 163新回邮UID1321041504确认V61 Common11e49ab/Quote05111a3/Qt dd3dcb5＋QA构建覆盖990fdec已部署；Qt父POM超时由模块512MB/180秒覆盖处理，Quote启动DB8秒超时重启同提交后恢复。本包必须保留QA较新POM，不整工程覆盖；该POM具体补丁未回传，本机暂不猜写。回邮取证17:26尚无Parser实连，用户17:31日志为其后实连证据，不能用旧回邮否认这份日志。
+- 增量Python tools/parser_compensation/verify_null_replay.py；说明docs/QA-Parser空值重放-V1.10.62.md，证据docs/test-results/qt-parser-null-replay-20261221.json。修复后真实端到端待QA，PARTIAL候选。V62按已核实前序V61递增，待本轮发送回执补登记；保留用户docs/sql/README.md改动。
+
+
+### V1.10.62已合main并发QA
+
+- 产品提交67f32c91、增量Python提交c978e592均已合本地主目录main；初次git add被既有tools忽略规则挡住新脚本，已仅对本次脚本force add独立提交，打包前核实已在目标提交中，未漏发。
+- 包cgws-salestrading-backend-V1.10.62-20261221.zip，24017字节，SHA256 6be6e6d78343a007950bc9ed195758f0071e97b1ed7f3b3e289ccf56d7cc5617；V61→c978e592三个Qt文件差异全覆盖，应用补丁后完整组件与main一致。未改或覆盖QA990fdec POM；邮件请求回传该构建补丁以便准确同步。
+- 163 SMTP接受，UID1321041505回查附件哈希一致；增量Python、执行前提、旧文件兼容及真实场景步骤齐备。状态本地完成/main已合/已发送；QA合并、部署及修复后端到端验收待回邮，不能以发送成功当验收。原始日志与凭据未入包。
+- 50组件回归通过、Python5项通过、旧QA日志负控FAIL已保留。未改生产、未启动真实FIX争抢会话、未推产品分支；仅文档分支归档。用户docs/sql/README.md仍未改动。
