@@ -1,0 +1,85 @@
+{
+  "counts": {
+    "samples": 240,
+    "qtMappingFailures": 0,
+    "modeChecks": 480
+  },
+  "reasons": {
+    "QT:KEEP_QT": 240,
+    "PARSER:PARSER_WHOLE_MESSAGE": 228,
+    "PARSER:PARSER_EMPTY_KEEP_QT": 10,
+    "PARSER:PENDING_CONFIRMATION": 2
+  },
+  "result": "PASS",
+  "cacheReplay": {
+    "samples": 240,
+    "fixInputs": 1656,
+    "withoutCacheCalls": 1656,
+    "parserCalls": 282,
+    "reusableSamples": 230,
+    "audits": 1656,
+    "deliveries": 1656,
+    "cache": {
+      "maxEntries": 10000,
+      "maxEstimatedBytes": 33554432,
+      "ttlMillis": 60000,
+      "entries": 230,
+      "estimatedBytes": 700206,
+      "inFlight": 0,
+      "inFlightBytes": 0,
+      "hits": 1237,
+      "misses": 282,
+      "coalesced": 137,
+      "parserCalls": 282,
+      "evictions": 0,
+      "expired": 0,
+      "failures": 0,
+      "rejected": 0
+    },
+    "result": "PASS",
+    "scope": "生产历史FIX及已录制Parser输出，经实际Mapper/Decorator/Cache；非在线端到端、非压测"
+  },
+  "scope": "历史FIX→生产Mapper→补偿决策；Parser为已有真实生产二进制应答；非在线端到端",
+  "branches": {
+    "base": "ef7a8c5f",
+    "candidateSource": "266cfcf1",
+    "implementation": "qt-parser"
+  },
+  "qtTests": {
+    "total": 193,
+    "passed": 167,
+    "skipped": 26,
+    "failures": 0,
+    "errors": 0,
+    "heapMiB": 512,
+    "forkTimeoutSeconds": 180
+  },
+  "quoteTests": {
+    "passed": 5,
+    "skipped": 1,
+    "scope": "PendingIntakeIndexTest; real DB child test skipped"
+  },
+  "failuresAndCorrections": [
+    "Initial patch rejected duplicate delete/add target; no edit applied.",
+    "PowerShell pipe encoding corrupted new Chinese comments; rewritten with explicit UTF8 and checked.",
+    "Two full-suite attempts hit inherited 30-second fork limit; command properties did not override hardcoded parent POM. Final run used local-only test POM (512MiB/180s)."
+  ],
+  "notTested": [
+    "Real Parser service -> QtIntake -> QuoteSvr -> client end-to-end",
+    "Database-gated tests (26 Qt, 1 selected Quote)",
+    "HA/performance",
+    "WorkBuddy independent review"
+  ],
+  "delivery": {
+    "emailSent": false,
+    "productionDeployed": false,
+    "localHandoff": true
+  },
+  "productCommit": "3bbf4c4e",
+  "mainIntegrationChecks": {
+    "tests": 21,
+    "passed": 21,
+    "scope": "ParserCompensationTest,ParserCompensationStageTest,ParserCompensationFailureTest",
+    "realE2E": false
+  }
+}

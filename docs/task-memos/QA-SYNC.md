@@ -1192,3 +1192,9 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 用户本轮明确在WorkBuddy本机系统继续研判，沿用本机交换，不作为新生产版本交付。来源 work/wb-20261220-001 @792ff4b3；新增 qt-parser-review @f3b1c37c，工具与本轮文档集成main，产品补偿候选不合入。
 - 新页 /independent.html，报告 docs/reviews/QT-Parser独立复核-20261221.md；12字段逐条研判、11项发现；增量Python脚本 tools/parser_quality/review/verify_independent_http.py、test_independent_review.py 与运行说明齐全。
 - 状态：本机完成、真实HTTP验证；32+8组件测试通过，浏览器连接不可用导致视觉未验；QA未发送/未合并/未部署/未验收。旧规则问题未宣称全部修复，补偿服务仍未验收。
+
+## 2026-12-21 QT/Parser两模式候选（本机协作）
+
+- 组件：FICC Common来源字段、QtIntake整组选源、QuoteSvr子报价索引，继承266cfcf1候选并简化；分支qt-parser，自main ef7a8c5f建立，不覆盖WorkBuddy工作树。方案/配置/SQL/增量Python及测试已入主目录集成范围。
+- 验证：Qt 167通过/26跳过，Quote索引5通过/PG1跳过；240历史480模式断言及1656FIX回放通过。完整服务和客户端端到端未验，未作为验收版打包。
+- 本地完成，WorkBuddy复核待回传；本轮按用户本机交换指示未发邮件，未编新发布号，QA未收到/合并/部署/验收。旧V59不被替换或冒充本版本。后续QA交付必须包含配套Common/QuoteSvr与本轮增量脚本。
