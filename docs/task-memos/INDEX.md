@@ -1168,3 +1168,5 @@
 - 12月22日[Parser改价关联V1.10.65候选](../QA-Parser改价关联-V1.10.65.md)：稳定来源更新唯一待确认，旧重放幂等、多档不猜、ACTIVE不覆盖；76项及末轮7项/Python4项通过，完整端到端待QA。V62/V63/V64已收QA部署回邮，V63脚本INITIALIZED断言更正。[记录](2026-12-22.md)。
 
 - V1.10.65已合main/c732287d并经163发送UID1321041510，附件哈希核验；[回执](../test-results/qa-V1.10.65-send-20261222.json)。Common→Quote/Qt打包、Quote先部署，完整端到端待QA。
+
+- 12月22日[QA#284复核](../reviews/QA284-Parser群重复及收益率类型复核-20261222.md)：一文6条，尚无合并错误证据；群DIRECT和yieldType归因需更正、标题valid由本方生成。V65不覆盖三项缺口；仅只读审查，待原FIX/Parser字段核对。
