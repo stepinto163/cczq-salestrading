@@ -1,0 +1,126 @@
+{
+  "scope": "Python日志校验器回归，合成输入按实际源码日志格式构造；非真实QT/Cal端到端",
+  "selfTests": 19,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    {
+      "name": "test_actual_cal_without_origin",
+      "purpose": "目的：覆盖R3。输入无origin的Cal请求/应答及同线程显式requestId完成行；期望完整通过。",
+      "passed": true
+    },
+    {
+      "name": "test_complete_chain",
+      "purpose": "目的：校验器正例；输入合成完整关联链；期望通过，仅验证校验器自身，不当作真实接口验收。",
+      "passed": true
+    },
+    {
+      "name": "test_deferred_quote_id_completion",
+      "purpose": "目的：覆盖后算价。输入完成行关联quoteId而非requestId；期望通过。",
+      "passed": true
+    },
+    {
+      "name": "test_duplicate_process_call_id_rejected",
+      "purpose": "目的：防止多进程/重复拼接证据混用。输入重复callId的请求；期望明确拒绝。",
+      "passed": true
+    },
+    {
+      "name": "test_exercise_basis_actual_format",
+      "purpose": "目的：覆盖QA含权缺省。输入缺yieldType、CalType7、完成及推送口径2；期望请求应答和输出均通过。",
+      "passed": true
+    },
+    {
+      "name": "test_failed_cal_reply_rejected",
+      "purpose": "目的：不把失败Cal和其他READY拼成成功。输入同callId Cal失败；期望失败。",
+      "passed": true
+    },
+    {
+      "name": "test_foreign_origin_not_overridden",
+      "purpose": "目的：关联冲突不能静默覆盖。输入origin属于OTHER、完成行属于TEST；期望INCOMPLETE。",
+      "passed": true
+    },
+    {
+      "name": "test_interleaved_threads_isolated",
+      "purpose": "目的：并发不串线。输入两个线程交错，同券请求但另一线程CalType错误；期望仅按目标线程验证通过。",
+      "passed": true
+    },
+    {
+      "name": "test_internal_event_stream_supported",
+      "purpose": "目的：兼容QA现有事件输出。输入ficc.quote.events的events[].quote；期望通过但仍不代表客户端收到。",
+      "passed": true
+    },
+    {
+      "name": "test_missing_completion_incomplete",
+      "purpose": "目的：避免凭同券同价猜关联。输入无origin且无显式完成行；期望INCOMPLETE，不报业务失败或通过。",
+      "passed": true
+    },
+    {
+      "name": "test_missing_thread_incomplete",
+      "purpose": "目的：没有线程证据不按邻接行猜测。输入无origin也无线程名；期望INCOMPLETE。",
+      "passed": true
+    },
+    {
+      "name": "test_preinjected_basis_rejected",
+      "purpose": "目的：不能提前手补上游缺失字段；输入create已有yieldType；期望拒绝作为本缺陷回归证据。",
+      "passed": true
+    },
+    {
+      "name": "test_reply_price_mismatch_rejected",
+      "purpose": "目的：核对实际换算结果。输入Cal净价99而推送101；期望断言失败。",
+      "passed": true
+    },
+    {
+      "name": "test_reused_thread_not_stale",
+      "purpose": "目的：防止线程复用造成旧Cal误配。输入其他请求完成后本请求只有缓存命中；期望仅缓存证实、Cal来源未验。",
+      "passed": true
+    },
+    {
+      "name": "test_wrong_actual_cal_rejected",
+      "purpose": "目的：关联成功仍查业务值。输入真实格式但CalType7对应预期1；期望断言失败。",
+      "passed": true
+    },
+    {
+      "name": "test_wrong_basis_rejected",
+      "purpose": "目的：避免仅看READY误报通过；输入错误CalType；期望失败。",
+      "passed": true
+    },
+    {
+      "name": "test_wrong_call_id_incomplete",
+      "purpose": "目的：拒绝串接其他应答。输入Cal应答callId不符；期望关联证据不足。",
+      "passed": true
+    },
+    {
+      "name": "test_wrong_settlement_rejected",
+      "purpose": "目的：同券同价不同清算不能混用。输入报价T+1而CalT+0；期望断言失败。",
+      "passed": true
+    },
+    {
+      "name": "test_wrong_trade_date_rejected",
+      "purpose": "目的：防止相同数值但不同交易日混配。输入报价12月22日、Cal为21日；期望失败。",
+      "passed": true
+    }
+  ],
+  "cliChecks": [
+    {
+      "name": "complete",
+      "exitCode": 0,
+      "status": "PASS",
+      "passed": true
+    },
+    {
+      "name": "incomplete",
+      "exitCode": 2,
+      "status": "INCOMPLETE",
+      "passed": true
+    },
+    {
+      "name": "wrong-basis",
+      "exitCode": 1,
+      "status": "FAIL",
+      "passed": true
+    }
+  ],
+  "realQaLogReplay": false,
+  "realE2E": false,
+  "pending": "QA UID1321041522已索取13:12原始14行及算价完成关联行；尚未收到"
+}
