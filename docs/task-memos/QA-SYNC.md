@@ -1311,3 +1311,5 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 群去重与标题用户暂停修改，原件已回；V65新消息/改价语义及旧校验脚本events兼容待后续处理，未计为关闭。
 
 - V66已合本地main/1ab5b2b6、已发送UID1321041515并核验附件；包cgws-salestrading-backend-V1.10.66-20261222.zip，SHA256=9ae9d9ef64a7d7b65a7c0c46bbaa03533bcab471d891fd0a1c05a1ce6e374a09。QA合并、部署、验收仍待回邮。群/标题补证要求已随回信发送。[回执](../test-results/qa-V1.10.66-send-20261222.json)。
+
+- V66回邮UID1321041516确认Quote afff6bc已合、Jenkins#13成功、已部署QA；相关49项/Python4项通过，组件脚本离线依赖阻塞，PG和真实链路未验，状态PARTIAL。补验/原件要求已回UID1321041517。[回邮核验](../test-results/qa-V1.10.66-feedback-20261222.json)。
