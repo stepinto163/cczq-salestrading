@@ -1170,3 +1170,5 @@
 - V1.10.65已合main/c732287d并经163发送UID1321041510，附件哈希核验；[回执](../test-results/qa-V1.10.65-send-20261222.json)。Common→Quote/Qt打包、Quote先部署，完整端到端待QA。
 
 - 12月22日[QA#284复核](../reviews/QA284-Parser群重复及收益率类型复核-20261222.md)：一文6条，尚无合并错误证据；群DIRECT和yieldType归因需更正、标题valid由本方生成。V65不覆盖三项缺口；仅只读审查，待原FIX/Parser字段核对。
+
+- QA#284继续调查：已用合成FIX与Parser/JDBC/Quote stub跑11项边界及4组链路22项断言，复现6/3/2次创建与未就绪0次；收益率补全只在精准识别、QT路径缺失已定位。[测试证据](../test-results/qa284-isolation-20261222.json)。原件补取邮件UID1321041512，产品未改；V65回邮1511证实已合并部署QA但真实改价未验。[方案及限制](../reviews/QA284-Parser群重复及收益率类型复核-20261222.md)。

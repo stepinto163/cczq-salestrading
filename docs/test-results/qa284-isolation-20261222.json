@@ -1,0 +1,189 @@
+{
+  "scope": "调查性隔离测试，成功复现缺陷，不是修复验收",
+  "sourceCommit": "5ba8547797145c9a8762e8659eae8b682c0cf476",
+  "boundary": {
+    "scope": "合成输入组件诊断，非QA原始报文重放、非端到端验收",
+    "cases": [
+      {
+        "case": "缺chatType但有群号仍不进群路由",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "case": "chatType=2加数字群号进入群路由",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "case": "只有chatGroupId不能代替chatGroupNumber",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "case": "标题空价空量仍valid",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "case": "三条均进入整组Parser输出",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "case": "标题置invalid导致整条回退而非仅丢标题",
+        "actual": "PARSER_INCOMPLETE_KEEP_QT",
+        "expected": "PARSER_INCOMPLETE_KEEP_QT"
+      },
+      {
+        "case": "缺PriceTag产生缺失yieldType"
+      },
+      {
+        "case": "缺收益率口径在本地校验失败",
+        "actual": "IllegalArgumentException:Unknown yieldType",
+        "expected": "IllegalArgumentException:Unknown yieldType"
+      },
+      {
+        "case": "显式到期映射计算类型4",
+        "actual": "4",
+        "expected": "4"
+      },
+      {
+        "case": "显式行权映射计算类型7",
+        "actual": "7",
+        "expected": "7"
+      },
+      {
+        "case": "净价无需yieldType且计算类型2",
+        "actual": "2",
+        "expected": "2"
+      }
+    ],
+    "sourceCommit": "5ba8547797145c9a8762e8659eae8b682c0cf476",
+    "serviceStarted": false,
+    "databaseAccessed": false
+  },
+  "chain": {
+    "scope": "合成输入真实业务代码+外部依赖stub，不验证生产FIX和数据库事务",
+    "cases": [
+      {
+        "case": "self-missing-group路由初始就绪",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "case": "self-missing-group收件箱全部处理",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "case": "self-missing-groupParser仅调用一次",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "case": "self-missing-group实际Quote创建调用数",
+        "actual": 6,
+        "expected": 6
+      },
+      {
+        "case": "self-missing-groupDIRECT调用数",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "case": "self-missing-group价格存在但yieldType缺失",
+        "actual": 4,
+        "expected": 4
+      },
+      {
+        "case": "all-group-with-title路由初始就绪",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "case": "all-group-with-title收件箱全部处理",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "case": "all-group-with-titleParser仅调用一次",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "case": "all-group-with-title实际Quote创建调用数",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "case": "all-group-with-titleDIRECT调用数",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "case": "all-group-with-title价格存在但yieldType缺失",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "case": "all-group-no-title路由初始就绪",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "case": "all-group-no-title收件箱全部处理",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "case": "all-group-no-titleParser仅调用一次",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "case": "all-group-no-title实际Quote创建调用数",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "case": "all-group-no-titleDIRECT调用数",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "case": "all-group-no-title价格存在但yieldType缺失",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "case": "路由库故障未就绪",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "case": "未就绪返回重试",
+        "actual": "RETRY",
+        "expected": "RETRY"
+      },
+      {
+        "case": "未就绪不调用Quote",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "case": "未就绪保留原消息",
+        "actual": 1,
+        "expected": 1
+      }
+    ],
+    "sourceCommit": "5ba8547797145c9a8762e8659eae8b682c0cf476",
+    "serviceStarted": false,
+    "realDatabaseAccessed": false
+  },
+  "knownFailure": "首次链路夹具配置键configFile拼错，改用现有file后完整重跑；未改产品",
+  "externalLimitations": [
+    "FIX合成输入；Parser/JDBC/Quote均stub",
+    "未连接真实服务或数据库，未做页面验收",
+    "不是QA原始报文重放，不验证真实事务或跨进程去重"
+  ]
+}
