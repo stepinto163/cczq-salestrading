@@ -1178,3 +1178,5 @@
 - V1.10.66已合main/1ab5b2b6，163 UID1321041515已发送且附件核验；[回执](../test-results/qa-V1.10.66-send-20261222.json)。完整真实链路/客户端验收待QA；群/标题未改、补证已要求。
 
 - V66 QA回邮1516：Quote afff6bc/#13已部署，相关49项/Python4项通过，真实报价/Cal/客户端未验；补验与Quote原件请求已回1517。[记录](../test-results/qa-V1.10.66-feedback-20261222.json)。
+
+- V66回邮1519：Quote/Cal原件已收并核验，49项组件全部通过；10笔输入缺口径、8次算价拒绝证实修复前问题。修复后尚无真实QT输入，验收仍PARTIAL。[核验](../test-results/qa-V1.10.66-raw-evidence-20261222.json)。
