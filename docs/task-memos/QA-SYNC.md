@@ -1324,3 +1324,6 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 本地77项通过（含16项真实PG、FIX socket），外部Parser/Quote为stub，完整QA/客户端未验，PARTIAL候选。标题用户尚未确认，不改；旧队列须核对不擅自清理。QA发送/合并/部署/验收后续登记。
 
 - V67已合main/88ddd0c2、已发送UID1321041520并附件核验；包cgws-salestrading-backend-V1.10.67-20261222.zip，SHA256 aa749ce9cdc5d108c110e7eb8123848146f30d8ee2a556473810ec6444f81815。QA合并/部署/验收均待回邮，PARTIAL。[回执](../test-results/qa-V1.10.67-send-20261222.json)。
+
+
+- V66回邮UID1321041521（13:39:45）：QA结构化证据报告13:12含权空标签、缺yieldType→补2/真实CalType7/READY及净全价成功。原始14行未附，本机尚未独立复核；非含权缺省、客户端仍未验，状态PARTIAL。R3校验脚本缺少可靠Cal关联需适配；本轮未改代码/脚本。13:12群重复使用Qt V65，不代表V67部署或验收，V67状态不变。详见当日备忘。
