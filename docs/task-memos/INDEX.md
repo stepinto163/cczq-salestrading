@@ -1194,3 +1194,11 @@
 - 12月22日[R3日志校验V1.10.68工具候选](../QA-收益率日志校验-R3-V1.10.68.md)：支持无origin的同线程Cal关联，缺证/缓存来源不足单列INCOMPLETE；19自测及3CLI通过，QA原日志回放待补件，无服务代码变更。[测试](../test-results/yield-log-r3-20261222.json)。
 
 - V68 R3工具已合main/cfe94275，163 UID1321041526已发送且附件核验；原始QA链路回放待补件，未部署服务。[回执](../test-results/qa-V1.10.68-send-20261222.json)。
+
+
+- 12月22日[R3日志校验V1.10.68工具候选](../QA-收益率日志校验-R3-V1.10.68.md)：支持无origin的同线程Cal关联，缺证/缓存来源不足单列INCOMPLETE；19自测及3CLI通过，QA原日志回放待补件，无服务代码变更。[测试](../test-results/yield-log-r3-20261222.json)。
+
+- V68 R3工具已合main/cfe94275，163 UID1321041526已发送且附件核验；原始QA链路回放待补件，未部署服务。[回执](../test-results/qa-V1.10.68-send-20261222.json)。
+
+- 12月22日[山证Parser真实链路本机核验](../test-results/山证Parser真实链路本机核验-20261222.md)：实际FIX回放→原版Parser→Quote/Cal→GW/PG，回显/口径/群双边去重及非含权READY通过，R3实际日志PASS。含权成功算价缺QuantLibJNI、桌面/外部QT未验；QA试跑已撤回UID1321041527。服务已停，无产品更新。
+- 山证本机验证结果已发163 UID1321041528，无源码包，仅请求Cal JNI依赖，由本机续测；[回执](../test-results/qa-shanxi-local-e2e-send-20261222.json)。
