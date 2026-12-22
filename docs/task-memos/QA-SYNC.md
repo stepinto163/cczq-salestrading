@@ -1317,3 +1317,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - V66第二次回邮UID1321041519：三份日志哈希和49项组件/XML已本机核验，离线依赖阻塞已解除；10笔缺yieldType/8次算价拒绝为修复前证据。修复后真实链路与客户端仍未验，PARTIAL；群/标题未改。[核验](../test-results/qa-V1.10.66-raw-evidence-20261222.json)。
 
 - 群/标题原件复核已完成方案：本方回显准入绕过与标题候选误识别分开整改；用户要求先看方案，尚未授权实施，未生成新代码包。V66收益率验收待办不变。[方案](../reviews/QT群去重与标题-原件根因及修改方案-20261222.md)。
+
+## V1.10.67 Parser本方回显
+
+- 前序V66/UID1321041515；QA当前Quote afff6bc、Qt e85a8a9、Common257908f。仅Qt入口1个产品文件+2个测试文件及Python/文档，未更新其他服务。
+- 本地77项通过（含16项真实PG、FIX socket），外部Parser/Quote为stub，完整QA/客户端未验，PARTIAL候选。标题用户尚未确认，不改；旧队列须核对不擅自清理。QA发送/合并/部署/验收后续登记。
+
+- V67已合main/88ddd0c2、已发送UID1321041520并附件核验；包cgws-salestrading-backend-V1.10.67-20261222.zip，SHA256 aa749ce9cdc5d108c110e7eb8123848146f30d8ee2a556473810ec6444f81815。QA合并/部署/验收均待回邮，PARTIAL。[回执](../test-results/qa-V1.10.67-send-20261222.json)。
