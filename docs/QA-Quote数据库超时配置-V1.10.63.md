@@ -32,8 +32,11 @@ Jenkins打包后及QA实际启动后，在运行目录执行：
 python3 /path/to/verify_quote_db_timeouts.py --config-dir config --startup-log /path/to/current-startup.log --output timeout-check.json
 ```
 
-日志应来自单实例本次启动，包含DATABASE STARTING至QUOTE_SERVICE READY。脚本拒绝缺失起点、组件FAILED、尚未READY。组件READY不等于端到端通过，必须再用既有客户端/真实接口验证登录、当日报价查询与一次正常业务操作并按原流程清理测试数据。请回传实际三个配置值、启动耗时、回归结果和合并提交。
+日志应来自单实例本次启动，包含DATABASE STARTING至QUOTE_SERVICE INITIALIZED。脚本拒绝缺失起点、组件FAILED、尚未INITIALIZED。组件INITIALIZED不等于端到端通过，必须再用既有客户端/真实接口验证登录、当日报价查询与一次正常业务操作并按原流程清理测试数据。请回传实际三个配置值、启动耗时、回归结果和合并提交。
 
 本机源码和模板4项静态检查通过，diff检查通过；未跑Jenkins渲染、真实服务启动、生产恢复或端到端。当前环境没有Jinja2，未安装额外依赖；三项是模板字面常量，已核对无同名覆盖。QA需核对实际打包产物与服务启动，交付状态CONFIG_ONLY候选，非已验收。
 
 若仍超时，保留该次完整异常和workingQuotes执行计划/数据库等待证据，不把重启成功当作性能修复。回退可还原本次两份文件，但会恢复8秒默认限制，不宜在事故期间盲目回退。V62 Parser修复验收仍待回邮，不被本包替代。
+
+
+更正（2026-12-22，随V1.10.65）：QA UID1321041508指出ComponentLog成功状态实际为INITIALIZED。已同步修正脚本和本文，不改产品日志；此前已发送V63包保持原件，不覆盖历史交付。

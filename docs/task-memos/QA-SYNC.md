@@ -1267,3 +1267,24 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 发现未补齐一：ParserTargetIndex.match在撤价携带有效117时只比较已交付记录externalQuoteId，不读取parserOriginQuoteId；Parser子报价已删除前者，故该来源候选可能NOT_FOUND，即使协商号存在也不会自动退到协商号路径。当前撤价仅保存待确认，无前端确认闭环，不会自动撤销；不能说撤价ID关联完整。
 - 未补齐二：新消息重新解析生成新clientQuoteId与parserQuoteKey，同一QT协商号的改价不能保证像原QT路径更新原待确认报价，可能新建待确认记录。这与重复消息重放沿用冻结ID是两种场景。此为源码行为分析，尚未实连复现，不声称已修复或发生了生产数据丢失。
 - V64只新增诊断，以上属于此前Parser全量模式的关联范围/缺口，未由trace修改引入；本轮未改业务、不擅自决定更新关联方案。待用户确定后补修及定向测试，当前不得将全部ID兼容标为验收通过。
+
+
+## 2026-12-22 QA回邮：V62/V63/V64
+
+- 163 UID1321041508证实三包已合并push并部署QA：Qt V62/7ec5ed9→V64/ce01580，Quote V63/8f2071d→V64/515ad72；构建Quote#11、Qt#16成功，含跳过用例不能视全验收。
+- V63运行30/30/45已生效、QUOTE_SERVICE初始化4989ms，未覆盖>8秒场景。V62组件及V64脚本自测通过，真实Parser/FIX业务/三副本/客户端页面仍待验。状态分别CONFIG_ONLY、PARTIAL，不是生产授权。
+- QA指出V63脚本把ComponentLog成功状态误写READY，已修为INITIALIZED并随V65重新交付；不覆盖已发送旧包。QA的990fdec测试POM继续保留，收到补丁但本轮不改其构建策略。详见docs/test-results/qa-V62-V64-feedback-20261222.json。
+
+
+## V1.10.65 Parser改价候选
+
+- 最新已发送V64/UID1507，QA已合并部署；本轮Common/Quote/Qt稳定改价关联及V63脚本更正。76项、报量末轮7项、Python4项通过，完整端到端未完成。main合并/发包待记录；Refer不在本轮范围，原未验事项继续保留。
+
+
+### V1.10.65已合main并同步QA
+
+- 本轮代码/测试/说明提交c732287d已合主目录main，保留同会话期间外部解锁记录68441308及用户docs/sql/README.md修改；没有推送产品分支。
+- 包cgws-salestrading-backend-V1.10.65-20261222.zip，64511字节，SHA256 6d37c8e5a37a8df2a505869703d45f7a95d321fc8d2b0359ab262e3dea605253。V64/f0e1509c→c732287d共10个组件文件差异全部包含；Common/Qt/Quote补丁应用后完整组件逐文件一致。
+- 163于2026-12-22 10:39:43发送，SMTP接受、UID1321041510回查附件哈希一致。增量Python、Common依赖及部署顺序、旧档案/回退边界和PARTIAL范围随包。QA合并/部署/端到端验收待回邮；未部署生产。
+- 临时PG35434已停，测试schema查询为空；本轮三个临时POM已删除、Common以原pom.xml重新install成功。前述失败测试记录保留；最终报量7项及脚本4项均通过。Git暂存时因中文路径转义首次失败，改用NUL分隔路径后正常提交，无漏文件。
+- 完整生产Parser/GW/客户端端到端仍待QA；Refer另行确定，不包含本包。工作档案仅文档分支同步。
