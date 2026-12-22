@@ -1202,3 +1202,5 @@
 
 - 12月22日[山证Parser真实链路本机核验](../test-results/山证Parser真实链路本机核验-20261222.md)：实际FIX回放→原版Parser→Quote/Cal→GW/PG，回显/口径/群双边去重及非含权READY通过，R3实际日志PASS。含权成功算价缺QuantLibJNI、桌面/外部QT未验；QA试跑已撤回UID1321041527。服务已停，无产品更新。
 - 山证本机验证结果已发163 UID1321041528，无源码包，仅请求Cal JNI依赖，由本机续测；[回执](../test-results/qa-shanxi-local-e2e-send-20261222.json)。
+
+- 12月22日[QA原件与Cal依赖复核](../test-results/QA-Cal原件与本机依赖复核-20261222.md)：UID1321041529原件哈希一致，V68完整窗口直接算价PASS；缓存来源仍未闭合。更正本机依赖绝对缺失表述，WSL已部署受限sscalc，匹配native包待取。V67在QA仍未合并部署。
