@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-24",
+  "sourceBranch": "codex/qt-user-directory",
+  "baseCommit": "2fa5a771392e4700e249625f93d6994a0c5d82cf",
+  "newTests": {
+    "total": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "existingTargetedTests": {
+    "total": 121,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pythonDatabase": {
+    "mode": "readonly-database",
+    "cases": [
+      {
+        "case": "seed_or_active_count",
+        "passed": true,
+        "actual": 23679
+      },
+      {
+        "case": "required_identity_fields",
+        "passed": true,
+        "invalid": 0
+      },
+      {
+        "case": "institution_nick_unique",
+        "passed": true
+      },
+      {
+        "case": "snapshot_state_atomicity",
+        "passed": true,
+        "mismatched_institutions": 0
+      },
+      {
+        "case": "confirmation_timestamps",
+        "passed": true
+      },
+      {
+        "case": "known_fix_sender_mapping",
+        "passed": true
+      },
+      {
+        "case": "failure_observability",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "unverified": [
+      "未据此验证真实FIX接入、HTTPS故障隔离或客户端；隔离组件和真实链路需单独执行"
+    ]
+  },
+  "configurationHelper": {
+    "syntaxChecks": 2,
+    "preserveExisting": true,
+    "idempotent": true,
+    "rejectPrlWithoutMutation": true
+  },
+  "seed": {
+    "users": 23679,
+    "institutions": 716,
+    "inputInstitutions": 717,
+    "bytes": 1026156,
+    "sha256": "0683ecb74569cd1f11d48843e847b13a71c6f62fbdd0b50e415548107dc07140",
+    "sourceCsvSha256": "2ab24328fca73e6badfea0573e7ed91c59a2e6425472ac5b348e9c47b74ef7fd",
+    "sourceLocalPath": "D:/workspace/greatewall/qtrade/production-query/results/20261224-all-institutions/qt_users.csv",
+    "unresolvedInstitutions": 1
+  },
+  "realFeatureChain": [
+    "local FIX TCP original input",
+    "real QTradeFixReceiver",
+    "directory request held while original inbox completed unchanged",
+    "official production U48 HTTPS",
+    "real local PostgreSQL transaction",
+    "memory mapping lookup",
+    "restart cache hit without HTTP"
+  ],
+  "faultCoverage": [
+    "same institution concurrent merge",
+    "cooldown miss retained for later refresh",
+    "failed HTTP retains old snapshot",
+    "DB commit rollback",
+    "empty/incomplete/foreign/duplicate directory rejected",
+    "bounded institutions",
+    "missing credentials retains cache",
+    "missing seed fails empty startup but restores existing database"
+  ],
+  "configurationChecks": {
+    "sourceAndSalt": true,
+    "mavenPackage": true,
+    "sourceAndSaltSeedHashMatch": true,
+    "actualInfoAndErrorLogs": true
+  },
+  "environment": {
+    "java": "8u504",
+    "testForkHeapMiB": 128,
+    "mavenHeapMiB": 384,
+    "separateWatchdog": true,
+    "watchdogTriggered": false,
+    "productionFixConnected": false,
+    "businessQuoteCreated": false,
+    "performanceTest": false
+  },
+  "unverified": [
+    "Jenkins credential/artifact binding and full deployment",
+    "external production FIX session",
+    "full Quote/Parser/Cal/GW and desktop acceptance",
+    "HA multi-process refresh coordination"
+  ],
+  "failedAttempts": [
+    "Initial Maven property quoting corrected",
+    "Initial ATS_ROOT missing corrected; actual startup logs rechecked",
+    "-DargLine did not override parent fixed heap; actual fork128MB reported",
+    "-DskipTests did not override parent config and accidentally launched full suite; fork timed out at30s, not counted as full pass; packaging rerun with maven.test.skip=true succeeded"
+  ],
+  "localEvidence": [
+    ".tmp/qt-directory-test/database-tests.log",
+    ".tmp/qt-directory-test/compatibility-tests.log",
+    ".tmp/qt-directory-test/directory-runtime.log",
+    ".tmp/qt-directory-test/python-live-report.json"
+  ],
+  "acceptance": "BACKEND_FEATURE_CHAIN_PASSED_DEPLOYMENT_PENDING"
+}

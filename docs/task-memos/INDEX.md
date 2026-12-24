@@ -1236,3 +1236,7 @@
 - 12月24日QT生产永赢基金查询：用户授权定位生产凭据并固定保存于本机production-query目录；一次实查124用户、124个非空唯一QNo，证明该机构可查，不外推全市场。代码及账号入口见D:/workspace/greatewall/qtrade/production-query/README.md；[聚合证据](../test-results/qtrade-counterparty-yongying-20261224.json)、[记录](2026-12-24.md)、[QTrade原始备忘](sources/qtrade/2026-12-24.md)。密钥和用户明细不入Git。
 
 - 12月24日QT生产机构批量目录：717家清单实际查询，716家返回23,679个唯一QT号；1家空数据经名称复核仍未解决。主CSV和psql导入说明仅本机production-query/results/20261224-all-institutions，未执行数据库导入；[聚合证据](../test-results/qtrade-all-institutions-20261224.json)、[备忘](2026-12-24.md)。
+
+- 12月24日[QT用户目录维护](../qt-user-directory-使用说明.md)：独立分支实现18068+18058→官方QNo，热路径纯内存、同机构合并、失败留旧；23679人/716机构初始化，11新增、121既有、7项Python核查通过。Jenkins凭据/工件绑定及QA部署待确认，[候选说明](../QA-QT用户目录-V1.10.71.md)、[备忘](2026-12-24.md)。
+
+- V1.10.71目录候选已合main/15caacc55并发163 UID1321041540，约2.40MB源码/初始化数据/增量Python附件哈希回查一致。[回执](../test-results/qa-V1.10.71-send-20261224.json)。Jenkins绑定与QA合并部署验收待确认；暂停的Parser优化仍未交付，生产未部署。
