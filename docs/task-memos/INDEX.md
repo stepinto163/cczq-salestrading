@@ -1234,3 +1234,5 @@
 - 12月24日[QtIntake生产早间日志核查](../reviews/QtIntake生产日志核查-20261224.md)：截至08:30，500条处理父消息及500唯一子请求闭合，158次创建均成功；发现242680068.IB净价100被Parser误作报量100。归档任务运行但本段实际归档0，重复派生/重放日志占约73.9%。仅调查未改产品，全天/客户端/历史查询未验。[备忘](2026-12-24.md)。
 
 - 12月24日QT生产永赢基金查询：用户授权定位生产凭据并固定保存于本机production-query目录；一次实查124用户、124个非空唯一QNo，证明该机构可查，不外推全市场。代码及账号入口见D:/workspace/greatewall/qtrade/production-query/README.md；[聚合证据](../test-results/qtrade-counterparty-yongying-20261224.json)、[记录](2026-12-24.md)、[QTrade原始备忘](sources/qtrade/2026-12-24.md)。密钥和用户明细不入Git。
+
+- 12月24日QT生产机构批量目录：717家清单实际查询，716家返回23,679个唯一QT号；1家空数据经名称复核仍未解决。主CSV和psql导入说明仅本机production-query/results/20261224-all-institutions，未执行数据库导入；[聚合证据](../test-results/qtrade-all-institutions-20261224.json)、[备忘](2026-12-24.md)。
