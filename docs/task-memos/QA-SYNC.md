@@ -1409,3 +1409,8 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 
 - 最终：已合main/35ca746a294a1c069c61308e4e8e7c43538f07a5，原3处未提交文件哈希保留；本轮Java业务源码无变更。合main后12项Python再次通过；最终ZIP7项核对通过。源码包347740字节，SHA256 f04a704328c28da2a6bc6f948dfd052150b8a4be4bfa5a54254c4ad7d1c4927f，无seed/凭据/pyc；构建中发现Python缓存可能被资源复制，已排除并核对最终staging，无数据或功能回退。
 - 已发163 UID1321041544，SMTP接受并回查附件哈希一致；[包清单](../test-results/qa-V1.10.73-package-20261224.json)、[收件回执](../test-results/qa-V1.10.73-send-20261224.json)。QA合并/部署/验收待回邮；PRL对手明文号缺失明确告知，实际Jenkins绑定和生产工件仍待确认，不部署生产。工作档案单独同步，不推产品分支。
+
+## QT普通文本PRL调查报告（非源码发布）
+
+- 基线main/b6990fb5、V73真实编码器；4条U41成功，询价U49与报价S边界详见docs/test-results/QT普通文本与询价-PRL实测-20261224.md。无产品变更，不占新发布版本号，不替代V73验收。
+- 已发送163 UID1321041545，报告附件哈希已回查；回执docs/test-results/qa-qt-text-prl-send-20261224.json。PRL释放，无QA重跑要求。待QT说明纯聊天禁止解析能力；QT桌面与完整FICC未验。

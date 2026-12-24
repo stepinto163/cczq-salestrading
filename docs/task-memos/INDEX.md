@@ -1252,3 +1252,5 @@
 - V1.10.73 QT分环境配置整理：源码/Salt显式PRL与生产AppID，配置生成/核对及增量12例随Qt组件交付，保留原工具入口和FIX/token；11项Java及真实私有配置副本核对通过，PRL对手QNo缺失和远端部署仍待确认。[说明](../QA-QT分环境配置整理-V1.10.73.md)、[证据](../test-results/qt-environment-delivery-20261224.json)。
 
 - V73已合main/35ca746a并发163 UID1321041544，347740字节附件哈希回查一致；新增12项与最终包7项Python核对通过，QA合并/部署/发送验收待回邮。[回执](../test-results/qa-V1.10.73-send-20261224.json)。
+
+- 12月24日[QT普通文本/询价真实PRL测试](../test-results/QT普通文本与询价-PRL实测-20261224.md)：4条U41成功，普通聊天无S，询价U49，报价对照U49+S；TEXT不保证禁止解析。会话已释放，QT界面/FICC完整链路未验，无产品改动。
