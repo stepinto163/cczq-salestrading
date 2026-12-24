@@ -1,5 +1,7 @@
 # QT用户映射目录
 
+**V1.10.72更正：表结构通用，数据严格分环境。现有23679条铺底仅用于生产，QA不得导入，也不得配置生产查询凭据。**
+
 用途：用报价中的机构信用代码（FIX `18068`）和对手标识（`18058`）找到官方明文QT号。接收人 `18004` 不参与对手映射，不按姓名猜测，不改变报价、路由或去重。
 
 ## 查询表
@@ -31,10 +33,10 @@ WHERE institution_credit_code = '<FIX 18068>'
 
 - 启动在后台建表、初始化并加载内存。FIX线程只查内存及登记刷新需求，不等HTTP、数据库或文件。
 - 未命中按机构合并；同机构正在查询时不重复发起。冷却期内的未命中会记住，冷却结束后台补查。
-- 默认每天复查已知机构，单机构重试冷却5分钟，官方请求间隔至少650毫秒。
+- 默认每天复查当前环境已知机构，单机构重试冷却5分钟，官方请求间隔至少650毫秒。
 - 请求失败、超时、空目录、人数不符、重复NickID、跨机构结果或数据库提交失败，保留旧映射，不清空、不发布未提交的新目录。
 - 有界内存：默认最多10,000家机构、500,000个有效用户、1,024个待查/在途机构任务。容量满计数并告警，报价继续；已登记机构后台补扫，机构总容量用尽后新机构须扩容或后续重新触发。
-- 初始数据23679条、716家；失败的第717家未伪造用户。种子只填从未建立刷新水位的机构，不覆盖较新正式目录。
+- 生产初始数据23679条、716家；失败的第717家未伪造用户。种子只填从未建立刷新水位的机构，不覆盖较新正式目录。
 - 原表中失效行保留，内存只载active。这里维护目录，不表示已经实现发送报价或自动回价接口。
 
 ## 配置与状态
@@ -44,7 +46,8 @@ WHERE institution_credit_code = '<FIX 18068>'
 | 配置 | 默认值 | 说明 |
 | --- | --- | --- |
 | qtUserDirectory.enabled | true | 是否启用目录旁路 |
-| qtUserDirectory.seedFile | ./data/qt-user-directory-seed.json.gz | 初始化数据；首次空库缺文件不报告目录就绪，已有数据库目录可恢复并告警 |
+| qtUserDirectory.environment | 本机/QA为prl；PRD为production | 决定API地址、凭据前缀、数据库来源及seed环境校验 |
+| qtUserDirectory.seedFile | 本机/QA为空；PRD为./data/qt-user-directory-seed.json.gz | 生产工件仅由生产流水线提供；QA无铺底时正常空表启动 |
 | qtUserDirectory.refreshSeconds | 86400 | 已知机构周期刷新间隔 |
 | qtUserDirectory.cooldownSeconds | 300 | 单机构成功/失败后的未命中冷却 |
 | qtUserDirectory.requestIntervalMillis | 650 | 官方请求最小间隔，不能低于550 |
@@ -53,7 +56,14 @@ WHERE institution_credit_code = '<FIX 18068>'
 | qtUserDirectory.maxInstitutions | 10000 | 内存机构状态上限 |
 | qtUserDirectory.maxUsers | 500000 | 内存有效目录人数上限 |
 
-`qtUserDirectory.appId`、`qtUserDirectory.appKey` 从既有 `$ATS_ROOT/control/QtIntakeSvrAuth.properties` 读取，必须是生产HTTPS权限，不是PRL FIX账号。本次新增目录配置需要重启生效，不是10秒热加载的Parser配置。
+凭据从既有 `$ATS_ROOT/control/QtIntakeSvrAuth.properties` 按环境读取：
+- PRL：`qtUserDirectory.prl.appId` / `qtUserDirectory.prl.appKey`，地址 `https://prl.qtrade.com.cn`。
+- 生产：`qtUserDirectory.production.appId` / `qtUserDirectory.production.appKey`，地址 `https://www.qtrade.com.cn`。仅生产兼容V71无前缀的旧键；PRL不会读取这些旧生产凭据。
+
+配置需要重启生效。通用源码/QA部署包不再自动携带生产seed。生产工件单独管理，Jenkins凭据与生产工件绑定仍需核实。`configure_qt_user_directory.py` 必须显式传 `--environment prl|production`，并校验来源凭据环境匹配。
+
+刷新状态表新增 `directory_environment`。V71只能查询生产，故旧状态记录迁移标记为production；运行环境不符或存在无来源水位的活跃用户时，目录拒绝加载并告警，报价继续。不自动删除或伪改数据来源；如果QA已误导生产数据，应先核对再单独处置新目录表。
+
 
 现有状态响应新增 `qtUserDirectory`，分别看 `ready`（可读内存）、`databaseReady`、`queryConfigured`，以及人数、排队、失败/拒绝计数、最后成功时间。`queryConfigured=true`仅表示配置格式正确，实际远端成功以 `REFRESHED` 或数据库成功水位为准。
 
