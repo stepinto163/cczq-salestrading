@@ -1,6 +1,6 @@
 # QT用户映射目录
 
-**V1.10.72更正：表结构通用，数据严格分环境。现有23679条铺底仅用于生产，QA不得导入，也不得配置生产查询凭据。**
+**V1.10.73沿用环境隔离：表结构通用，数据严格分环境。现有23679条铺底仅用于生产，QA不得导入，也不得配置生产查询凭据。**
 
 用途：用报价中的机构信用代码（FIX `18068`）和对手标识（`18058`）找到官方明文QT号。接收人 `18004` 不参与对手映射，不按姓名猜测，不改变报价、路由或去重。
 
@@ -68,3 +68,7 @@ WHERE institution_credit_code = '<FIX 18068>'
 现有状态响应新增 `qtUserDirectory`，分别看 `ready`（可读内存）、`databaseReady`、`queryConfigured`，以及人数、排队、失败/拒绝计数、最后成功时间。`queryConfigured=true`仅表示配置格式正确，实际远端成功以 `REFRESHED` 或数据库成功水位为准。
 
 日志搜索 `QT_USER_DIRECTORY`：`READY`、`REFRESHED`、`REFRESH_FAILED`、`CAPACITY_LIMIT`；凭据缺失是 `QT_DIRECTORY_HTTPS state=NOT_READY`，已加载缓存仍可读且FIX继续。尚无映射时返回空，不猜QT号；回价方应明确等待目录补齐。
+
+## V1.10.73配置入口整理
+
+AppID现已随源码/Salt显式生成，QA为107090227、生产为107100239。配置生成、环境核对和增量用例统一放在Qt组件deployment/qt-directory，打包后为qt-directory；原tools/configure_qt_user_directory.py仅兼容入口。详情见[本次交付说明](QA-QT分环境配置整理-V1.10.73.md)。PRL对手机构目录已有实查，但QNo仍空，不能声称明文映射或发送通过，不可用生产目录补缺。

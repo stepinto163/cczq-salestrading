@@ -1248,3 +1248,7 @@
 - 12月24日PRL新凭据实查：本机构返回4人，OwnQtNO/NickID齐全；光大证券无有效目录，不能外推对手权限。测试配置与生产隔离，仅HTTPS探测，V72完整链路仍待验。[聚合证据](../test-results/qtrade-prl-directory-20261224.json)、[备忘](2026-12-24.md)。
 
 - PRL样本更正：按实际U49机构兴银理财查询返回3人，NickID命中原报文18058；QNo/OwnQtNO均空，明文对手QT号尚未取得。见同份PRL聚合证据，不能将生产机构在PRL空数据作为权限结论。
+
+- V1.10.73 QT分环境配置整理：源码/Salt显式PRL与生产AppID，配置生成/核对及增量12例随Qt组件交付，保留原工具入口和FIX/token；11项Java及真实私有配置副本核对通过，PRL对手QNo缺失和远端部署仍待确认。[说明](../QA-QT分环境配置整理-V1.10.73.md)、[证据](../test-results/qt-environment-delivery-20261224.json)。
+
+- V73已合main/35ca746a并发163 UID1321041544，347740字节附件哈希回查一致；新增12项与最终包7项Python核对通过，QA合并/部署/发送验收待回邮。[回执](../test-results/qa-V1.10.73-send-20261224.json)。
