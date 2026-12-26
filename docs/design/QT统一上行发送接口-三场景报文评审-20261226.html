@@ -1,78 +1,222 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QT统一上行发送接口</title><style>
     :root{color-scheme:light;--ink:#172b4d;--blue:#2859a6}*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:var(--ink);font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif}nav{position:fixed;top:0;left:0;bottom:0;width:250px;background:#162b49;color:white;padding:26px 18px;overflow:auto}nav strong{font-size:19px}nav small{display:block;color:#b8cce7;margin:10px 0 24px}nav a{display:block;color:#d5e5fb;text-decoration:none;padding:7px 8px;font-size:14px;border-radius:5px}nav a:hover{background:#2b4568}main{margin:24px 26px 24px 276px;background:white;max-width:1440px;padding:38px 44px;box-shadow:0 6px 30px #142e4b10}h1{font-size:30px;line-height:1.5}h2{font-size:25px;border-bottom:2px solid #c6d8ef;padding:25px 0 12px;scroll-margin-top:20px}h3{font-size:20px;margin-top:30px}p{margin:14px 0}a{color:var(--blue)}code{font-family:Consolas,monospace;background:#edf3fa;padding:2px 5px;border-radius:3px;font-size:.9em;overflow-wrap:anywhere}pre{background:#14263e;color:#edf5ff;padding:22px;overflow:auto;border-radius:8px;line-height:1.55;font-size:14px}pre code{background:none;padding:0;color:inherit}.table-scroll{overflow:auto;margin:20px 0}table{width:100%;border-collapse:collapse;font-size:14px}th{background:#e8f0fb;text-align:left}td,th{border:1px solid #d6e0ed;padding:10px 12px;vertical-align:top}tr:nth-child(even) td{background:#f8fafc}figure{margin:28px 0;page-break-inside:avoid}svg{width:100%;height:auto;display:block;border:1px solid #d8e2ee;border-radius:8px}figcaption{color:#52647a;font-size:13px;text-align:center;margin:8px}li{margin:7px 0}footer{margin-top:45px;border-top:1px solid #ccd6e1;padding-top:15px;color:#52647a;font-size:13px}button{margin-top:20px;border:1px solid #a8c3e6;border-radius:5px;background:transparent;color:white;padding:8px 12px;cursor:pointer}@media(max-width:1050px){nav{position:static;width:auto}nav a{display:inline-block}main{margin:12px;padding:22px}}@media print{nav{display:none}main{margin:0;padding:0;box-shadow:none;max-width:none}body{background:white;font-size:10pt}h1{font-size:22pt}h2{font-size:16pt;break-after:avoid}h3{font-size:12pt;break-after:avoid}td,th{font-size:9pt;padding:6px}pre{white-space:pre-wrap;background:#f3f6fa;color:#172b4d;font-size:9pt}tr{break-inside:avoid}a{color:inherit;text-decoration:none}.table-scroll{overflow:visible}figure{break-inside:avoid}}
-    </style><body><nav><strong>QT统一上行发送接口</strong><small>三个产品场景 · 接口评审 · 2026-12-26<br>评审稿，未实施</small><a href="#section-2">1. 一个业务接口，三种来源</a><a href="#section-3">2. 预览和发送分开，三个场景共用</a><a href="#section-4">3. 场景一：普通行情推荐发送报价</a><a href="#section-5">4. 场景二：点击行情QT图标询价</a><a href="#section-6">5. 场景三：给模糊需求客户定向回价</a><a href="#section-7">6. 服务端预览响应和关联快照</a><a href="#section-8">7. 统一受理与结果</a><a href="#section-9">8. 一个发送模型及前后端职责</a><a href="#section-10">9. 评审及验证重点</a><button onclick="window.print()">打印 / 保存为PDF</button></nav><main><h1 id="section-1">QT统一上行发送接口：三个产品场景与报文</h1><p>2026-12-26 · 接口评审稿，未实施。按用户最新要求，替代上一份首期稿中分设inquiry.send/quote.send的提案。报价、询价、回价使用一套发送对象、接口、状态和回执流程；通过产品入口、来源及关联关系区分，不按文案拆系统。</p><p><a href="QT统一上行发送接口-三场景报文评审-20261226.html">离线阅读版</a>。产品依据：<a href="../../requirement/v2/ficc-platform-snapshot/docs/requirements-v2.md">V2-033/034需求快照</a>。本稿不改现有接口、代码、数据库或前端；原有qtrade.quote.publish保留兼容，实施阶段再将其底层发送能力接入，不直接改变旧调用合同。</p><h2 id="section-2">1. 一个业务接口，三种来源</h2><p>建议统一业务主题为 <strong>ficc.negotiation.send</strong>，由QuoteSvr的EMS协商模块处理，QtIntake负责QT协议发送。同一界面动作可包含多个个人收件人，不等于发到QT群会话。</p><div class="table-scroll"><table><tr><th>source.entry</th><th>产品入口</th><th>收件人从哪里来</th><th>默认正文</th><th>关系</th></tr><tr><td>RECOMMENDATION</td><td>普通行情智能推荐</td><td>用户勾选、当前用户有发送权限的推荐联系人</td><td>当前正式报价，保持原方向；每人可独立编辑</td><td>引用用于发送的正式报价，不伪造“回复了对方某笔报价”</td></tr><tr><td>MARKET_CONTACT</td><td>行情交易员旁QT图标</td><td>被点击报价侧对应的唯一对手交易员</td><td>正式报价默认反向价量；模糊原文按产品安全反向规则</td><td>回应被点击的具体来源</td></tr><tr><td>DEMAND_RECOMMENDATION</td><td>模糊报价智能推荐</td><td>左侧当前需求的唯一客户交易员</td><td>右侧所选反向有效报价，逐行合并，使用报价自身方向，不再反转</td><td>回应左侧需求；引用右侧多笔报价作为内容来源</td></tr></table></div><p>名称属于来源元数据，不代表三套发送状态机。source.entry由服务端结合真实对象、权限和入口规则核验，不能靠传一个枚举绕过校验。QtIntake只接收已裁定目标及正文，不重新按入口猜收件人。</p><p>不要求前端先创建Inquiry或输入Case/Negotiation编号。后台可建立/复用协商上下文；稳定的发送记录和来源链先成立，业务不靠“先发一条询价对象”才能发送。后续原生撤改依赖原发送记录，成交另接执行域。</p><h2 id="section-3">2. 预览和发送分开，三个场景共用</h2><div class="table-scroll"><table><tr><th>接口提案</th><th>用途</th></tr><tr><td>ficc.negotiation.send.preview</td><td>校验来源和推荐证据，解析真实收件人、正文策略与默认正文；返回previewId/revision及可发送目标</td></tr><tr><td>ficc.negotiation.send</td><td>提交已选目标及人工确认后的原文，重新校验后统一受理</td></tr><tr><td>ficc.negotiation.send.get</td><td>按batchId或原requestId查询受理、目标、消息、来源及回执</td></tr><tr><td>ficc.negotiation.send.query</td><td>当前用户发送台账分页查询；日期、券、对手、状态等筛选</td></tr></table></div><p>状态推送继续使用统一用户事件流，绑定batchId/deliveryId/messageId、事件版本和用户sequence；不新建“询价推送”“报价推送”“回价推送”三套流。具体stream/view/events主题沿Draft03评审，不在本稿暗改既有流协议。</p><p>预览不发QT、不产生已发送记录，也不承诺已受理。previewId是有容量边界的服务器快照引用，不是鉴权凭证；过期、重启丢失或上下文变更时返回PREVIEW_REQUIRED，前端保留编辑文本供重新核对，不能静默重新选人/换券。预览TTL与报价策略有效期、推荐证据年龄分别管理，不以推荐生成时间简单拒发。</p><h2 id="section-4">3. 场景一：普通行情推荐发送报价</h2><p>向两个勾选的联系人发送行情报价。推荐编号必须指向当前用户真实可发送证据，前端不直接传任意QT号。</p><pre data-language="json"><code>{
-  &quot;requestId&quot;: &quot;PREVIEW-001&quot;,
-  &quot;source&quot;: {&quot;entry&quot;: &quot;RECOMMENDATION&quot;},
-  &quot;quoteRefs&quot;: [{&quot;quoteId&quot;: &quot;Q-100&quot;, &quot;revision&quot;: &quot;7&quot;}],
-  &quot;recommendationRefs&quot;: [
-    {&quot;recommendationId&quot;: &quot;REC-A&quot;, &quot;revision&quot;: &quot;3&quot;},
-    {&quot;recommendationId&quot;: &quot;REC-B&quot;, &quot;revision&quot;: &quot;5&quot;}
-  ]
-}</code></pre><p>以上为preview请求。revision是后端可核对的证据版本；现有推荐接口若不提供稳定版本，应返回等价的服务器证据令牌，不能要求前端伪造。兼容接入需核实，不宣称已有该字段。</p><p>例如来源Q-100是Ofr，默认发送仍为Ofr。服务端预览形成两个独立delivery，各有实际账号、机构/交易员名称、来源与策略。发送请求如下：</p><pre data-language="json"><code>{
+    </style><body><nav><strong>QT统一上行发送接口</strong><small>三个产品场景 · 接口评审 · 2026-12-26<br>评审稿，未实施</small><a href="#section-2">1. 三场景共用一个接口</a><a href="#section-3">2. 公共请求字段与校验</a><a href="#section-4">3. 场景一：普通行情推荐报价</a><a href="#section-5">4. 场景二：点击行情QT图标询价</a><a href="#section-6">5. 场景三：向模糊需求客户回价</a><a href="#section-7">6. 统一查询与后续结果</a><a href="#section-8">7. 校验失败、重试和异步边界</a><a href="#section-9">8. 分层、兼容与验证</a><button onclick="window.print()">打印 / 保存为PDF</button></nav><main><h1 id="section-1">QT统一上行发送接口：三个产品场景与报文</h1><p>2026-12-26 · 直接发送修订稿，待评审、未实施。</p><p><strong>最新决定：取消独立 preview 接口及 previewId、previewRevision、targetKey。前端直接提交来源、收件人和最终正文，后端统一校验并发送。</strong> 本稿替代此前预览后发送提案，以及旧首期稿分设 inquiry.send/quote.send 的提案。历史版本仅作追溯。</p><p><a href="QT统一上行发送接口-三场景报文评审-20261226.html">离线阅读版</a> · <a href="../../requirement/v2/ficc-platform-snapshot/docs/requirements-v2.md">产品V2-033/034</a>。所有ID、联系人和报价正文均为说明用示例，不代表真实测试报文。</p><h2 id="section-2">1. 三场景共用一个接口</h2><div class="table-scroll"><table><tr><th>接口提案</th><th>用途</th></tr><tr><td>ficc.negotiation.send</td><td>直接提交最终文本、目标及来源，统一校验、受理和派发</td></tr><tr><td>ficc.negotiation.send.get</td><td>按当前用户的batchId或原requestId查询发送状态及关联</td></tr><tr><td>ficc.negotiation.send.query</td><td>当前用户发送台账分页查询</td></tr></table></div><p>不需要先创建Inquiry、申请预览凭证或调用另一接口生成待发送对象。名称报价、询价、回价不对应三套发送接口、队列、表或状态机。</p><div class="table-scroll"><table><tr><th>source.entry</th><th>产品场景</th><th>收件人</th><th>默认正文方向</th><th>保存的关系</th></tr><tr><td>RECOMMENDATION</td><td>普通行情推荐报价</td><td>用户选中的推荐联系人，可多人</td><td>保持来源报价方向</td><td>CONTENT_SOURCE→来源报价</td></tr><tr><td>MARKET_CONTACT</td><td>行情交易员旁QT图标询价</td><td>被点击来源报价的唯一对手</td><td>正式报价默认反向价量；用户可编辑</td><td>RESPONDS_TO→被点击报价</td></tr><tr><td>DEMAND_RECOMMENDATION</td><td>模糊需求推荐回价</td><td>左侧需求的唯一客户</td><td>右侧选中报价自身方向，不再反转</td><td>RESPONDS_TO→需求；CONTENT_SOURCE→所选报价</td></tr></table></div><p>这些是当前产品入口规则，不把未来所有询价都限制成上述入口。默认正文由现有页面交互准备；后端发送用户确认的text，不在发送时重新生成或偷偷替换。询价可以包含价格和数量，不能据此误判为另一种协议。</p><h2 id="section-3">2. 公共请求字段与校验</h2><div class="table-scroll"><table><tr><th>字段</th><th>含义及责任</th></tr><tr><td>requestId</td><td>当前用户本次发送的幂等键；同一次重试必须保持不变</td></tr><tr><td>source.entry</td><td>产品入口元数据，后端结合来源及权限核验</td></tr><tr><td>source.origin</td><td>被回应的原报价或需求，含类型、ID、版本；主动报价不需要</td></tr><tr><td>quoteRefs</td><td>用于组织正文的来源报价及版本；多券共用一条文本时保存全部引用</td></tr><tr><td>deliveries</td><td>本次选定的实际发送项；每项一个个人收件人、一条最终文本</td></tr><tr><td>deliveries[].clientDeliveryId</td><td>前端在本请求内设置的唯一项编号，响应逐项原样带回；不是预览凭证</td></tr><tr><td>deliveries[].recipient</td><td>venue及contactId，后端解析当前环境真实QT地址、核验目标与来源关系</td></tr><tr><td>deliveries[].text</td><td>用户确认的完整原文，后端校验后原样交给QT TEXT适配器</td></tr></table></div><p>contactId表示后端可解析的联系人键，不必然等于CRM人员ID。实施时需核对真实推荐/联系人接口已有哪个稳定键并复用；若需新增返回字段，应单独说明前端接入。不能要求CRM已匹配才能使用本来已可识别的QT对手，CRM关联状态单独保存。示例字段为提案，不宣称现有接口已支持。</p><p>发送人从已认证会话及本方账号目录确定，环境从部署配置确定；不接受前端覆写发件账号/owner或生产测试环境。收件人必须有当前环境的唯一可用QT映射。姓名用于展示/留痕，不作为身份键。</p><p>前端已有推荐ID、策略ID时可携带相应引用辅助校验和审计，但不强制新造推荐版本凭证作为发送前置。后端依据已有推荐/策略快照核验；若现有数据不足，实施前明确缺口，不能默默去掉权限或目标约束。后台目录刷新，热路径不等待外部查询。</p><p>来源版本不符、报价失效或目标与来源不符时，明确拒绝并指出对应项；不能自行替换报价、收件人或用户文本。报价引用用于来源追踪，用户手改价格不要求与来源价格完全相等；保存实际发送正文及来源版本，不能声称编辑后价量仍等于来源。</p><h2 id="section-4">3. 场景一：普通行情推荐报价</h2><p>来源Q-100为Ofr，用户选两个推荐联系人，逐人确认正文。两人分别收到一条个人消息，不是QT群聊，也不按正文内的券数重复发送。</p><p>请求主题：ficc.negotiation.send。</p><pre data-language="json"><code>{
   &quot;requestId&quot;: &quot;SEND-001&quot;,
-  &quot;previewId&quot;: &quot;PV-001&quot;,
-  &quot;previewRevision&quot;: &quot;1&quot;,
-  &quot;deliveries&quot;: [
-    {&quot;targetKey&quot;: &quot;TARGET-A&quot;, &quot;text&quot;: &quot;示例券.IB ofr 2.90 2000万 T+1&quot;},
-    {&quot;targetKey&quot;: &quot;TARGET-B&quot;, &quot;text&quot;: &quot;示例券.IB ofr 2.90 2000万 T+1，可商量&quot;}
-  ]
-}</code></pre><p>一个批次、两个收件人、两份可独立编辑的消息。只发送deliveries中勾选的目标；targetKey必须来自本预览集，不允许重复或未知键。选择与正文共同进入幂等载荷。一个目标一条消息可含多笔报价，不按报价行重复发送同一全文。</p><h2 id="section-5">4. 场景二：点击行情QT图标询价</h2><pre data-language="json"><code>{
-  &quot;requestId&quot;: &quot;PREVIEW-002&quot;,
   &quot;source&quot;: {
-    &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
-    &quot;origin&quot;: {&quot;objectType&quot;: &quot;QUOTE&quot;, &quot;objectId&quot;: &quot;Q-200&quot;, &quot;revision&quot;: &quot;4&quot;, &quot;side&quot;: &quot;OFR&quot;}
-  }
-}</code></pre><p>对象Q-200和side必须对应被点击的真实报价侧，最优聚合行不能用券码代替源quoteId。若来源是Ofr，正式报价默认按产品规则生成Bid文本。收件人是该报价原对手，不是登录人、消息接收的长城账号或群号；无法唯一解析就拒绝预览，不猜号码。</p><pre data-language="json"><code>{
-  &quot;requestId&quot;: &quot;SEND-002&quot;,
-  &quot;previewId&quot;: &quot;PV-002&quot;,
-  &quot;previewRevision&quot;: &quot;1&quot;,
-  &quot;deliveries&quot;: [
-    {&quot;targetKey&quot;: &quot;TARGET-C&quot;, &quot;text&quot;: &quot;示例券.IB bid 2.92 2000万 T+1，可以吗？&quot;}
-  ]
-}</code></pre><p>仍调用ficc.negotiation.send。来源关系记录RESPONDS_TO→Q-200及版本；本次发送不确认、修改或撤销Q-200，也不自动新建正式OMS报价。询价可以带具体价格，不限制为“请报个价”。模糊报价图标入口的origin类型为FUZZY_QUOTE，默认正文反向必须满足产品安全定位规则，不能按正式报价字段强行改写。</p><h2 id="section-6">5. 场景三：给模糊需求客户定向回价</h2><pre data-language="json"><code>{
-  &quot;requestId&quot;: &quot;PREVIEW-003&quot;,
-  &quot;source&quot;: {
-    &quot;entry&quot;: &quot;DEMAND_RECOMMENDATION&quot;,
-    &quot;origin&quot;: {&quot;objectType&quot;: &quot;FUZZY_QUOTE&quot;, &quot;objectId&quot;: &quot;FQ-300&quot;, &quot;revision&quot;: &quot;6&quot;}
+    &quot;entry&quot;: &quot;RECOMMENDATION&quot;
   },
   &quot;quoteRefs&quot;: [
-    {&quot;quoteId&quot;: &quot;Q-301&quot;, &quot;revision&quot;: &quot;2&quot;},
-    {&quot;quoteId&quot;: &quot;Q-302&quot;, &quot;revision&quot;: &quot;8&quot;}
+    {
+      &quot;quoteId&quot;: &quot;Q-100&quot;,
+      &quot;revision&quot;: &quot;7&quot;
+    }
   ],
-  &quot;recommendationRefs&quot;: [
-    {&quot;recommendationId&quot;: &quot;MATCH-301&quot;, &quot;revision&quot;: &quot;2&quot;},
-    {&quot;recommendationId&quot;: &quot;MATCH-302&quot;, &quot;revision&quot;: &quot;4&quot;}
-  ]
-}</code></pre><p>服务端验证右侧推荐属于左侧需求，报价有效、方向与需求相反且券在范围内。recommendationRefs和quoteRefs按真实证据关联，不按数组位置随意配对。若左侧是买入需求，右侧选卖出报价；正文保留这些报价的Ofr方向，不再反转。</p><pre data-language="json"><code>{
-  &quot;requestId&quot;: &quot;SEND-003&quot;,
-  &quot;previewId&quot;: &quot;PV-003&quot;,
-  &quot;previewRevision&quot;: &quot;1&quot;,
   &quot;deliveries&quot;: [
-    {&quot;targetKey&quot;: &quot;TARGET-DEMAND-OWNER&quot;, &quot;text&quot;: &quot;示例券一.IB ofr 2.90 2000万\n示例券二.IB ofr 3.10 3000万&quot;}
+    {
+      &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;contactId&quot;: &quot;CONTACT-A&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB ofr 2.90 2000万 T+1&quot;
+    },
+    {
+      &quot;clientDeliveryId&quot;: &quot;D2&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;contactId&quot;: &quot;CONTACT-B&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB ofr 2.90 2000万 T+1，可商量&quot;
+    }
   ]
-}</code></pre><p>只能一位目标、一个QT消息。收件人来自FQ-300，不来自Q-301/Q-302的机构或交易员。后台保存RESPONDS_TO→FQ-300，CONTENT_SOURCE→Q-301/Q-302及版本；不将原报价来源机构冒充本方发送人。正文可人工编辑，记录默认文本和实际发送文本，不声称编辑后的全部价量仍等于来源报价。</p><h2 id="section-7">6. 服务端预览响应和关联快照</h2><p>以第三场景为例；以下名称和账号为示例占位，真实返回使用有权展示的已核验目录值：</p><pre data-language="json"><code>{
-  &quot;Code&quot;: &quot;0000&quot;, &quot;Msg&quot;: &quot;成功&quot;,
+}</code></pre><p>同步受理响应：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;已受理，等待发送结果&quot;,
+  &quot;requestId&quot;: &quot;SEND-001&quot;,
   &quot;Data&quot;: {
-    &quot;previewId&quot;: &quot;PV-003&quot;, &quot;revision&quot;: &quot;1&quot;,
-    &quot;venue&quot;: &quot;QT&quot;, &quot;environment&quot;: &quot;PRL&quot;,
-    &quot;source&quot;: {&quot;entry&quot;: &quot;DEMAND_RECOMMENDATION&quot;},
-    &quot;sender&quot;: {&quot;userId&quot;: &quot;USER-1&quot;, &quot;userName&quot;: &quot;本方交易员&quot;, &quot;qtAccount&quot;: &quot;SENDER-QT&quot;},
-    &quot;deliveries&quot;: [{
-      &quot;targetKey&quot;: &quot;TARGET-DEMAND-OWNER&quot;,
-      &quot;recipient&quot;: {&quot;qtAccount&quot;: &quot;CUSTOMER-QT&quot;, &quot;institutionName&quot;: &quot;需求客户机构&quot;, &quot;traderName&quot;: &quot;需求客户交易员&quot;},
-      &quot;text&quot;: &quot;示例券一.IB ofr 2.90 2000万\n示例券二.IB ofr 3.10 3000万&quot;,
-      &quot;relations&quot;: [
-        {&quot;relation&quot;: &quot;RESPONDS_TO&quot;, &quot;objectType&quot;: &quot;FUZZY_QUOTE&quot;, &quot;objectId&quot;: &quot;FQ-300&quot;, &quot;revision&quot;: &quot;6&quot;},
-        {&quot;relation&quot;: &quot;CONTENT_SOURCE&quot;, &quot;objectType&quot;: &quot;QUOTE&quot;, &quot;objectId&quot;: &quot;Q-301&quot;, &quot;revision&quot;: &quot;2&quot;},
-        {&quot;relation&quot;: &quot;CONTENT_SOURCE&quot;, &quot;objectType&quot;: &quot;QUOTE&quot;, &quot;objectId&quot;: &quot;Q-302&quot;, &quot;revision&quot;: &quot;8&quot;}
-      ]
-    }]
+    &quot;batchId&quot;: &quot;SB-001&quot;,
+    &quot;state&quot;: &quot;ACCEPTED&quot;,
+    &quot;deliveries&quot;: [
+      {
+        &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+        &quot;deliveryId&quot;: &quot;SD-001-1&quot;,
+        &quot;messageId&quot;: &quot;SM-001-1&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;contactId&quot;: &quot;CONTACT-A&quot;
+        },
+        &quot;state&quot;: &quot;ACCEPTED&quot;
+      },
+      {
+        &quot;clientDeliveryId&quot;: &quot;D2&quot;,
+        &quot;deliveryId&quot;: &quot;SD-001-2&quot;,
+        &quot;messageId&quot;: &quot;SM-001-2&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;contactId&quot;: &quot;CONTACT-B&quot;
+        },
+        &quot;state&quot;: &quot;ACCEPTED&quot;
+      }
+    ]
   }
-}</code></pre><p>环境、发送人、收件人、CRM关联及来源关系由后端裁定并绑定预览。发送请求不允许覆写它们。可选strategyRef携带策略身份/版本，预览据此生成正文并冻结派发约束；切换策略须重新预览、保护用户编辑文本。正文手改不放宽策略的目标数、有效期等限制。</p><p>原quote→sources→qt_received_messages的关系由后端解析，发送台账保存可追溯引用和当时快照，不要求前端手工拼QT来源ID。关联是引用，不是修改原报价权限。预览关系不含客户端自由填写的外部协商号。</p><h2 id="section-8">7. 统一受理与结果</h2><pre data-language="json"><code>{
-  &quot;Code&quot;: &quot;0000&quot;, &quot;Msg&quot;: &quot;已受理&quot;, &quot;requestId&quot;: &quot;SEND-003&quot;,
+}</code></pre><p>后台保存Q-100版本7为两条发送记录的CONTENT_SOURCE。无需创建“询价对象”，也不伪造对方曾经发来的报价。来源引用不改变原报价归属，不增加访问隐藏客户信息的权限。</p><h2 id="section-5">4. 场景二：点击行情QT图标询价</h2><p>用户点击Q-200的对手CONTACT-C。假设原报价为Ofr，页面准备反向Bid文本，用户修改成2.92后确认发送。最优聚合行必须定位到真实来源quoteId，不能仅用券码推测对手。</p><p>请求主题：ficc.negotiation.send。</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;SEND-002&quot;,
+  &quot;source&quot;: {
+    &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
+    &quot;origin&quot;: {
+      &quot;objectType&quot;: &quot;QUOTE&quot;,
+      &quot;objectId&quot;: &quot;Q-200&quot;,
+      &quot;revision&quot;: &quot;4&quot;
+    }
+  },
+  &quot;deliveries&quot;: [
+    {
+      &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;contactId&quot;: &quot;CONTACT-C&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB bid 2.92 2000万 T+1，可以吗？&quot;
+    }
+  ]
+}</code></pre><p>同步受理响应：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;已受理，等待发送结果&quot;,
+  &quot;requestId&quot;: &quot;SEND-002&quot;,
   &quot;Data&quot;: {
-    &quot;batchId&quot;: &quot;SB-003&quot;, &quot;commandId&quot;: &quot;CMD-003&quot;, &quot;state&quot;: &quot;ACCEPTED&quot;,
-    &quot;acceptanceScope&quot;: &quot;DURABLE_LOCAL&quot;,
-    &quot;deliveries&quot;: [{&quot;deliveryId&quot;: &quot;SD-003-1&quot;, &quot;targetKey&quot;: &quot;TARGET-DEMAND-OWNER&quot;, &quot;messageId&quot;: &quot;SM-003-1&quot;, &quot;state&quot;: &quot;ACCEPTED&quot;}]
+    &quot;batchId&quot;: &quot;SB-002&quot;,
+    &quot;state&quot;: &quot;ACCEPTED&quot;,
+    &quot;deliveries&quot;: [
+      {
+        &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+        &quot;deliveryId&quot;: &quot;SD-002-1&quot;,
+        &quot;messageId&quot;: &quot;SM-002-1&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;contactId&quot;: &quot;CONTACT-C&quot;
+        },
+        &quot;state&quot;: &quot;ACCEPTED&quot;
+      }
+    ]
   }
-}</code></pre><p>建议先对整个选中集合完成身份/来源/策略校验，再异步持久受理并返回；校验不通过不发出部分批次。受理之后各目标独立派发，成功/拒绝/未知独立记录，批次不能用一个成功码掩盖部分失败。这个新增受理边界仍待评审，不改变旧接口。</p><p>统一目标状态：ACCEPTED→DISPATCHING→AWAITING_RESULT→ACKNOWLEDGED或REJECTED；无法确定为UNKNOWN，迟到证据回到原记录。多明细回执必须原样保留可核对范围；批次汇总可为PARTIAL。QT已受理不代表客户已读、接受价格或已成交。</p><p>actor＋topic＋requestId幂等；同键不同选中目标/正文冲突。重复请求即使预览已过期，也先查既有受理结果并按原权限返回，不因预览失效重发。受理前请求超时可带原requestId查询，没查到不等于证明未发送，恢复与提交竞态须通过幂等所有者裁决。</p><p>发送只传QT TEXT，不额外带结构化报价组。text是完整业务原文；适配器按已核验能力编码，不自动截断、拆消息或插入隐藏标签。产品写1—4000字符，而当前旧publish为preText/postText各300字符，这个差异必须真实验证后定容量；不能因新API采用text就声称QT支持4000字符。</p><h2 id="section-9">8. 一个发送模型及前后端职责</h2><p>一个批次关联多个delivery，每个delivery绑定一个个人收件人、一条文本消息和多条来源关系；多个来源报价共用一条消息。统一Command/VenueMessage/Attempt/Receipt和用户推送，不根据source.entry创建三套队列或三套状态表。</p><p>前端台账按产品需要投影：普通推荐可显示“报价×收件人”行，行情询价显示消息行，模糊需求回价保留单客户消息及全部来源报价。行数不是发送次数；这些行共用deliveryId/messageId及真实回执，不重复发文。</p><p>QuoteSvr负责内存快照校验、来源和业务关系、统一发送命令；QtIntake只编解码和处理外部证据；持久化与网络输出后台有界异步。按发送目标/既有协商依赖有序，不同目标并行，不要求所有用户过同一业务锁。原有群去重、Parser和本方回显忽略规则不变。</p><p>首期自动建立的关系只证明“此次发送引用了何种来源”。后续QT回复若缺少确切关联键，仍须候选/人工关联，不能因为都有原文就声称已经闭合外部双向会话。</p><h2 id="section-10">9. 评审及验证重点</h2><p>本轮已确认方向：统一发送接口、统一模型，通过来源和关系区分三场景。具体topic和字段命名、预览版本、整批受理边界仍为本稿提案。</p><p>实施前需完成：三个真实入口的默认方向/目标验证；多人逐人编辑/取消勾选；模糊客户不得错发给推荐方；来源版本变化和歧义QT拒发；重试/迟到/重启不双发；原始来源与发送台账完整关联；真实QT正文长度及回执边界核验。推荐证据和模糊报价是否已有稳定版本需检查真实接口，不能用原型值或手补字段替代。</p><p>本轮仅文档及JSON校验，未运行服务、修改代码、数据库或前端，未做端到端测试。之前首期稿的两个发送入口已被本提案替代，其余不冲突的协议证据和恢复原则保留。撤改、成交与配平继续后续评审。</p><footer>离线评审文档 · 所有图表内嵌，无外部网络依赖。接口、表结构及参数为待评审草案。</footer></main></body></html>
+}</code></pre><p>后台校验CONTACT-C确为Q-200对应的对手，保存RESPONDS_TO→Q-200版本4。本次发送不会确认、修改或撤销Q-200，也不会自动创建正式OMS报价。如果来源是模糊报价，origin使用FUZZY_QUOTE；默认反向仍遵守产品安全定位规则。</p><h2 id="section-6">5. 场景三：向模糊需求客户回价</h2><p>FQ-300是CONTACT-DEMAND发来的买入需求。用户选中右侧两笔符合范围的卖出报价，合成一段文本回给该客户。只发一条消息；绝不发送给Q-301/Q-302原来的报价机构。</p><p>请求主题：ficc.negotiation.send。</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;SEND-003&quot;,
+  &quot;source&quot;: {
+    &quot;entry&quot;: &quot;DEMAND_RECOMMENDATION&quot;,
+    &quot;origin&quot;: {
+      &quot;objectType&quot;: &quot;FUZZY_QUOTE&quot;,
+      &quot;objectId&quot;: &quot;FQ-300&quot;,
+      &quot;revision&quot;: &quot;6&quot;
+    }
+  },
+  &quot;quoteRefs&quot;: [
+    {
+      &quot;quoteId&quot;: &quot;Q-301&quot;,
+      &quot;revision&quot;: &quot;2&quot;
+    },
+    {
+      &quot;quoteId&quot;: &quot;Q-302&quot;,
+      &quot;revision&quot;: &quot;8&quot;
+    }
+  ],
+  &quot;deliveries&quot;: [
+    {
+      &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;contactId&quot;: &quot;CONTACT-DEMAND&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB ofr 2.90 2000万 T+1\n240210.IB ofr 3.10 3000万 T+1&quot;
+    }
+  ]
+}</code></pre><p>同步受理响应：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;已受理，等待发送结果&quot;,
+  &quot;requestId&quot;: &quot;SEND-003&quot;,
+  &quot;Data&quot;: {
+    &quot;batchId&quot;: &quot;SB-003&quot;,
+    &quot;state&quot;: &quot;ACCEPTED&quot;,
+    &quot;deliveries&quot;: [
+      {
+        &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+        &quot;deliveryId&quot;: &quot;SD-003-1&quot;,
+        &quot;messageId&quot;: &quot;SM-003-1&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;contactId&quot;: &quot;CONTACT-DEMAND&quot;
+        },
+        &quot;state&quot;: &quot;ACCEPTED&quot;
+      }
+    ]
+  }
+}</code></pre><p>后台核验需求、目标和所选报价的范围及方向关系，保存RESPONDS_TO→FQ-300版本6，以及CONTENT_SOURCE→Q-301版本2、Q-302版本8。正文沿用右侧Ofr方向，不再次反转。原报价方不冒充本方发送人。</p><h2 id="section-7">6. 统一查询与后续结果</h2><p>上述响应只表示系统受理，<strong>不表示QT已收到，更不表示对手已读、接受或成交</strong>。后续推送和查询共用deliveryId/messageId及状态，不新增三套业务推送。</p><p>查询主题：ficc.negotiation.send.get。</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;GET-003&quot;,
+  &quot;batchId&quot;: &quot;SB-003&quot;
+}</code></pre><p>以下为已经取得QT接受证据后的查询响应示例，并非本轮实测结果：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;GET-003&quot;,
+  &quot;Data&quot;: {
+    &quot;batchId&quot;: &quot;SB-003&quot;,
+    &quot;originalRequestId&quot;: &quot;SEND-003&quot;,
+    &quot;state&quot;: &quot;ACKNOWLEDGED&quot;,
+    &quot;source&quot;: {
+      &quot;entry&quot;: &quot;DEMAND_RECOMMENDATION&quot;,
+      &quot;origin&quot;: {
+        &quot;objectType&quot;: &quot;FUZZY_QUOTE&quot;,
+        &quot;objectId&quot;: &quot;FQ-300&quot;,
+        &quot;revision&quot;: &quot;6&quot;
+      }
+    },
+    &quot;deliveries&quot;: [
+      {
+        &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+        &quot;deliveryId&quot;: &quot;SD-003-1&quot;,
+        &quot;messageId&quot;: &quot;SM-003-1&quot;,
+        &quot;state&quot;: &quot;ACKNOWLEDGED&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;contactId&quot;: &quot;CONTACT-DEMAND&quot;,
+          &quot;institutionName&quot;: &quot;示例客户机构&quot;,
+          &quot;traderName&quot;: &quot;示例客户交易员&quot;
+        },
+        &quot;text&quot;: &quot;200205.IB ofr 2.90 2000万 T+1\n240210.IB ofr 3.10 3000万 T+1&quot;,
+        &quot;relations&quot;: [
+          {
+            &quot;relation&quot;: &quot;RESPONDS_TO&quot;,
+            &quot;objectType&quot;: &quot;FUZZY_QUOTE&quot;,
+            &quot;objectId&quot;: &quot;FQ-300&quot;,
+            &quot;revision&quot;: &quot;6&quot;
+          },
+          {
+            &quot;relation&quot;: &quot;CONTENT_SOURCE&quot;,
+            &quot;objectType&quot;: &quot;QUOTE&quot;,
+            &quot;objectId&quot;: &quot;Q-301&quot;,
+            &quot;revision&quot;: &quot;2&quot;
+          },
+          {
+            &quot;relation&quot;: &quot;CONTENT_SOURCE&quot;,
+            &quot;objectType&quot;: &quot;QUOTE&quot;,
+            &quot;objectId&quot;: &quot;Q-302&quot;,
+            &quot;revision&quot;: &quot;8&quot;
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre><p>联系人名称、发送身份、QT账号、CRM关联状态及来源快照由后端持久记录；详细查询按权限返回。原quote→sources→qt_received_messages引用由后端解析，前端不必拼接外部协商号。QT原回执和attempt记录用于证据追溯，未返回的外部ID不能伪造补齐。</p><p>统一状态：ACCEPTED→DISPATCHING→AWAITING_RESULT→ACKNOWLEDGED或REJECTED；发送结果无法确定时为UNKNOWN，迟到回报更新原记录。多个目标独立返回结果，批次可为PARTIAL；ACKNOWLEDGED以实际可证明的QT接受范围为准，不能用本地socket写成功代替。UNKNOWN不能自动换新请求号盲目重发。</p><h2 id="section-8">7. 校验失败、重试和异步边界</h2><p>例如第二场景引用了已经变化的来源版本。下列业务错误名称为提案，实施时需对齐现有错误码注册，不宣称这些Code已实现：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;SOURCE_VERSION_CONFLICT&quot;,
+  &quot;Msg&quot;: &quot;来源报价已更新，请刷新后确认发送&quot;,
+  &quot;requestId&quot;: &quot;SEND-002&quot;,
+  &quot;Data&quot;: {
+    &quot;accepted&quot;: false,
+    &quot;errors&quot;: [
+      {
+        &quot;field&quot;: &quot;source.origin.revision&quot;,
+        &quot;objectId&quot;: &quot;Q-200&quot;,
+        &quot;submittedRevision&quot;: &quot;4&quot;,
+        &quot;currentRevision&quot;: &quot;5&quot;
+      }
+    ]
+  }
+}</code></pre><p>建议保留上版的整批校验后受理边界：任一项无效则整批不派发；受理以后各目标独立发送并记录失败。这个边界及异步持久受理时点仍是待评审提案，不因删除preview便自动视为批准，也不改变旧接口语义。</p><p>同一用户＋主题＋requestId唯一识别请求；相同键和相同业务载荷返回原批次，不重新发送。相同键但来源、目标或正文不同应报幂等冲突。已受理重试先命中原结果，不因来源后续变化拒绝原请求或产生新消息。新编辑后的发送使用新requestId。查询时可使用原请求号（字段originalRequestId），不与查询操作自身requestId混淆。</p><p>QuoteSvr内存校验并冻结来源和发送内容，后续来源更新不会悄悄改变已受理文本；这是发送内容的内部快照，不是新增preview协议。若采用持久受理，在独立线程持久化成功后通过异步reply完成应答；不能让接入线程或业务锁等待数据库。持久化失败不能返回已受理，超时使用原requestId核查，查询暂未找到不等于一定未发送。</p><p>发送只使用QT TEXT，不额外传结构化报价组，不自动截断、拆分消息或插入隐藏标签。产品1—4000字符要求与旧publish中preText/postText各300字符限制的差异仍需真实验证；采用text字段不代表已验证4000字符能力。超限应明确拒绝。</p><h2 id="section-9">8. 分层、兼容与验证</h2><p>前端负责选择来源/收件人和最终文本确认；QuoteSvr EMS模块负责权限、来源关系、统一发送命令和台账；QtIntake作为QT适配器负责协议发送与回报证据。持久化、网络输出后台有界异步，按目标/协商依赖有序、不同目标并行；不引入全局业务锁。</p><p>一个批次包含多个delivery，每个delivery一个收件人、一条消息、多条来源引用；查询投影即使显示“报价×收件人”多行也不增加实际发送次数。原有ficc.qtrade.quote.publish兼容、下行群去重、Parser、本方18035=1回显忽略规则保持。后续收到的无精确关联键文本回复，不能仅凭此引用链宣称已经自动闭合外部会话。</p><p>本稿只更新接口设计和示例，不改代码、配置、数据库或前端。报价/询价/回价统一直接发送和取消preview已获用户确认；字段命名、整批受理边界、持久成功应答时点、错误码和长度上限尚待评审/实测。撤改、成交和配平不在本轮实现。</p><p>实施验收计划：三入口真实收件人和方向；多人独立编辑；多券仅单次发送；需求客户不被推荐机构替代；来源版本冲突；幂等重试/迟到/重启；QT回执与未知状态；来源链和CRM关联；权限隔离；真实长度与实际客户端接入。当前仅做文档JSON/链接/HTML结构核对，不等同端到端通过。</p><footer>离线评审文档 · 所有图表内嵌，无外部网络依赖。接口、表结构及参数为待评审草案。</footer></main></body></html>
