@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1220" viewBox="0 0 1500 1220" role="img"><title>04  新接口发送、回执及恢复时序</title><rect width="100%" height="100%" fill="#f7f9fc"/>
+<text x="32" y="50" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#172b4d">04  新接口发送、回执及恢复时序</text>
+<text x="32" y="81" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">建议D4：异步持久化完成后返回受理；业务线程不等待I/O。原有报价接口语义不变。</text>
+<rect x="18" y="115" width="224" height="60" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="130.0" y="146" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">前端 / GW</text>
+<line x1="130" y1="175" x2="130" y2="1110" stroke="#a1b2c5" stroke-dasharray="6 6"/>
+<rect x="323" y="115" width="224" height="60" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="435.0" y="146" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">EMS对象队列</text>
+<line x1="435" y1="175" x2="435" y2="1110" stroke="#a1b2c5" stroke-dasharray="6 6"/>
+<rect x="638" y="115" width="224" height="60" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="750.0" y="146" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">后台持久化</text>
+<line x1="750" y1="175" x2="750" y2="1110" stroke="#a1b2c5" stroke-dasharray="6 6"/>
+<rect x="948" y="115" width="224" height="60" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="1060.0" y="146" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">QT适配器</text>
+<line x1="1060" y1="175" x2="1060" y2="1110" stroke="#a1b2c5" stroke-dasharray="6 6"/>
+<rect x="1268" y="115" width="224" height="60" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="1380.0" y="146" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">QT网络</text>
+<line x1="1380" y1="175" x2="1380" y2="1110" stroke="#a1b2c5" stroke-dasharray="6 6"/>
+<polyline points="130,230 435,230" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="435,230 424.8683290659683,234.28360176539516 424.8683290659683,225.71639823460484" fill="#2859a6"/>
+<text x="138" y="215" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">1. quote.send：requestId、目标、原文、来源</text>
+<polyline points="435,310 750,310" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="750,310 739.8683290659683,314.28360176539513 739.8683290659683,305.71639823460487" fill="#2859a6"/>
+<text x="443" y="295" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">2. 提交对象＋命令＋outbox（后台执行）</text>
+<polyline points="750,390 435,390" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="435,390 445.1316709340317,385.71639823460487 445.1316709340317,394.28360176539513" fill="#2859a6"/>
+<text x="443" y="375" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">3. 提交完成事件；重新进入对象队列</text>
+<polyline points="435,470 130,470" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="130,470 140.13167093403175,465.71639823460487 140.13167093403175,474.28360176539513" fill="#2859a6"/>
+<text x="138" y="455" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">4. ACCEPTED_DURABLE：commandId及对象ID</text>
+<polyline points="435,550 1060,550" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="1060,550 1049.8683290659683,554.2836017653951 1049.8683290659683,545.7163982346049" fill="#2859a6"/>
+<text x="443" y="535" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">5. 内存派发VenueCommand；恢复时才补读outbox</text>
+<polyline points="1060,735 1380,735" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="1380,735 1369.8683290659683,739.2836017653951 1369.8683290659683,730.7163982346049" fill="#2859a6"/>
+<text x="1068" y="720" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">7. U41：固定原文、目标、外部消息号</text>
+<polyline points="1380,825 1060,825" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="1060,825 1070.1316709340317,820.7163982346049 1070.1316709340317,829.2836017653951" fill="#2859a6"/>
+<text x="1068" y="810" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">8. U29：消息号、操作关联及目标回执</text>
+<polyline points="1060,990 435,990" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="435,990 445.1316709340317,985.7163982346049 445.1316709340317,994.2836017653951" fill="#2859a6"/>
+<text x="443" y="975" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">10. VenueReport：传输事实、原始证据引用</text>
+<polyline points="435,1080 130,1080" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="130,1080 140.13167093403175,1075.7163982346049 140.13167093403175,1084.2836017653951" fill="#2859a6"/>
+<text x="138" y="1065" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">11. 更新投影并推送；业务效果仍独立判断</text>
+<rect x="835" y="610" width="450" height="85" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="1060.0" y="640" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#2859a6">6. 适配器后台记录发送意图</text>
+<text x="1060.0" y="670" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PREPARED → SEND_STARTED提交后才发送</text>
+<rect x="835" y="865" width="450" height="85" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="1060.0" y="895" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#2859a6">9. 后台保存每份回执</text>
+<text x="1060.0" y="925" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">关联不确定时保存证据，不猜测业务状态</text>
+<text x="35" y="1179" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#172b4d">断线/重启后：已证实未发送可派发；SEND_STARTED但无回执保持UNKNOWN，不能盲目重发。</text></svg>
