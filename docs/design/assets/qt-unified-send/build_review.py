@@ -1,0 +1,54 @@
+"""维护唯一首期设计入口及兼容旧链接，校验文档而非业务行为。"""
+from pathlib import Path
+import importlib.util
+import json
+import re
+import runpy
+import xml.etree.ElementTree as ET
+
+assets = Path(__file__).resolve().parent
+design = assets.parent.parent
+source = design/'QT上行报价询价回价-首期设计评审-20261226.md'
+alias = design/'QT统一上行发送接口-三场景报文评审-20261226.md'
+runpy.run_path(str(assets/'build_state_diagrams.py'), run_name='__main__')
+spec = importlib.util.spec_from_file_location('review_base', assets.parent/'venue-inquiry-draft01/build_review.py')
+base = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(base)
+base.SOURCE = source
+base.render_document()
+destination = source.with_suffix('.html')
+html = destination.read_text(encoding='utf-8')
+html = html.replace('FICC询价与多Venue交易 · Draft 01','QT上行报价询价回价 · 首期设计方案')
+html = html.replace('FICC 询价与交易','QT上行首期设计')
+html = html.replace('概要＋详细设计<br>Draft 01','唯一评审入口<br>统一发送与状态恢复')
+destination.write_text(html,encoding='utf-8')
+alias.with_suffix('.html').write_text('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+    '<meta http-equiv="refresh" content="0; url='+destination.name+'">'
+    '<title>方案已合并</title></head><body><p>本稿已合并至唯一首期方案：'
+    '<a href="'+destination.name+'">QT上行报价、询价、回价：首期设计方案</a>。'
+    '如未自动跳转，请点击链接。</p></body></html>',encoding='utf-8')
+for path in [source,alias]:
+    content = path.read_text(encoding='utf-8')
+    blocks = re.findall(r'```json\n(.*?)\n```',content,re.S)
+    for value in blocks:
+        json.loads(value)
+    assert content.count('```') == 2*len(blocks)
+    for link in re.findall(r'\]\(([^)]+)\)',content):
+        if not link.startswith(('https:','http:','#')):
+            assert (path.parent/link.split('#')[0]).exists(), link
+    columns = None
+    for line in content.splitlines():
+        if line.startswith('|'):
+            columns = line.count('|') if columns is None else columns
+            assert line.count('|') == columns
+        else:
+            columns = None
+    print(path.name, len(blocks), 'JSON samples checked')
+for name in ['architecture','send-state','quote-state']:
+    ET.parse(assets/(name+'.svg'))
+    assert (assets/(name+'.png')).exists()
+ids=set(re.findall(r'id="([^"]+)"',html))
+assert all(value in ids for value in re.findall(r'href="#([^"]+)"',html))
+assert '"previewId"' not in source.read_text(encoding='utf-8')
+assert '"contactId"' not in source.read_text(encoding='utf-8')
+print('文档、链接、HTML及三份SVG已检查；非业务端到端测试')

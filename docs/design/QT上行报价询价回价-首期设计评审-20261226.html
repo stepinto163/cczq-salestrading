@@ -1,81 +1,942 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QT上行首期（已修订）</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QT上行报价询价回价 · 首期设计方案</title><style>
     :root{color-scheme:light;--ink:#172b4d;--blue:#2859a6}*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:var(--ink);font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif}nav{position:fixed;top:0;left:0;bottom:0;width:250px;background:#162b49;color:white;padding:26px 18px;overflow:auto}nav strong{font-size:19px}nav small{display:block;color:#b8cce7;margin:10px 0 24px}nav a{display:block;color:#d5e5fb;text-decoration:none;padding:7px 8px;font-size:14px;border-radius:5px}nav a:hover{background:#2b4568}main{margin:24px 26px 24px 276px;background:white;max-width:1440px;padding:38px 44px;box-shadow:0 6px 30px #142e4b10}h1{font-size:30px;line-height:1.5}h2{font-size:25px;border-bottom:2px solid #c6d8ef;padding:25px 0 12px;scroll-margin-top:20px}h3{font-size:20px;margin-top:30px}p{margin:14px 0}a{color:var(--blue)}code{font-family:Consolas,monospace;background:#edf3fa;padding:2px 5px;border-radius:3px;font-size:.9em;overflow-wrap:anywhere}pre{background:#14263e;color:#edf5ff;padding:22px;overflow:auto;border-radius:8px;line-height:1.55;font-size:14px}pre code{background:none;padding:0;color:inherit}.table-scroll{overflow:auto;margin:20px 0}table{width:100%;border-collapse:collapse;font-size:14px}th{background:#e8f0fb;text-align:left}td,th{border:1px solid #d6e0ed;padding:10px 12px;vertical-align:top}tr:nth-child(even) td{background:#f8fafc}figure{margin:28px 0;page-break-inside:avoid}svg{width:100%;height:auto;display:block;border:1px solid #d8e2ee;border-radius:8px}figcaption{color:#52647a;font-size:13px;text-align:center;margin:8px}li{margin:7px 0}footer{margin-top:45px;border-top:1px solid #ccd6e1;padding-top:15px;color:#52647a;font-size:13px}button{margin-top:20px;border:1px solid #a8c3e6;border-radius:5px;background:transparent;color:white;padding:8px 12px;cursor:pointer}@media(max-width:1050px){nav{position:static;width:auto}nav a{display:inline-block}main{margin:12px;padding:22px}}@media print{nav{display:none}main{margin:0;padding:0;box-shadow:none;max-width:none}body{background:white;font-size:10pt}h1{font-size:22pt}h2{font-size:16pt;break-after:avoid}h3{font-size:12pt;break-after:avoid}td,th{font-size:9pt;padding:6px}pre{white-space:pre-wrap;background:#f3f6fa;color:#172b4d;font-size:9pt}tr{break-inside:avoid}a{color:inherit;text-decoration:none}.table-scroll{overflow:visible}figure{break-inside:avoid}}
-    </style><body><nav><strong>QT上行首期（已修订）</strong><small>旧接口提案已替代 · 2026-12-26<br>评审稿，未实施</small><a href="#section-2">1. 首期要解决的三件事</a><a href="#section-3">2. 用户流程和边界</a><a href="#section-4">3. 服务职责与交互</a><a href="#section-5">4. 对象与编号：哪些必须留</a><a href="#section-6">5. 接口提案及请求示例</a><a href="#section-12">6. 状态及对手回复</a><a href="#section-13">7. 首期存储与实现范围</a><a href="#section-14">8. 真实验收清单</a><a href="#section-15">9. 这次先确认的合同</a><a href="#section-16">10. 实际完成状态</a><button onclick="window.print()">打印 / 保存为PDF</button></nav><main><h1 id="section-1">QT上行报价、询价、回价：首期设计评审</h1><p>2026-12-26 · 待用户评审，未实施。</p><p><strong>后续修订：</strong> 当前接口评审改用<a href="QT统一上行发送接口-三场景报文评审-20261226.html">统一发送三场景稿</a>。用户已明确三场景共用发送接口；本文inquiry.send/quote.send拆分提案被替代，保留历史追溯。</p><p>本稿按用户最新要求收敛评审范围，只定上行报价、询价、回价。完整领域背景仍见<a href="FICC双边交易闭环-领域状态接口与数据设计-Draft03-20261226.html">Draft03</a>，本稿是当前首期评审入口。撤改、点价、成交、配平作为后续衔接，不代表取消此前需求；本轮不改产品代码。</p><p><a href="QT上行报价询价回价-首期设计评审-20261226.html">离线阅读版</a>。协议证据沿<a href="QT文本报价发送与更新撤销-入参及追踪讨论-20261224.md">QT文本上行核查</a>、<a href="FIX与STC交易模型研究-领域对象与状态机-20261226.md">FIX/STC研究</a>及<a href="CFETS公开协议检索与交易闭环设计参考-20261226.md">CFETS研究</a>。本文的新接口是提案，现有入口<code>ficc.qtrade.quote.publish</code>不是下面的新业务接口已经实现的证明。</p><h2 id="section-2">1. 首期要解决的三件事</h2><div class="table-scroll"><table><tr><th>动作</th><th>业务含义</th><th>用户操作</th><th>后端对象</th></tr><tr><td>主动报价</td><td>长城主动向明确对手表达买卖意向</td><td>选对手、填写原文、确认发送</td><td>本方QuoteBatch，允许没有结构化报价项</td></tr><tr><td>询价</td><td>向明确对手询问买卖条件</td><td>选对手、填写询问原文、确认发送</td><td>Inquiry；无需先有报价，也不是强制原生RFQ</td></tr><tr><td>回价</td><td>针对对手某笔来价或询问给出本方价格</td><td>从来价/询价上下文进入，核对接收人、编辑原文、确认发送</td><td>本方新QuoteBatch＋REPLY_TO关系</td></tr></table></div><p>三种动作均通过QT纯文本发送。业务语义在FICC内部明确保存，不能因为外部都使用文本便只剩一张通用聊天表；也不能宣称QT一定会把询问文本识别成某种结构化交易行为。</p><p>回价包括议价过程中给出新的本方价格；它不表示改掉对手报价，也不自动修改本方以前发出的报价。正式改单和撤价稍后单独评审。</p><h2 id="section-3">2. 用户流程和边界</h2><p><strong>主动报价/询价：</strong> 选择本方可用QT身份和对手机构/交易员 → 填写原文 → 预览真实接收目标与原文 → 发送 → 查看受理、回执和历史。</p><p><strong>回价：</strong> 从一笔有来源的客户报价或已关联来价进入 → 后端解析来源与对手 → 用户确认目标 → 编辑自己的回价原文 → 发送 → 来价、回价及发送记录互相可追溯。</p><p>如果收到消息的群号不是原发件人的个人账号，不能把群号当成回价对象。原发件人账号解析不出来时显示“接收目标待确认”，允许用户从正确环境的已核验目录选择；不自动发回接收消息的长城账号。</p><p>后台建立Case和Negotiation上下文，前端不要求用户先理解或手填这些编号。新业务首次进入可调用case.open并创建初始分支，后续操作复用该分支；进入页面或预览不会触发外发。源码实现阶段再细化未发送草稿清理，不用每次键入创建持久对象。</p><p>本期不自动确认下行客户报价、不自动创建正式行情、不自动成交。用户已批准的18035=1本方回显忽略、18035=2对手副本走现有Parser/路由/去重规则保留。</p><h2 id="section-4">3. 服务职责与交互</h2><figure><svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850" role="img"><title>首期：报价、询价、回价共用发送链路</title><rect width="100%" height="100%" fill="#f7f9fc"/>
-<text x="32" y="50" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#172b4d">首期：报价、询价、回价共用发送链路</text>
-<text x="32" y="81" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">业务语义由EMS保存；QT适配器只处理传输。回价关联原来价，但不自动确认报价或成交。</text>
-<rect x="40" y="150" width="370" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="225.0" y="182" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">前端 ＋ GW</text>
-<text x="225.0" y="210" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">选对手、编辑原文、确认发送</text>
-<text x="225.0" y="236" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">查询状态、历史及来源链</text>
-<rect x="560" y="150" width="400" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="760.0" y="182" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">QuoteSvr · EMS协商模块</text>
-<text x="760.0" y="210" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">inquiry.send / quote.send</text>
-<text x="760.0" y="236" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">来源、权限、幂等、业务对象</text>
-<rect x="1110" y="150" width="350" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="1285.0" y="181" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">QtIntake · QT适配器</text>
-<text x="1285.0" y="210" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">冻结目标与报文、发送尝试</text>
-<text x="1285.0" y="236" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">U41 TEXT / U29回执</text>
-<polyline points="410,205 560,205" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="560,205 549.8683290659683,209.28360176539516 549.8683290659683,200.71639823460484" fill="#2859a6"/>
-<text x="440" y="181" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">业务请求</text>
-<polyline points="960,205 1110,205" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="1110,205 1099.8683290659683,209.28360176539516 1099.8683290659683,200.71639823460484" fill="#2859a6"/>
-<text x="977" y="181" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">VenueCommand</text>
-<rect x="1110" y="435" width="350" height="100" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="1285.0" y="467" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">QT网络及明确对手</text>
-<text x="1285.0" y="495" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">报价 / 询问 / 回价原文</text>
-<polyline points="1200,260 1200,435" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="1200,435 1195.7163982346049,424.8683290659683 1204.2836017653951,424.8683290659683" fill="#2859a6"/>
-<text x="1115" y="353" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">发送原文</text>
-<polyline points="1370,435 1370,260" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="1370,260 1374.2836017653951,270.1316709340317 1365.7163982346049,270.1316709340317" fill="#2859a6"/>
-<text x="1380" y="353" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">实际回执</text>
-<rect x="560" y="435" width="400" height="100" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="760.0" y="467" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">状态投影及用户流</text>
-<text x="760.0" y="495" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">本地受理 / 已发送 / QT受理</text>
-<text x="760.0" y="521" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">拒绝 / 部分 / 未知分开显示</text>
-<polyline points="1110,230 1020,230 1020,380 900,380 900,260" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="900,260 904.2836017653951,270.1316709340317 895.7163982346049,270.1316709340317" fill="#2859a6"/>
-<text x="1030" y="351" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">VenueReport</text>
-<polyline points="760,260 760,435" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="760,435 755.7163982346049,424.8683290659683 764.2836017653951,424.8683290659683" fill="#2859a6"/>
-<text x="630" y="351" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">业务状态变化</text>
-<polyline points="560,485 230,485 230,260" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="230,260 234.28360176539516,270.1316709340317 225.71639823460484,270.1316709340317" fill="#2859a6"/>
-<text x="280" y="466" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">查询 / 推送 / 补消息</text>
-<rect x="40" y="660" width="570" height="115" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="325.0" y="692" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">后台参考数据与持久化</text>
-<text x="325.0" y="720" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">账号 / QT目录 / CRM内存快照；请求不回源</text>
-<text x="325.0" y="746" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">有界异步提交与恢复；不占业务线程等I/O</text>
-<rect x="770" y="660" width="690" height="115" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="1115.0" y="692" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">对手真实回复 → 现有下行链路 → 来源关联</text>
-<text x="1115.0" y="720" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">原有身份、Parser、群路由和去重保持</text>
-<text x="1115.0" y="746" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">明确外部引用自动关联；仅文本相似则候选待确认</text>
-<polyline points="670,260 490,340 490,610 325,610 325,660" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="325,660 320.71639823460487,649.8683290659683 329.28360176539513,649.8683290659683" fill="#2859a6"/>
-<polyline points="1285,535 1285,660" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="1285,660 1280.7163982346049,649.8683290659683 1289.2836017653951,649.8683290659683" fill="#2859a6"/>
-<text x="40" y="823" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#172b4d">首期不包含：自动成交、自动配平、把文本REF当原生撤销；这些需求保留后续评审。</text></svg><figcaption>首期上行职责和流程</figcaption></figure><div class="table-scroll"><table><tr><th>层次</th><th>首期职责</th><th>不承担的职责</th></tr><tr><td>前端</td><td>选对手、编辑原文、确认、展示状态和来源链</td><td>不生成QT协议号，不以本地超时判断发送失败</td></tr><tr><td>GW</td><td>登录身份、路由、支持延迟完成的应答</td><td>不执行报价/回执状态机</td></tr><tr><td>QuoteSvr内EMS协商模块</td><td>Inquiry/报价及关系、权限、命令幂等、原文快照、状态查询</td><td>不把QT传输成功当成交，不在热路径查库或等待FIX</td></tr><tr><td>QtIntakeSvr内Venue适配</td><td>U41编码、发送、U29/Reject接收及关联、会话与发送档案</td><td>不决定销售业务归属，不改变既有下行处理</td></tr><tr><td>VMS/用户事件流</td><td>已授权用户的查询、快照、推送及断线补消息</td><td>不重算或覆盖领域权威状态</td></tr><tr><td>后台参考数据与持久化</td><td>QT/STC/CRM完整内存快照、异步写入、恢复及历史查询</td><td>请求未命中不临时同步下载机构用户表</td></tr></table></div><p>按Negotiation有序，不同对手分支并行；同用户不同业务也不必串行。QT会话发送按实际协议保持有序和限速，是外部连接的约束，不把它扩大为全系统业务锁。</p><h2 id="section-5">4. 对象与编号：哪些必须留</h2><div class="table-scroll"><table><tr><th>对象</th><th>用途与关系</th></tr><tr><td>DealingCase / Negotiation</td><td>一件内部业务上下文及一个明确对手分支；首期不用成交配平逻辑控制发送</td></tr><tr><td>Inquiry</td><td>一次询问需求、原文、发起人和后续回复关系</td></tr><tr><td>QuoteBatch / NegotiatedQuote</td><td>一段本方或对手报价原文，以及可可靠识别的报价项；首期文本发送不依赖识别结果</td></tr><tr><td>Reply/Source关系</td><td>回应谁、参考了谁、来自哪笔现有quote/source/原始QT记录；这些关系不能混为一个ID</td></tr><tr><td>Command</td><td>一次用户提交，requestId幂等；超时查询/重试仍使用同一身份</td></tr><tr><td>VenueMessage / Attempt / Receipt</td><td>真实出站消息、每次发送尝试、每份回执；保存QT外部号及账号/环境作用域</td></tr></table></div><p>内部ID使用雪花；与现有quoteId、QT 18033/18044/18217等分别保存。原始接收记录继续留在qt_received_messages，通过现有source及显式关系引用，不新复制一份原始账本。指纹只作幂等内容核对，不用它代替所有业务ID。</p><h2 id="section-6">5. 接口提案及请求示例</h2><h3 id="section-7">5.1 接口范围</h3><p>沿用GW/DPS的Code/Msg/Data/requestId信封。新接口提议如下；既有quote.create/refer和旧qtrade.quote.publish语义不修改。</p><div class="table-scroll"><table><tr><th>接口</th><th>核心参数</th><th>返回/用途</th></tr><tr><td>ficc.dealing.capabilities.query / targets.query</td><td>当前账号允许的环境、Venue、目录搜索/分页</td><td>身份、目标、目录版本和能力新鲜度；不能由前端切换到未授权生产环境</td></tr><tr><td>ficc.dealing.case.open</td><td>requestId、可选来源、初始目标</td><td>caseId、negotiationId；只建业务上下文，不发QT</td></tr><tr><td>ficc.negotiation.open / get</td><td>caseId及目标，或negotiationId</td><td>新对手分支或既有来往、来源及revision</td></tr><tr><td>ficc.negotiation.inquiry.send</td><td>requestId、negotiationId、expectedRevision、text</td><td>创建Inquiry并受理发送</td></tr><tr><td>ficc.negotiation.quote.send</td><td>requestId、negotiationId、expectedRevision、text、可选replyTo</td><td>主动报价或回价；回价必须有明确的回复目标</td></tr><tr><td>ficc.negotiation.link.confirm</td><td>候选关系、版本、明确的询价或报价引用</td><td>对无法自动关联的回复人工确认，保留证据</td></tr><tr><td>ficc.dealing.command.get</td><td>commandId或原topic＋requestId</td><td>查询原受理和最终传输结果，含迟到回执</td></tr><tr><td>ficc.dealing.history.query / trace.get</td><td>分页过滤或某个对象ID</td><td>查询已发原文、接收目标、状态及完整来源链</td></tr><tr><td>ficc.dealing.stream/view/events系列</td><td>用户流、快照水位和补消息游标</td><td>沿Draft03合同展示更新；每用户独立sequence</td></tr></table></div><p>发送人由服务端从登录身份和已授权QT账号确认。目标在分支建立时固定；不能在一次send中偷偷换人。发送前用内存目录复核目标可用性，目录映射若实际变更则要求用户重新确认，不静默切到另一个QT号。</p><h3 id="section-8">5.2 主动报价</h3><p>以下对象编号为示例，环境和目标已在NG-A分支中确定：</p><pre data-language="json"><code>{
-  &quot;requestId&quot;: &quot;CLIENT-QUOTE-001&quot;,
-  &quot;negotiationId&quot;: &quot;NG-A&quot;,
-  &quot;expectedRevision&quot;: &quot;1&quot;,
-  &quot;text&quot;: {&quot;preText&quot;: &quot;示例券.IB ofr 2.90 2000万 T+1&quot;, &quot;postText&quot;: &quot;&quot;}
-}</code></pre><p>无replyTo即为主动报价。服务端持久保存这段原文并生成本方QuoteBatch；可以没有结构项，不调用Parser作为发送成功的前置条件。</p><h3 id="section-9">5.3 询价</h3><pre data-language="json"><code>{
-  &quot;requestId&quot;: &quot;CLIENT-INQUIRY-001&quot;,
-  &quot;negotiationId&quot;: &quot;NG-B&quot;,
-  &quot;expectedRevision&quot;: &quot;1&quot;,
-  &quot;text&quot;: {&quot;preText&quot;: &quot;请报示例券.IB卖价，2000万，T+1&quot;, &quot;postText&quot;: &quot;&quot;}
-}</code></pre><p>调用inquiry.send创建Inquiry。原文就是实际外发内容；不偷偷加“RFQ”标记或内部ID。不从“请报卖价”推定本方已发出可执行买单。可选结构化criteria以后可在不影响发送原文的前提下补入。</p><h3 id="section-10">5.4 回价</h3><pre data-language="json"><code>{
-  &quot;requestId&quot;: &quot;CLIENT-REPLY-001&quot;,
-  &quot;negotiationId&quot;: &quot;NG-A&quot;,
-  &quot;expectedRevision&quot;: &quot;3&quot;,
-  &quot;replyTo&quot;: {&quot;negotiatedQuoteId&quot;: &quot;NQ-IN-A1&quot;, &quot;termsRevision&quot;: &quot;1&quot;},
-  &quot;text&quot;: {&quot;preText&quot;: &quot;示例券.IB ofr 2.88 2000万 T+1&quot;, &quot;postText&quot;: &quot;&quot;}
-}</code></pre><p>调用quote.send。NQ-IN-A1由来源关联后返回给前端，绝不让前端把现有OMS quoteId直接填成这个ID。服务端校验对手/分支/权限及引用版本。对纯文本、没有报价项的来源，replyTo改用quoteBatchId＋textRevision。两种引用互斥，不要求为了回价伪造券和方向。未经结构化识别的对手询问可先保留为入站文本批次，无需增加一条正式OMS报价。</p><p>引用旧版本时明确返回来源已变化，并提供当前可见版本供用户确认；不自动用新价格替换用户正文。derivedFrom若用于参考另一家对手报价，与replyTo分别记录，不把参考对手当作发送对象。</p><h3 id="section-11">5.5 受理与结果</h3><pre data-language="json"><code>{
-  &quot;Code&quot;: &quot;0000&quot;, &quot;Msg&quot;: &quot;已受理&quot;, &quot;requestId&quot;: &quot;CLIENT-REPLY-001&quot;,
+    </style><body><nav><strong>QT上行首期设计</strong><small>唯一评审入口<br>统一发送与状态恢复 · 2026-12-26<br>评审稿，未实施</small><a href="#section-2">0. 已确认基线、范围和服务分工</a><a href="#section-3">1. 三场景共用一个接口</a><a href="#section-4">2. 公共请求字段与校验</a><a href="#section-5">3. 场景一：普通行情推荐报价</a><a href="#section-6">4. 场景二：点击行情QT图标询价</a><a href="#section-7">5. 场景三：向模糊需求客户回价</a><a href="#section-8">6. 统一查询与后续结果</a><a href="#section-9">7. 校验失败、重试和异步边界</a><a href="#section-10">8. 分层、兼容与验证</a><a href="#section-11">9. Venue原生地址及CRM关联（地址结构已确认）</a><a href="#section-12">10. 双向查询接口</a><a href="#section-17">11. 关联表及现有目录复用</a><a href="#section-22">12. QT广播ACK、错误与统一状态机</a><a href="#section-29">13. 异步状态推送、断线补拉与迟到ACK</a><a href="#section-36">14. 报价状态机图与FIX参考</a><a href="#section-39">15. 首期存储、待决项及验收边界</a><button onclick="window.print()">打印 / 保存为PDF</button></nav><main><h1 id="section-1">QT上行报价、询价、回价：首期设计方案</h1><p>2026-12-26 · 唯一首期设计入口 · 按已确认讨论重整 · 未实施。</p><p><strong>当前合同：报价、询价、回价统一直接调用ficc.negotiation.send，提交来源、Venue原生收件地址及最终正文；后台校验、受理后异步反馈QT结果。没有preview前置，不强制创建Inquiry，不强制CRM匹配，不先转明文QT号。</strong> 本文合并旧首期稿和三场景稿；冲突提案已删除，历史仅在Git保留。</p><p><a href="QT上行报价询价回价-首期设计评审-20261226.html">离线阅读版</a> · <a href="../../requirement/v2/ficc-platform-snapshot/docs/requirements-v2.md">产品V2-033/034</a>。所有ID、联系人和报价正文均为说明用示例，不代表真实测试报文。</p><h2 id="section-2">0. 已确认基线、范围和服务分工</h2><div class="table-scroll"><table><tr><th>已确认决定</th><th>当前方案</th></tr><tr><td>首期业务</td><td>产品三个实际入口：推荐报价、行情QT图标询价、模糊需求回价；不统一固化为RFQ</td></tr><tr><td>发送接口</td><td>统一ficc.negotiation.send；前端已有目标/正文直接提交，后端校验</td></tr><tr><td>发送内容</td><td>QT TEXT原文，不附结构化报价组、不靠发送前Parser、不偷偷改文或补标签</td></tr><tr><td>接收人</td><td>venue/addressType/address；QT_NICK_ID可直接上行，QT_NUMBER也支持</td></tr><tr><td>CRM</td><td>可选关联；双向查询复用QT成员目录，不以CRM缺失或明文号未查到阻止来源NickID发送</td></tr><tr><td>发送结果</td><td>FICC的ACCEPTED与QT的VENUE_ACCEPTED分开，后续状态异步推送；断线可补拉/查询</td></tr><tr><td>错误</td><td>逐目标保留原码和原因；UNKNOWN不盲目重发；迟到ACK更新原记录</td></tr><tr><td>状态归属</td><td>发送状态、外部报价事实、通知结果分开，不用ACK改变原OMS报价状态</td></tr><tr><td>兼容</td><td>现有quote.create/refer、旧qtrade.quote.publish返回保持；本方回显忽略、对手副本Parser/群路由/去重不变</td></tr><tr><td>本轮工作</td><td>设计评审；未实现接口、改表、连接FIX或做业务验收</td></tr></table></div><figure><svg xmlns="http://www.w3.org/2000/svg" width="1520" height="860" viewBox="0 0 1520 860" role="img"><title>QT上行首期：统一发送、异步回报与恢复</title><rect width="100%" height="100%" fill="#f7f9fc"/>
+<text x="32" y="50" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#172b4d">QT上行首期：统一发送、异步回报与恢复</text>
+<text x="32" y="81" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">报价 / 询价 / 回价只区分来源关系；无preview前置、无强制Inquiry、无CRM或明文转换前置。</text>
+<rect x="40" y="140" width="370" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="225.0" y="172" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">前端 ＋ GW/DPS</text>
+<text x="225.0" y="200" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">选择来源、Venue地址、最终文本</text>
+<text x="225.0" y="226" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">应答 / 状态推送 / 断线补拉</text>
+<rect x="560" y="140" width="400" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="760.0" y="172" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">QuoteSvr · EMS</text>
+<text x="760.0" y="200" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">ficc.negotiation.send</text>
+<text x="760.0" y="226" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">内存校验 / 幂等 / 关系 / 发送记录</text>
+<rect x="1100" y="140" width="370" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="1285.0" y="172" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">QtIntake · QT适配器</text>
+<text x="1285.0" y="200" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">U41 TEXT异步发送</text>
+<text x="1285.0" y="226" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">U29 / Reject回执与目标范围</text>
+<polyline points="410,175 560,175" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="560,175 549.8683290659683,179.28360176539516 549.8683290659683,170.71639823460484" fill="#2859a6"/>
+<text x="430" y="160" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">统一send</text>
+<polyline points="560,225 410,225" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="410,225 420.1316709340317,220.71639823460484 420.1316709340317,229.28360176539516" fill="#2859a6"/>
+<text x="430" y="247" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">ACCEPTED</text>
+<polyline points="960,175 1100,175" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="1100,175 1089.8683290659683,179.28360176539516 1089.8683290659683,170.71639823460484" fill="#2859a6"/>
+<text x="981" y="159" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">发送命令</text>
+<polyline points="1100,225 960,225" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="960,225 970.1316709340317,220.71639823460484 970.1316709340317,229.28360176539516" fill="#2859a6"/>
+<text x="980" y="248" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">标准回执</text>
+<rect x="1100" y="425" width="370" height="100" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="1285.0" y="457" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">QT交易网络</text>
+<text x="1285.0" y="485" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">实际对手 / NickID或QT号</text>
+<polyline points="1200,250 1200,425" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="1200,425 1195.7163982346049,414.8683290659683 1204.2836017653951,414.8683290659683" fill="#2859a6"/>
+<text x="1135" y="346" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">U41</text>
+<polyline points="1365,425 1365,250" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="1365,250 1369.2836017653951,260.1316709340317 1360.7163982346049,260.1316709340317" fill="#2859a6"/>
+<text x="1380" y="346" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">U29</text>
+<rect x="560" y="425" width="400" height="100" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="760.0" y="457" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">VMS · 按用户事件流</text>
+<text x="760.0" y="485" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">固定快照 / 独立epoch与sequence</text>
+<text x="760.0" y="511" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">事件补拉 / 有界队列</text>
+<polyline points="760,250 760,425" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="760,425 755.7163982346049,414.8683290659683 764.2836017653951,414.8683290659683" fill="#2859a6"/>
+<text x="780" y="348" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">已提交的状态变化</text>
+<polyline points="560,475 225,475 225,250" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="225,250 229.28360176539516,260.1316709340317 220.71639823460484,260.1316709340317" fill="#2859a6"/>
+<text x="245" y="456" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">异步UPDATE / 补拉 / 重建</text>
+<rect x="40" y="650" width="400" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="240.0" y="682" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">CRMSvr · 目录查询</text>
+<text x="240.0" y="710" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">CRM ↔ Venue地址内存索引</text>
+<text x="240.0" y="736" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">QtIntake后台采集目录 / 失败保留</text>
+<polyline points="100,250 100,650" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="100,650 95.71639823460484,639.8683290659683 104.28360176539516,639.8683290659683" fill="#2859a6"/>
+<text x="110" y="571" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">查询账号</text>
+<rect x="560" y="650" width="400" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="760.0" y="682" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">后台持久化 / 恢复</text>
+<text x="760.0" y="710" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">命令 / 发送原文 / 回执 / 用户事件</text>
+<text x="760.0" y="736" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">异步提交，不占业务线程等I/O</text>
+<polyline points="760,525 760,650" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="760,650 755.7163982346049,639.8683290659683 764.2836017653951,639.8683290659683" fill="#2859a6"/>
+<text x="780" y="592" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">可靠事件与恢复水位</text>
+<rect x="1100" y="650" width="370" height="110" rx="12" fill="#ffffff" stroke="#187a68" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1285.0" y="682" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#187a68">未来IDEAL / FQ适配</text>
+<text x="1285.0" y="710" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">同一业务合同，各自协议与能力</text>
+<text x="1285.0" y="736" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">不提前假定其原生地址或撤改能力</text>
+<text x="40" y="819" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" fill="#172b4d">原OMS报价状态、下行Parser/群去重/本方回显规则保持；原生撤改、成交和配平留后续。</text></svg><figcaption>首期架构与异步流转</figcaption></figure><div class="table-scroll"><table><tr><th>层</th><th>职责</th></tr><tr><td>前端</td><td>选来源与目标、编辑确认原文；调用统一发送；按版本合并应答/推送/补拉，展示来源与错误</td></tr><tr><td>GW/DPS</td><td>身份认证、路由、异步应答与主题订阅，不拥有报价状态机</td></tr><tr><td>QuoteSvr内EMS模块</td><td>权限及来源校验、统一发送命令/关系/幂等、目标和正文快照、操作结果及来源链</td></tr><tr><td>QuoteSvr内VMS/用户流</td><td>用户级固定水位快照、独立序号、异步状态推送和补拉</td></tr><tr><td>CRMSvr目录门面</td><td>CRM与Venue双向内存查询，后台刷新联合快照；不发送QT消息</td></tr><tr><td>QtIntake的Venue适配器</td><td>既有FIX会话、U41编码与发送、U29/Reject关联、QT目录采集；不决定销售归属</td></tr><tr><td>后台持久化/恢复</td><td>有界异步写入命令、原文、回执、事件及历史；恢复分页读取，不全量驻留历史</td></tr></table></div><p>模块按目标/协商依赖有序、不同分支并行；用户事件编号仅在本用户内顺序推进，不设全系统事件锁。外部会话限速留在适配器，不阻塞其他业务线程。</p><p>内部业务ID沿用雪花；requestId负责客户端重试，batchId/deliveryId/messageId/外部MsgID各有归属，不混为quoteId。后台可以建立/复用Case和对手协商上下文，但前端不用先创建Inquiry/Case再发送。未来独立Inquiry对象、原生撤改、点价成交和最终配平属于后续阶段，不成为首期发送前置。</p><p>后续跨Venue领域背景保留在<a href="FICC双边交易闭环-领域状态接口与数据设计-Draft03-20261226.html">完整领域研究Draft03</a>，其中与本首期接口不一致的旧提案以本文为准。背景参考：<a href="FIX与STC交易模型研究-领域对象与状态机-20261226.md">FIX/STC研究</a>、<a href="CFETS公开协议检索与交易闭环设计参考-20261226.md">CFETS研究</a>。</p><h2 id="section-3">1. 三场景共用一个接口</h2><div class="table-scroll"><table><tr><th>接口提案</th><th>用途</th></tr><tr><td>ficc.negotiation.send</td><td>直接提交最终文本、目标及来源，统一校验、受理和派发</td></tr><tr><td>ficc.negotiation.send.get</td><td>按当前用户的batchId或原requestId查询发送状态及关联</td></tr><tr><td>ficc.negotiation.send.query</td><td>当前用户发送台账分页查询</td></tr></table></div><p>不需要先创建Inquiry、申请预览凭证或调用另一接口生成待发送对象。名称报价、询价、回价不对应三套发送接口、队列、表或状态机。</p><div class="table-scroll"><table><tr><th>source.entry</th><th>产品场景</th><th>收件人</th><th>默认正文方向</th><th>保存的关系</th></tr><tr><td>RECOMMENDATION</td><td>普通行情推荐报价</td><td>用户选中的推荐联系人，可多人</td><td>保持来源报价方向</td><td>CONTENT_SOURCE→来源报价</td></tr><tr><td>MARKET_CONTACT</td><td>行情交易员旁QT图标询价</td><td>被点击来源报价的唯一对手</td><td>正式报价默认反向价量；用户可编辑</td><td>RESPONDS_TO→被点击报价</td></tr><tr><td>DEMAND_RECOMMENDATION</td><td>模糊需求推荐回价</td><td>左侧需求的唯一客户</td><td>右侧选中报价自身方向，不再反转</td><td>RESPONDS_TO→需求；CONTENT_SOURCE→所选报价</td></tr></table></div><p>这些是当前产品入口规则，不把未来所有询价都限制成上述入口。默认正文由现有页面交互准备；后端发送用户确认的text，不在发送时重新生成或偷偷替换。询价可以包含价格和数量，不能据此误判为另一种协议。</p><h2 id="section-4">2. 公共请求字段与校验</h2><div class="table-scroll"><table><tr><th>字段</th><th>含义及责任</th></tr><tr><td>requestId</td><td>当前用户本次发送的幂等键；同一次重试必须保持不变</td></tr><tr><td>source.entry</td><td>产品入口元数据，后端结合来源及权限核验</td></tr><tr><td>source.origin</td><td>被回应的原报价或需求，含类型、ID、版本；主动报价不需要</td></tr><tr><td>quoteRefs</td><td>用于组织正文的来源报价及版本；多券共用一条文本时保存全部引用</td></tr><tr><td>deliveries</td><td>本次选定的实际发送项；每项一个个人收件人、一条最终文本</td></tr><tr><td>deliveries[].clientDeliveryId</td><td>前端在本请求内设置的唯一项编号，响应逐项原样带回；不是预览凭证</td></tr><tr><td>deliveries[].recipient</td><td>venue、addressType及address原生地址，后端核验格式、权限及来源关系</td></tr><tr><td>deliveries[].text</td><td>用户确认的完整原文，后端校验后原样交给QT TEXT适配器</td></tr></table></div><p>收件人改为Venue原生地址，不要求先有内部联系人编号或CRM人员记录。addressType由该Venue适配器定义，避免将明文账号、加密标识、会员代码等混为一谈。CRM机构/人员是可选关联，不能把CRM匹配失败当成QT地址无效。地址结构及NickID直接发送已由用户确认；具体目录关联维护政策仍待评审，尚未实施。</p><p>发送人从已认证会话及本方账号目录确定，环境从部署配置确定；不接受前端覆写发件账号/owner或生产测试环境。收件地址须属于当前环境且符合该Venue已验证的寻址能力；已有可发送原生标识时不强制先做CRM或明文转换。姓名用于展示/留痕，不作为身份键。</p><p>前端已有推荐ID、策略ID时可携带相应引用辅助校验和审计，但不强制新造推荐版本凭证作为发送前置。后端依据已有推荐/策略快照核验；若现有数据不足，实施前明确缺口，不能默默去掉权限或目标约束。后台目录刷新，热路径不等待外部查询。</p><p>来源版本不符、报价失效或目标与来源不符时，明确拒绝并指出对应项；不能自行替换报价、收件人或用户文本。报价引用用于来源追踪，用户手改价格不要求与来源价格完全相等；保存实际发送正文及来源版本，不能声称编辑后价量仍等于来源。</p><h2 id="section-5">3. 场景一：普通行情推荐报价</h2><p>来源Q-100为Ofr，用户选两个推荐联系人，逐人确认正文。两人分别收到一条个人消息，不是QT群聊，也不按正文内的券数重复发送。</p><p>请求主题：ficc.negotiation.send。</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;SEND-001&quot;,
+  &quot;source&quot;: {
+    &quot;entry&quot;: &quot;RECOMMENDATION&quot;
+  },
+  &quot;quoteRefs&quot;: [
+    {
+      &quot;quoteId&quot;: &quot;Q-100&quot;,
+      &quot;revision&quot;: &quot;7&quot;
+    }
+  ],
+  &quot;deliveries&quot;: [
+    {
+      &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+        &quot;address&quot;: &quot;2000000001&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB ofr 2.90 2000万 T+1&quot;
+    },
+    {
+      &quot;clientDeliveryId&quot;: &quot;D2&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+        &quot;address&quot;: &quot;2000000002&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB ofr 2.90 2000万 T+1，可商量&quot;
+    }
+  ]
+}</code></pre><p>同步受理响应：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;已受理，等待发送结果&quot;,
+  &quot;requestId&quot;: &quot;SEND-001&quot;,
   &quot;Data&quot;: {
-    &quot;caseId&quot;: &quot;DC-1&quot;, &quot;negotiationId&quot;: &quot;NG-A&quot;, &quot;quoteBatchId&quot;: &quot;QB-OUT-1&quot;,
-    &quot;commandId&quot;: &quot;CMD-1&quot;, &quot;commandState&quot;: &quot;ACCEPTED&quot;, &quot;acceptanceScope&quot;: &quot;DURABLE_LOCAL&quot;,
-    &quot;resultScope&quot;: &quot;TRANSPORT_ACCEPTANCE&quot;
+    &quot;batchId&quot;: &quot;SB-001&quot;,
+    &quot;state&quot;: &quot;ACCEPTED&quot;,
+    &quot;deliveries&quot;: [
+      {
+        &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+        &quot;deliveryId&quot;: &quot;SD-001-1&quot;,
+        &quot;messageId&quot;: &quot;SM-001-1&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+          &quot;address&quot;: &quot;2000000001&quot;
+        },
+        &quot;state&quot;: &quot;ACCEPTED&quot;,
+        &quot;revision&quot;: &quot;1&quot;
+      },
+      {
+        &quot;clientDeliveryId&quot;: &quot;D2&quot;,
+        &quot;deliveryId&quot;: &quot;SD-001-2&quot;,
+        &quot;messageId&quot;: &quot;SM-001-2&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+          &quot;address&quot;: &quot;2000000002&quot;
+        },
+        &quot;state&quot;: &quot;ACCEPTED&quot;,
+        &quot;revision&quot;: &quot;1&quot;
+      }
+    ],
+    &quot;revision&quot;: &quot;1&quot;
   }
-}</code></pre><p>这是建议的新合同：对象、命令和待发事件由后台提交成功后返回受理，不等待QT回执；业务线程不Future/join等I/O。它还不是用户已批准的旧接口语义变更。</p><p>后续查询/推送保留commandId、messageId、业务对象ID、状态版本、原始回执引用、实际目标和错误信息。QT受理显示“QT已受理”，不能显示“对手已读”“价格已接受”或“已成交”。推送丢失可按用户epoch/sequence补拉；游标过期要求重新取快照。</p><h2 id="section-12">6. 状态及对手回复</h2><div class="table-scroll"><table><tr><th>输入/事实</th><th>本地记录与展示</th><th>后续</th></tr><tr><td>校验失败/容量不足，尚未受理</td><td>返回具体原因，不外发</td><td>修正后重新提交；不能吞消息后显示成功</td></tr><tr><td>后台提交成功</td><td>ACCEPTED，本地已受理</td><td>调度发送</td></tr><tr><td>开始发送/本地发送完成</td><td>DISPATCHING / AWAITING_RESULT，传输记录SENT</td><td>等待QT证据</td></tr><tr><td>明确匹配的QT成功回执</td><td>SUCCEEDED，结果范围TRANSPORT_ACCEPTANCE</td><td>仍不表示对手接受报价</td></tr><tr><td>明确拒绝/部分成功</td><td>REJECTED / PARTIAL及真实明细</td><td>保留原命令和原文供查证</td></tr><tr><td>超时、断线或崩溃后无法判断</td><td>UNKNOWN，结果待核查</td><td>不自动换编号重发；迟到回执更新原记录</td></tr><tr><td>对手回复下行</td><td>原接入照常处理；EXACT或人工确认后建立回复关系</td><td>更新询价进度/来往列表，发送命令的回执状态不被改成成交状态</td></tr></table></div><p>没有回执不等于没有发出。已有SEND_STARTED但未获结果的消息重启后保持未知；只有证实未发出的PREPARED消息才能恢复派发。后台存储严重故障暂停新上行受理，不能因此断开现有FIX接收；既有未决记录有界驻留、持久恢复，不日切丢弃。</p><p>纯文本回复不保证有机器可核验的“回复哪次询价”字段。仅同券、同方向、同对手、相近时间不能自动认定回复；可靠外部引用时自动关联，否则候选提示后人工确认。普通聊天是否从当前下行类型完整进入待关联列表必须在端到端中核验，不能假定只有35=S的报价接收已经覆盖所有询价回复。</p><h2 id="section-13">7. 首期存储与实现范围</h2><p>沿用Draft03的逻辑表，首期不提前建订单、执行或配平表。表结构细节见Draft03第10章；本稿仅限定首期必须保存的数据，物理建表仍待评审。</p><div class="table-scroll"><table><tr><th>表组</th><th>首期需要保存</th></tr><tr><td>dealing_cases / negotiations</td><td>发起人、业务上下文、固定双方、环境、账号、CRM关联快照及版本</td></tr><tr><td>negotiation_inquiries</td><td>询问原文、发起身份、时间、所属分支、发送命令、跟进状态</td></tr><tr><td>negotiation_quote_batches / batch_versions</td><td>来价/本方原文及版本、收发方向、报价方、发送命令、来源；无结构项也可保存</td></tr><tr><td>negotiation_quotes / quote_versions</td><td>已可靠识别的项及条款；外发纯文本不强制创建</td></tr><tr><td>dealing_case_sources / negotiation_links</td><td>现有quote/source/received记录关联、replyTo/derivedFrom、证据和确认人</td></tr><tr><td>dealing_commands / events / inbox及消费水位</td><td>用户请求幂等、状态事件、可靠交接、失败恢复；不靠无限内存去重</td></tr><tr><td>venue_messages / send_attempts / receipts / external_refs</td><td>冻结目标和报文、实际FIX发送、每份回执、QT编号作用域及迟到结果</td></tr><tr><td>dealing_user_events及相关投影</td><td>用户级推送、分页历史、来源链查询；复用满足合同的现有设施</td></tr></table></div><p>同一用户＋topic＋requestId重试返回原命令；同键不同内容报冲突。正常发布使用提交完成后的内存事件，不每条消息先落库再读回。变更按对象有序；恢复扫描后台分页，不把历史发送记录全部加载到热路径。</p><p>不新增“通用send覆盖所有动作”业务接口，也不复制三套FIX发送代码。两个业务入口inquiry.send和quote.send共用Venue发送引擎；回价由quote.send的明确引用表达。后续原生撤改沿稳定业务ID与外部发送档案接入，不靠文本相似度寻找原报价。</p><h2 id="section-14">8. 真实验收清单</h2><p>以下为计划，未执行本轮业务测试：</p><ol><li>主动文本报价、纯询问文本、明确引用回价分别走真实GW→QuoteSvr→QtIntake→PRL QT；核对出站原文、不带18117组、U29及对手实际收到的内容。</li><li>回价来源取真实下行，核对收到消息的长城账号、原发件人、群号，不能预补上游缺失的目标字段。</li><li>同文重试、同键异文、双击、断线后查询、重启恢复和迟到回执；不得双发或制造两份结果。</li><li>本方回显忽略、对手副本正常Parser、群去重不退化；一个发送动作不另行生成正式OMS报价。</li><li>对手询问/回复真实下行类型覆盖、可靠关联及歧义人工确认；核对quote/source/原始记录和页面来源链。</li><li>错误环境、目录变化、无权限、缺QT映射、CRM未匹配、超长正文、队列满和存储失败，校验与状态可解释。</li><li>外部连接/数据库慢时其他分支仍能推进，队列和缓存有界；负载测试另按本机授权逐档进行。</li><li>新用户流断线补拉、历史查询、页面状态一致；旧publish及旧报价接口兼容回归。修复交付时附对应增量Python脚本，未验部分如实标记。</li></ol><h2 id="section-15">9. 这次先确认的合同</h2><div class="table-scroll"><table><tr><th>项目</th><th>建议</th></tr><tr><td>业务入口</td><td>询价独立inquiry.send；主动报价与回价共用quote.send，回价必须引用来源</td></tr><tr><td>原文与目标</td><td>保持只发TEXT；用户确认原文和明确对手，后端冻结身份及来源；不自动拼接隐藏标记</td></tr><tr><td>发送粒度</td><td>建议一个命令对应一个明确个人目标；多对手展开成独立分支。群目标/旧广播能力不删除，但本期是否开放新页面群发另定，不能暗自上线</td></tr><tr><td>正文长度</td><td>先沿现有preText/postText各300字符校验，不自动截断或拆段；若产品需长文本，先确认真实QT限制再改</td></tr><tr><td>受理边界</td><td>建议后台持久化完成后回ACCEPTED，后续推送QT结果；既有接口合同保持</td></tr><tr><td>CRM缺失</td><td>已核验QT身份是发送前提；建议CRM映射缺失提示但不伪造关联。是否必须先补CRM再发送由用户定</td></tr></table></div><p>本次先评审以上合同，撤改、成交与最终配平不阻塞本轮设计讨论，也未被取消。新功能需要前端新增入口/展示，由同事按确认后的接口接入；“旧前端协议不变”不意味着旧客户端自动拥有新功能。</p><h2 id="section-16">10. 实际完成状态</h2><p>仅形成首期评审稿、架构图、接口示例和存储/验收范围；复用了已核查的协议和源码结论。本轮没有实现接口、改表、改配置、连接FIX或执行功能/性能测试。所有新增接口及业务取舍仍待用户评审，不作为QA已验收产品。</p><footer>离线评审文档 · 所有图表内嵌，无外部网络依赖。接口、表结构及参数为待评审草案。</footer></main></body></html>
+}</code></pre><p>后台保存Q-100版本7为两条发送记录的CONTENT_SOURCE。无需创建“询价对象”，也不伪造对方曾经发来的报价。来源引用不改变原报价归属，不增加访问隐藏客户信息的权限。</p><h2 id="section-6">4. 场景二：点击行情QT图标询价</h2><p>用户点击Q-200的对手（示例QT号2000000003）。假设原报价为Ofr，页面准备反向Bid文本，用户修改成2.92后确认发送。最优聚合行必须定位到真实来源quoteId，不能仅用券码推测对手。</p><p>请求主题：ficc.negotiation.send。</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;SEND-002&quot;,
+  &quot;source&quot;: {
+    &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
+    &quot;origin&quot;: {
+      &quot;objectType&quot;: &quot;QUOTE&quot;,
+      &quot;objectId&quot;: &quot;Q-200&quot;,
+      &quot;revision&quot;: &quot;4&quot;
+    }
+  },
+  &quot;deliveries&quot;: [
+    {
+      &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+        &quot;address&quot;: &quot;2000000003&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB bid 2.92 2000万 T+1，可以吗？&quot;
+    }
+  ]
+}</code></pre><p>同步受理响应：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;已受理，等待发送结果&quot;,
+  &quot;requestId&quot;: &quot;SEND-002&quot;,
+  &quot;Data&quot;: {
+    &quot;batchId&quot;: &quot;SB-002&quot;,
+    &quot;state&quot;: &quot;ACCEPTED&quot;,
+    &quot;deliveries&quot;: [
+      {
+        &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+        &quot;deliveryId&quot;: &quot;SD-002-1&quot;,
+        &quot;messageId&quot;: &quot;SM-002-1&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+          &quot;address&quot;: &quot;2000000003&quot;
+        },
+        &quot;state&quot;: &quot;ACCEPTED&quot;,
+        &quot;revision&quot;: &quot;1&quot;
+      }
+    ],
+    &quot;revision&quot;: &quot;1&quot;
+  }
+}</code></pre><p>后台校验QT号2000000003确为Q-200对应的对手，保存RESPONDS_TO→Q-200版本4。本次发送不会确认、修改或撤销Q-200，也不会自动创建正式OMS报价。如果来源是模糊报价，origin使用FUZZY_QUOTE；默认反向仍遵守产品安全定位规则。</p><h2 id="section-7">5. 场景三：向模糊需求客户回价</h2><p>FQ-300是需求客户（示例QT号2000000004）发来的买入需求。用户选中右侧两笔符合范围的卖出报价，合成一段文本回给该客户。只发一条消息；绝不发送给Q-301/Q-302原来的报价机构。</p><p>请求主题：ficc.negotiation.send。</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;SEND-003&quot;,
+  &quot;source&quot;: {
+    &quot;entry&quot;: &quot;DEMAND_RECOMMENDATION&quot;,
+    &quot;origin&quot;: {
+      &quot;objectType&quot;: &quot;FUZZY_QUOTE&quot;,
+      &quot;objectId&quot;: &quot;FQ-300&quot;,
+      &quot;revision&quot;: &quot;6&quot;
+    }
+  },
+  &quot;quoteRefs&quot;: [
+    {
+      &quot;quoteId&quot;: &quot;Q-301&quot;,
+      &quot;revision&quot;: &quot;2&quot;
+    },
+    {
+      &quot;quoteId&quot;: &quot;Q-302&quot;,
+      &quot;revision&quot;: &quot;8&quot;
+    }
+  ],
+  &quot;deliveries&quot;: [
+    {
+      &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+        &quot;address&quot;: &quot;2000000004&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB ofr 2.90 2000万 T+1\n240210.IB ofr 3.10 3000万 T+1&quot;
+    }
+  ]
+}</code></pre><p>同步受理响应：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;已受理，等待发送结果&quot;,
+  &quot;requestId&quot;: &quot;SEND-003&quot;,
+  &quot;Data&quot;: {
+    &quot;batchId&quot;: &quot;SB-003&quot;,
+    &quot;state&quot;: &quot;ACCEPTED&quot;,
+    &quot;deliveries&quot;: [
+      {
+        &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+        &quot;deliveryId&quot;: &quot;SD-003-1&quot;,
+        &quot;messageId&quot;: &quot;SM-003-1&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+          &quot;address&quot;: &quot;2000000004&quot;
+        },
+        &quot;state&quot;: &quot;ACCEPTED&quot;,
+        &quot;revision&quot;: &quot;1&quot;
+      }
+    ],
+    &quot;revision&quot;: &quot;1&quot;
+  }
+}</code></pre><p>后台核验需求、目标和所选报价的范围及方向关系，保存RESPONDS_TO→FQ-300版本6，以及CONTENT_SOURCE→Q-301版本2、Q-302版本8。正文沿用右侧Ofr方向，不再次反转。原报价方不冒充本方发送人。</p><h2 id="section-8">6. 统一查询与后续结果</h2><p>上述响应只表示系统受理，<strong>不表示QT已收到，更不表示对手已读、接受或成交</strong>。后续推送和查询共用deliveryId/messageId及状态，不新增三套业务推送。</p><p>查询主题：ficc.negotiation.send.get。</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;GET-003&quot;,
+  &quot;batchId&quot;: &quot;SB-003&quot;
+}</code></pre><p>以下为已经取得QT接受证据后的查询响应示例，并非本轮实测结果：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;GET-003&quot;,
+  &quot;Data&quot;: {
+    &quot;batchId&quot;: &quot;SB-003&quot;,
+    &quot;originalRequestId&quot;: &quot;SEND-003&quot;,
+    &quot;state&quot;: &quot;VENUE_ACCEPTED&quot;,
+    &quot;source&quot;: {
+      &quot;entry&quot;: &quot;DEMAND_RECOMMENDATION&quot;,
+      &quot;origin&quot;: {
+        &quot;objectType&quot;: &quot;FUZZY_QUOTE&quot;,
+        &quot;objectId&quot;: &quot;FQ-300&quot;,
+        &quot;revision&quot;: &quot;6&quot;
+      }
+    },
+    &quot;deliveries&quot;: [
+      {
+        &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+        &quot;deliveryId&quot;: &quot;SD-003-1&quot;,
+        &quot;messageId&quot;: &quot;SM-003-1&quot;,
+        &quot;state&quot;: &quot;VENUE_ACCEPTED&quot;,
+        &quot;recipient&quot;: {
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;institutionName&quot;: &quot;示例客户机构&quot;,
+          &quot;traderName&quot;: &quot;示例客户交易员&quot;,
+          &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+          &quot;address&quot;: &quot;2000000004&quot;
+        },
+        &quot;text&quot;: &quot;200205.IB ofr 2.90 2000万 T+1\n240210.IB ofr 3.10 3000万 T+1&quot;,
+        &quot;relations&quot;: [
+          {
+            &quot;relation&quot;: &quot;RESPONDS_TO&quot;,
+            &quot;objectType&quot;: &quot;FUZZY_QUOTE&quot;,
+            &quot;objectId&quot;: &quot;FQ-300&quot;,
+            &quot;revision&quot;: &quot;6&quot;
+          },
+          {
+            &quot;relation&quot;: &quot;CONTENT_SOURCE&quot;,
+            &quot;objectType&quot;: &quot;QUOTE&quot;,
+            &quot;objectId&quot;: &quot;Q-301&quot;,
+            &quot;revision&quot;: &quot;2&quot;
+          },
+          {
+            &quot;relation&quot;: &quot;CONTENT_SOURCE&quot;,
+            &quot;objectType&quot;: &quot;QUOTE&quot;,
+            &quot;objectId&quot;: &quot;Q-302&quot;,
+            &quot;revision&quot;: &quot;8&quot;
+          }
+        ],
+        &quot;revision&quot;: &quot;5&quot;
+      }
+    ],
+    &quot;revision&quot;: &quot;5&quot;
+  }
+}</code></pre><p>联系人名称、发送身份、QT账号、CRM关联状态及来源快照由后端持久记录；详细查询按权限返回。原quote→sources→qt_received_messages引用由后端解析，前端不必拼接外部协商号。QT原回执和attempt记录用于证据追溯，未返回的外部ID不能伪造补齐。</p><p>统一发送状态：ACCEPTED→DISPATCHING→AWAITING_RESULT→VENUE_ACCEPTED或REJECTED；已确认本地派发失败为FAILED；发送结果无法确定时为UNKNOWN，迟到回报更新原记录。多个目标独立返回结果，批次可为PARTIAL；VENUE_ACCEPTED以实际可证明的QT接受范围为准，不能用本地socket写成功代替。UNKNOWN不能自动换新请求号盲目重发。</p><h2 id="section-9">7. 校验失败、重试和异步边界</h2><p>例如第二场景引用了已经变化的来源版本。下列业务错误名称为提案，实施时需对齐现有错误码注册，不宣称这些Code已实现：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;SOURCE_VERSION_CONFLICT&quot;,
+  &quot;Msg&quot;: &quot;来源报价已更新，请刷新后确认发送&quot;,
+  &quot;requestId&quot;: &quot;SEND-002&quot;,
+  &quot;Data&quot;: {
+    &quot;accepted&quot;: false,
+    &quot;errors&quot;: [
+      {
+        &quot;field&quot;: &quot;source.origin.revision&quot;,
+        &quot;objectId&quot;: &quot;Q-200&quot;,
+        &quot;submittedRevision&quot;: &quot;4&quot;,
+        &quot;currentRevision&quot;: &quot;5&quot;
+      }
+    ]
+  }
+}</code></pre><p>建议保留上版的整批校验后受理边界：任一项无效则整批不派发；受理以后各目标独立发送并记录失败。这个边界及异步持久受理时点仍是待评审提案，不因删除preview便自动视为批准，也不改变旧接口语义。</p><p>同一用户＋主题＋requestId唯一识别请求；相同键和相同业务载荷返回原批次，不重新发送。相同键但来源、目标或正文不同应报幂等冲突。已受理重试先命中原结果，不因来源后续变化拒绝原请求或产生新消息。新编辑后的发送使用新requestId。查询时可使用原请求号（字段originalRequestId），不与查询操作自身requestId混淆。</p><p>QuoteSvr内存校验并冻结来源和发送内容，后续来源更新不会悄悄改变已受理文本；这是发送内容的内部快照，不是新增preview协议。若采用持久受理，在独立线程持久化成功后通过异步reply完成应答；不能让接入线程或业务锁等待数据库。持久化失败不能返回已受理，超时使用原requestId核查，查询暂未找到不等于一定未发送。</p><p>发送只使用QT TEXT，不额外传结构化报价组，不自动截断、拆分消息或插入隐藏标签。产品1—4000字符要求与旧publish中preText/postText各300字符限制的差异仍需真实验证；采用text字段不代表已验证4000字符能力。超限应明确拒绝。</p><h2 id="section-10">8. 分层、兼容与验证</h2><p>前端负责选择来源/收件人和最终文本确认；QuoteSvr EMS模块负责权限、来源关系、统一发送命令和台账；QtIntake作为QT适配器负责协议发送与回报证据。持久化、网络输出后台有界异步，按目标/协商依赖有序、不同目标并行；不引入全局业务锁。</p><p>一个批次包含多个delivery，每个delivery一个收件人、一条消息、多条来源引用；查询投影即使显示“报价×收件人”多行也不增加实际发送次数。原有ficc.qtrade.quote.publish兼容、下行群去重、Parser、本方18035=1回显忽略规则保持。后续收到的无精确关联键文本回复，不能仅凭此引用链宣称已经自动闭合外部会话。</p><p>本稿只更新接口设计和示例，不改代码、配置、数据库或前端。报价/询价/回价统一直接发送和取消preview已获用户确认；具体字段命名、整批受理边界、持久成功应答时点、错误码和长度上限尚待评审/实测。撤改、成交和配平不在本轮实现。</p><p>实施验收计划：三入口真实收件人和方向；多人独立编辑；多券仅单次发送；需求客户不被推荐机构替代；来源版本冲突；幂等重试/迟到/重启；QT回执与未知状态；来源链和CRM关联；权限隔离；真实长度与实际客户端接入。当前仅做文档JSON/链接/HTML结构核对，不等同端到端通过。</p><h2 id="section-11">9. Venue原生地址及CRM关联（地址结构已确认）</h2><p>发送合同采用Venue原生地址，不要求内部联系人主键。CRM负责客户关联和目录查询，不承担所有Venue地址的主键职责；QT身份明确但CRM未匹配时仍可发送。</p><p>统一结构为recipient={venue,addressType,address}。例如QT明文使用QT_NUMBER，加密标识使用QT_NICK_ID；这些是拟议业务枚举，适配器映射QT既有RoutingType，不让前端提交FIX字段。个人地址与群地址不能混淆，当前三个产品场景仍为个人发送，增加抽象不自动放开群发送。</p><p>示例中的2000000001—2000000004均为虚构说明值，不得用作真实测试目标。未来IDEAL、FQ沿用结构，原生地址类型和会员/交易员组合要求必须据实际协议确认，不假设所有Venue只有一个全局个人账号，也不伪造未来RoutingType。</p><p>源码核对：QTradePublishRequest.Recipient已有routingType/routingId，注释列52加密QT、53群、58QT号、59混合类型。QtDirectoryUser保存OrgID/NickID/QNo，QtUserDirectory按机构与nickId查目录；QTradeQuoteMapper把18058存为counterpartyId。故“有QT来源标识”不等于“必有明文QT号”；18004是接收方本方账号，不能拿来回复对手。用户本轮明确确认：QT下行NickID可直接作为上行接收方ID；本设计据此采用QT_NICK_ID→RoutingType 52，QT_NUMBER→58。源码支持这些类型的编码，本轮没有重新连接FIX做发送验收，不能将能力确认写成实测结果。</p><p>有可用QT来源地址：直接带入发送请求，CRM可为空；缺明文但具有可用加密地址时保留类型，不猜号码。只有CRM联系人：前端调用后端目录查询，取得当前环境该联系人的可用Venue地址并选择，然后发送；不让浏览器访问QT查询凭据。只有机构而没有明确交易员时返回候选人员，不能随便取机构内首个QT号。双向查询可能零条/一条/多条，属于关联解析而不是数学上的一一互转。</p><p>建议CRM接口扩展venueAddresses列表及反向查询能力；存储采用关联子表，不在CRM主表为QT/IDEAL/FQ各加固定列。以下区分内存目录对象和新增关系表。<strong>QT首期只新增crm_venue_links关联表，账号与地址复用既有QT目录。</strong></p><div class="table-scroll"><table><tr><th>逻辑对象（不等于均新建表）</th><th>关键字段</th><th>责任</th></tr><tr><td>Venue参与方内存投影</td><td>id、venue、environment、显示名称、外部机构标识、状态、更新时间</td><td>外部参与方，可以尚未关联CRM；内部ID不成为发送必填</td></tr><tr><td>Venue地址内存投影</td><td>party_id、address_type、address_value、scope、状态、来源、核验时间</td><td>同一参与方的多个地址或别名，如QT的NickID与QNo；作用域依Venue实际协议</td></tr><tr><td>crm_venue_links</td><td>party_id、crm_org_id、crm_trader_id（可空）、关联状态、证据来源、核验时间</td><td>CRM机构/人员到外部参与方的关系；保留未关联和歧义状态</td></tr></table></div><p>地址索引按venue＋environment＋scope＋address_type＋address_value隔离；实际唯一性服从Venue合同。机构统一信用代码可用于机构关联，不据此自动推定某个人员。姓名不作唯一键；离职/账号迁移须保留历史绑定及有效期，不把历史报价转挂到现任人员。</p><p>发送人来自认证会话；环境由后端部署配置固定。前端选择当前环境目录结果，后端再次核验，不信任前端提供的CRM关系。发送台账保存实际目标地址及当时可得CRM快照，之后映射改变不修改已发送事实。原请求幂等比较提交的原生地址及正文；已受理重试返回原批次，不因后台别名解析变化重新发。</p><p>后台维护完整/有界目录快照及索引，刷新失败保留旧快照并报告新鲜度；请求只查内存，不在发送热路径同步请求CRM/QT。未能确定地址是否可发送时明确失败或未就绪，不冒充已派发。原始来源、CRM客户、实际收件地址是不同概念，关联保存但不互相覆盖。</p><p>已确认：venue/addressType/address结构和NickID直接发送方向。后续实施仍需验证真实新接口链路；CRM关联建立规则、接口名及关联表设计见下文评审，不改业务实现。</p><h2 id="section-12">10. 双向查询接口</h2><h3 id="section-13">10.1 已有能力与本次新增边界</h3><div class="table-scroll"><table><tr><th>项目</th><th>当前源码证据</th><th>本轮设计处理</th></tr><tr><td>官方成员下载</td><td>QtDirectoryUser.fromJson读取OrgID、NickID、QNo</td><td>继续使用，不另造转换规则</td></tr><tr><td>账号落库</td><td>qt_user_directory保留机构、nick_id、qt_number，后二者已有普通索引</td><td>复用现表，昵称或人员名称不作为唯一键</td></tr><tr><td>内存查映射</td><td>QtUserDirectory.lookup(institution,nickId)；QtIntakeResource.counterpartQtNumber封装并可登记后台刷新</td><td>已有NickID→QT号内部能力；不能声称已有对外双向接口</td></tr><tr><td>QT原生发送</td><td>QTradePublishMessage.create将routingType/routingId写入216/217，支持52与58</td><td>适配QT_NICK_ID和QT_NUMBER，无须先转明文</td></tr><tr><td>CRM实体</td><td>CrmStore读取crm_org、crm_contact及crm_contact_org_rel</td><td>对外字段crmContactId对应crm_contact.id，不引入另一套交易员ID</td></tr></table></div><p>下面接口都是拟新增，统一由CRMSvr提供目录查询门面；QtIntake继续负责QT成员目录采集。不是让前端直接访问QT HTTPS接口，也不把发送接口转交给CRM。全部例子为虚构ID，不可用作真实发送目标。</p><h3 id="section-14">10.2 CRM → Venue地址：ficc.crm.venue.query</h3><p>指定CRM人员，可附机构作为消歧条件；仅指定机构时分页返回关联人员，不能自动取第一个发送。venue用于筛选，可省略以查看已接入网络。cursor和limit控制机构大列表，默认50、最大200为提案；cursor绑定查询及目录版本，快照失效明确要求重新查询。</p><p>请求：</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;CRM-VENUE-001&quot;,
+  &quot;crmOrgId&quot;: &quot;ORG-100&quot;,
+  &quot;crmContactId&quot;: &quot;PERSON-100&quot;,
+  &quot;venue&quot;: &quot;QT&quot;,
+  &quot;limit&quot;: 50
+}</code></pre><p>响应：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;CRM-VENUE-001&quot;,
+  &quot;Data&quot;: {
+    &quot;environment&quot;: &quot;prl&quot;,
+    &quot;directoryState&quot;: &quot;READY&quot;,
+    &quot;directoryVersion&quot;: &quot;DIR-100&quot;,
+    &quot;lastSuccessTime&quot;: &quot;2026-12-26T09:00:00+08:00&quot;,
+    &quot;nextCursor&quot;: null,
+    &quot;items&quot;: [
+      {
+        &quot;crmOrgId&quot;: &quot;ORG-100&quot;,
+        &quot;crmContactId&quot;: &quot;PERSON-100&quot;,
+        &quot;institutionName&quot;: &quot;示例机构&quot;,
+        &quot;contactName&quot;: &quot;示例交易员&quot;,
+        &quot;linkStatus&quot;: &quot;CONFIRMED&quot;,
+        &quot;addresses&quot;: [
+          {
+            &quot;venue&quot;: &quot;QT&quot;,
+            &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+            &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+          },
+          {
+            &quot;venue&quot;: &quot;QT&quot;,
+            &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+            &quot;address&quot;: &quot;2000000001&quot;
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre><p>两种地址是同一外部账号的别名，不是两名收件人；前端选择其中一种发送，不能据此发两遍。未找到已确认关联时返回items=[]，不伪造账号；有歧义的候选不混入可直接使用的CONFIRMED结果。CRM查无人员、无查询权限、目录首载未就绪分别明确报错，不把系统不可用返回成“没有账号”。</p><h3 id="section-15">10.3 Venue地址 → CRM及账号别名：ficc.venue.identity.resolve</h3><p>接收相同的Venue地址结构。可附institutionCreditCode帮助QT目录定位，但不改变实际发送地址，非QT适配器不套用该字段。缺机构时查类型索引，出现多个候选返回AMBIGUOUS，不取首个。environment由部署决定，客户端不能切换生产/PRL目录。</p><p>请求：</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;VENUE-CRM-001&quot;,
+  &quot;identity&quot;: {
+    &quot;venue&quot;: &quot;QT&quot;,
+    &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+    &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+  }
+}</code></pre><p>响应：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;VENUE-CRM-001&quot;,
+  &quot;Data&quot;: {
+    &quot;environment&quot;: &quot;prl&quot;,
+    &quot;directoryState&quot;: &quot;READY&quot;,
+    &quot;directoryVersion&quot;: &quot;DIR-100&quot;,
+    &quot;lastSuccessTime&quot;: &quot;2026-12-26T09:00:00+08:00&quot;,
+    &quot;identityStatus&quot;: &quot;MATCHED&quot;,
+    &quot;identities&quot;: [
+      {
+        &quot;addresses&quot;: [
+          {
+            &quot;venue&quot;: &quot;QT&quot;,
+            &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+            &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+          },
+          {
+            &quot;venue&quot;: &quot;QT&quot;,
+            &quot;addressType&quot;: &quot;QT_NUMBER&quot;,
+            &quot;address&quot;: &quot;2000000001&quot;
+          }
+        ],
+        &quot;institutionName&quot;: &quot;示例机构&quot;,
+        &quot;name&quot;: &quot;示例交易员&quot;,
+        &quot;crmStatus&quot;: &quot;MATCHED&quot;,
+        &quot;crmLinks&quot;: [
+          {
+            &quot;crmOrgId&quot;: &quot;ORG-100&quot;,
+            &quot;crmContactId&quot;: &quot;PERSON-100&quot;,
+            &quot;linkStatus&quot;: &quot;CONFIRMED&quot;
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre><p>将请求identity改为QT_NUMBER及明文号，即为QT号→NickID/CRM的反查，复用相同接口及响应。只需要两种QT账号互查，也使用此接口，不要求必须有CRM结果。</p><p>状态分开表示：identityStatus为MATCHED/NOT_FOUND/AMBIGUOUS；每个候选的crmStatus为MATCHED/ORG_ONLY/UNMATCHED/AMBIGUOUS。ORG_ONLY只返回机构关联、crmContactId=null；UNMATCHED返回crmLinks=[]。QT映射成功但CRM为空是正常结果。此时收到的有效NickID仍可以直接发送，不以CRM或明文号查不到为拒发条件。</p><p>directoryState=STALE时仍可返回最后成功快照，并显示lastSuccessTime；不能把STALE等同账号失效。首载NOT_READY用明确错误返回，不返回伪空目录。响应可见范围按用户现有CRM/目录权限过滤；不因拿到外部ID而泄露无权查看的CRM客户。</p><h3 id="section-16">10.4 直接用下行NickID发送</h3><p>以下仍是ficc.negotiation.send，不调用转换或preview作为前置：</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;SEND-NICK-001&quot;,
+  &quot;source&quot;: {
+    &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
+    &quot;origin&quot;: {
+      &quot;objectType&quot;: &quot;QUOTE&quot;,
+      &quot;objectId&quot;: &quot;Q-200&quot;,
+      &quot;revision&quot;: &quot;4&quot;
+    }
+  },
+  &quot;deliveries&quot;: [
+    {
+      &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+      &quot;recipient&quot;: {
+        &quot;venue&quot;: &quot;QT&quot;,
+        &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+        &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+      },
+      &quot;text&quot;: &quot;200205.IB bid 2.92 2000万 T+1，可以吗？&quot;
+    }
+  ]
+}</code></pre><p>后台从原始来源核对对手NickID、用户权限及当前环境，直接编码216=52、217=NickID；无需等待组织成员查询或CRM。若传QT_NUMBER则216=58、217=QT号。与来源对手是否相同的别名校验只查本地完整目录；不得在热路径等待HTTPS。机构信用代码只用于后台目录定位，不替代收件人。</p><p>同批同时选入已知同一账号的NickID与QT号，建议报DUPLICATE_RECIPIENT要求用户保留一个，不静默丢掉其中可能不同的正文。尚无映射时不能猜测两种地址等价；来源回复优先保留原NickID，减少此类歧义。跨请求沿用requestId幂等规则，不增加“同人同文就禁止再次发送”的业务去重。</p><h2 id="section-17">11. 关联表及现有目录复用</h2><h3 id="section-18">11.1 现有两张表保持责任</h3><div class="table-scroll"><table><tr><th>表</th><th>当前关键字段/索引</th><th>处理</th></tr><tr><td>qt_user_directory</td><td>PK(institution_credit_code,nick_id)；qt_number；机构/人员/部门名称；active；first_seen_at/last_seen_at；nick_id及qt_number普通索引</td><td>官方目录的唯一采集来源；两种账号映射已有，不再建QT映射副本</td></tr><tr><td>qt_institution_refresh_state</td><td>PK(institution_credit_code)；directory_environment；last_success_at/next_attempt_at/failure_count/last_error/user_count</td><td>机构刷新水位，失败保留旧目录，PRL/production防混载</td></tr></table></div><p>注意：现有qt_user_directory没有environment列，环境来自刷新状态且启动拒绝混环境，不能写成现表已经按环境复合主键。首期继续每部署环境独立目录；若将来合并存储多环境，需单独迁移主键和全部查询，不能仅加一列便宣称兼容。现表是当前账号目录，不完整保存旧账号别名的历史；历史发送对象依靠当时发送快照，不反查今天的目录篡改历史。</p><h3 id="section-19">11.2 新增crm_venue_links（设计表，不执行DDL）</h3><p>位于现有FICC业务schema，schema名从部署配置读取；CRM原表保持原归属，不向STC/CRM外部数据库写入。只新增这张关系表；第9节参与方/地址为统一内存投影，QT首期不物化重复目录。未来Venue新增采集器即可适配该投影，是否需通用目录表由实际协议决定。</p><div class="table-scroll"><table><tr><th>字段</th><th>PostgreSQL类型</th><th>含义</th></tr><tr><td>id</td><td>varchar(64) PK</td><td>关联记录编号，使用既有ID机制；不作为发送必填</td></tr><tr><td>venue</td><td>varchar(32) NOT NULL</td><td>QT/IDEAL/FQ等网络</td></tr><tr><td>environment</td><td>varchar(32) NOT NULL</td><td>部署环境，QT沿现值prl/production</td></tr><tr><td>party_scope</td><td>text NOT NULL</td><td>外部身份作用域，QT使用目录机构信用代码；其他Venue由适配器定义</td></tr><tr><td>party_key_type</td><td>varchar(32) NOT NULL</td><td>外部身份主键类型；QT目录关联采用QT_NICK_ID</td></tr><tr><td>party_key</td><td>text NOT NULL</td><td>对应NickID或其他网络稳定成员标识，不用姓名</td></tr><tr><td>crm_org_id</td><td>varchar(64) NOT NULL</td><td>已匹配CRM机构ID，保留字符串类型</td></tr><tr><td>crm_contact_id</td><td>varchar(64) NULL</td><td>crm_contact.id；空表示只关联机构</td></tr><tr><td>link_status</td><td>varchar(16) NOT NULL</td><td>CANDIDATE/CONFIRMED/REVOKED</td></tr><tr><td>evidence_source</td><td>varchar(32) NOT NULL</td><td>既有已确认映射、人工确认、官方目录等证据类别</td></tr><tr><td>evidence_ref</td><td>text NULL</td><td>关联证据引用，不存凭据；不复制大段原始FIX</td></tr><tr><td>valid_from</td><td>timestamptz NOT NULL</td><td>生效起点</td></tr><tr><td>valid_to</td><td>timestamptz NULL</td><td>失效时间，空表示尚未结束</td></tr><tr><td>revision</td><td>bigint NOT NULL</td><td>关系版本，防止并发更新互相覆盖</td></tr><tr><td>created_at / updated_at</td><td>timestamptz NOT NULL</td><td>审计时间</td></tr><tr><td>created_by / updated_by</td><td>varchar(64) NOT NULL</td><td>操作人或后台任务身份</td></tr></table></div><p>约束/索引建议：</p><ul><li>当前已确认关联唯一索引(venue,environment,party_scope,party_key_type,party_key)，限定link_status=CONFIRMED且valid_to IS NULL；同一外部身份允许多个待确认候选，但不自动选择。一个CRM人员可以对应多个Venue身份，不对crm_contact_id做唯一约束。</li><li>正向查询索引(environment,crm_contact_id,venue)和(environment,crm_org_id,venue)，对当前CONFIRMED记录建立部分索引。</li><li>反向查询/候选索引(venue,environment,party_key_type,party_key)，支持没有scope的请求返回全部候选，不能假定NickID跨机构全局唯一。</li><li>检查valid_to为空或大于valid_from；REVOKED必须结束有效期。修改已确认关系时，在后台同一事务关闭旧行并插入新行，保留历史；relation revision及目录版本随快照发布。</li><li>CRM数据跨库不建物理外键；由关联维护流程校验crm_contact_org_rel中的真实机构归属。只有信用代码命中可建立机构关联，不能据此确认人员；重名不能自动确认，既有人员匹配规则不因此改变。</li></ul><p>未知CRM的QT账号不需要插入一条伪造crm_org_id的关系记录，目录正常存在即可。成员暂时不在本次完整目录时，账号状态与CRM关联分别处理，不删除历史关系。人工关联维护的写接口、权限和确认页面不在本轮新增发送范围；实施时若缺已有可信绑定来源，再单独评审，不假装该关系天然存在。</p><p>QT主键取机构信用代码+NickID，QNo来自同一目录行作为别名，不为同一用户重复建两条CRM绑定。若未来官方目录证明NickID发生迁移或机构关系变化，结束旧关系并基于明确证据建立新关系，不凭同名自动转绑；历史发送保留旧地址/关联快照。</p><h3 id="section-20">11.3 服务归属、刷新与内存查询</h3><p>QtIntake是QT目录采集唯一写入者，继续按机构合并刷新、失败保留旧数据。CRMSvr作为统一查询门面，后台载入当前环境QT目录、CRM数据和crm_venue_links，构建不可变联合快照后原子替换；无需新部署服务。跨库读取不能装作一个分布式事务：记录各来源版本/成功时间、核验关联完整性，失败保留上一完整快照。</p><p>新增正向索引CRM人员/机构→身份列表，反向索引(venue,type,address)→候选身份列表；同一QT目录行贡献NickID和QNo两个索引。当前QtUserDirectory内存主要只有机构→NickID索引，这些反向及CRM索引属于待实现内容，不能把数据库已有qt_number索引当作内存能力已完成。</p><p>周期刷新先建议30秒并可配置，缺失可异步通知采集器刷新相应机构且受现有冷却/容量限制；请求不等待刷新完成。查询刷新延迟只影响展示/关联补齐，不阻止来源已明确的NickID发送。QtIntake或其他Venue适配器负责协议能力和外部证据，CRM门面不代发消息。</p><h3 id="section-21">11.4 待执行验收</h3><p>NickID直接发送且CRM/明文目录均未命中；QT号与NickID双向查询同一人；CRM人员关联多个网络；仅机构匹配；重名/同号候选；机构查询分页；环境串用拒绝；首次未就绪与刷新失败保留旧目录；同人双地址重复目标；关系失效/重新绑定不改历史；权限隔离；并发刷新期间查询读一致快照；实际客户端选中地址到U41/U29的端到端闭合。本轮只核对源码和文档结构，未执行这些业务测试。</p><p>源码依据：<a href="../../iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/resources/db/qt-user-directory.sql">目录DDL</a>、<a href="../../iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/java/ficc/qtintake/QtUserDirectory.java">目录内存</a>、<a href="../../iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/java/ficc/qtintake/QtDirectoryUser.java">目录成员</a>、<a href="../../iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/java/ficc/qtintake/QTradePublishMessage.java">上行编码</a>、<a href="../../iteration1/cgws-ficc-saletrading-crmsvr/src/main/java/ficc/crm/CrmStore.java">CRM读取</a>。</p><h2 id="section-22">12. QT广播ACK、错误与统一状态机</h2><p><strong>用户已确认（2026-12-26）：</strong> 采用本节ACK与错误整合规则：区分本地ACCEPTED与VENUE_ACCEPTED；全部/部分失败逐目标处理并保留QT原码、原因；超时或断线结果不确定为UNKNOWN，迟到回执更新原记录、不盲目重发；报价操作结果与聊天通知结果分开。既有publish返回兼容，不以ACK改变原OMS报价状态。此次确认是设计决策，不是开发或上线指令，也不代表负向端到端已验证；其他尚待讨论的受理边界、正文上限等不因此自动确认。</p><h3 id="section-23">12.1 核查证据及适用范围</h3><p>已核对官方《现券-价格广播FIX V1.9》字段表、U29响应表，以及现有QTradePublisher/QTradePublishMessage/qtrade-publish-ack.xml和12月24日真实PRL报文。协议原件可读副本位于D:/workspace/greatewall/qtrade/production-query/references/官方接口文档/广播+关系链/【接口定义】现券-价格广播【FIX】V1.9.xlsx。</p><p>真实证据不是本轮新发送：.tmp/qt-text-probe-20261224/evidence/wire.private.jsonl有四条U29成功，接收时间UTC 07:36:04.240、07:36:29.989、07:36:55.745、07:37:21.580；.tmp/qt-structured-conflict-20261224/evidence/wire.private.jsonl有一条UTC 07:57:32.299。五条均为11251=0、18217=1、11261=1，明细216=56、217=ALL、58=success，18044分别与发送请求关联。原始文件仅本机保存，不复制敏感日志到工作档案。</p><p>这证明QT会给U41返回业务ACK，而且成功可能仅回ALL汇总，不逐人回单。它不证明对手已读、已接受交易，也不能拿S/U49下行来替代发送ACK：普通聊天文本即使ACK成功，也可能不产生S报价。12月24日结构化样例还有本方U49先于U29到达，故不能要求来源消息、ACK、下行报价固定到达次序。</p><p>本轮未找到已核实的真实11251=1/2或撤销ErrorType=2失败样本；错误映射以V1.9官方定义及源码核对为依据，相关单测代码不能算真实负向端到端通过。本轮不占用FIX会话、不发新消息。</p><h3 id="section-24">12.2 协议字段与关联</h3><div class="table-scroll"><table><tr><th>字段</th><th>官方含义</th><th>我们的处理</th></tr><tr><td>35=U29</td><td>U41的处理结果反馈</td><td>作为Venue业务回执证据</td></tr><tr><td>18044 MsgID</td><td>原发送请求编号</td><td>找到发送message/attempt及目标集合，不用券码或正文猜</td></tr><tr><td>18217 ClUpdateSeqNum</td><td>本批次新增/修改/撤销统一递增的操作序号，响应按上行原值返回，可选</td><td>保存操作关联，旧新增ACK不能推进后续撤销</td></tr><tr><td>11251=0</td><td>全部成功</td><td>本次U41目标集合处理成功</td></tr><tr><td>11251=1</td><td>部分失败</td><td>明细只列失败人员，其余原目标按协议判定成功</td></tr><tr><td>11251=2</td><td>全部失败</td><td>整个本次U41目标集合失败</td></tr><tr><td>11261</td><td>回执描述循环组</td><td>不是成功收件人数量；保留所有明细</td></tr><tr><td>216/217</td><td>目标类型/ID；全成功和全失败时56/ALL</td><td>ALL指原请求目标集合，不能误当作本次发给全市场</td></tr><tr><td>58</td><td>成功说明或错误原因</td><td>保存原文并提供客户可读状态，不仅记录数字码</td></tr><tr><td>18218 ErrorType</td><td>1/2，不填表示没有错误</td><td>与具体操作类型联合解释，不能统一当成完全失败</td></tr><tr><td>18031 ClQuoteID</td><td>撤销且业务校验失败时可带；新增不带</td><td>将错误关联到已有结构化明细，不要求TEXT新增必须有该字段</td></tr></table></div><p>实际关联键包含venue、运行环境、发件账号/会话范围、18044及操作序号；18044与内部messageId分开保存，以适应QT字段长度。18217缺失时仅当该MsgID下唯一可确定操作才匹配，否则记录未匹配证据并告警，不靠最新操作猜测。FIX会话拒绝35=3通过45 RefSeqNum关联时还必须包含会话实例/序号重置边界，不能跨重连复用序号。</p><h3 id="section-25">12.3 发送状态与报价业务状态分别对应</h3><p>本稿新增统一发送接口采用VENUE_ACCEPTED表达“QT已确认成功处理”，替代前稿泛称ACKNOWLEDGED。既有ficc.qtrade.quote.publish的ACKNOWLEDGED返回保持兼容，仅在新模块映射，不修改旧客户端合同。</p><div class="table-scroll"><table><tr><th>当前状态/触发</th><th>新状态</th><th>对用户表示什么</th></tr><tr><td>本系统完成约定受理</td><td>ACCEPTED</td><td>系统已接收发送指令，尚不代表QT接受</td></tr><tr><td>后台开始派发</td><td>DISPATCHING</td><td>正在提交QT</td></tr><tr><td>本地发送完成、等待业务ACK</td><td>AWAITING_RESULT</td><td>等待QT处理结果，不等于发送成功</td></tr><tr><td>U29明确对应范围成功</td><td>VENUE_ACCEPTED</td><td>QT已确认处理成功</td></tr><tr><td>U29明确业务失败，或可关联FIX拒绝</td><td>REJECTED</td><td>QT拒绝；保留层次、原码和说明</td></tr><tr><td>明确证据证明尚未发出且本地失败</td><td>FAILED</td><td>本地失败，并非QT业务拒绝</td></tr><tr><td>超时/断线/崩溃，不能证明是否处理</td><td>UNKNOWN</td><td>结果不确定，不自动换ID重发</td></tr><tr><td>UNKNOWN后收到可关联的迟到U29</td><td>VENUE_ACCEPTED/REJECTED/PARTIAL</td><td>更新同一发送记录，不产生新发送</td></tr></table></div><p>实际I/O异常若不能证明未发出，应为UNKNOWN，不能一律归FAILED；一旦已持有有效最终ACK，后续连接断开或超时不得把它降回UNKNOWN。有效ACK可以先于本地完成回调，状态处理应允许直接到最终状态，不强求中间阶段按回调到达顺序执行。</p><p>批次PARTIAL表示已有确定的混合结果，必须同时给各目标状态及pending/unknown计数；仍在处理的目标不能因为一个失败就被标成成功或失败。一个收件人一条TEXT消息是业务delivery模型，物理U41可以承载若干delivery；ACK只更新该U41/操作覆盖的集合，不能更新整个业务批次中的其他U41。</p><p>原OMS报价ACTIVE/REFERRED等业务状态不因发送ACK改变。发送成功反映在这条对外发送记录及关联的Venue报价投影；TEXT发出不等于已拿到QT原报价ID，S下行来源关联单独补齐。回执可能先于或晚于派生报价，均按证据关联。</p><h3 id="section-26">12.4 目标明细、部分失败和撤销的双结果</h3><p>官方U29部分失败只提供失败目标，所以不能只遍历返回明细更新失败、让成功目标永远等超时。应取当次持久保存的原目标集合，与失败明细匹配，剩余目标按11251=1协议判为成功；前提是ACK完整、关联准确且所有失败对象均可定位。遇到未知目标、冲突ALL/个别范围或不完整结构，不猜测剩余结果，保留UNKNOWN/已有证据并告警。</p><p>原失败目标按216/217原值关联；需要别名映射时使用发送时保存的身份快照，不能套今天目录导致目标迁移。全成功/全失败的ALL也必须展开到本次发送目标集合。保留原ACK聚合层次及明细，方便核查。</p><div class="table-scroll"><table><tr><th>操作及ErrorType</th><th>QT报价端效果</th><th>聊天通知效果</th><th>内部解释</th></tr><tr><td>新增，ErrorType=1或2</td><td>该失败范围未上端</td><td>未发送聊天消息</td><td>对应目标REJECTED</td></tr><tr><td>撤销，ErrorType=1</td><td>未更新</td><td>未更新</td><td>撤销失败，不能标报价已撤</td></tr><tr><td>撤销，ErrorType=2</td><td>已更新</td><td>消息发送失败</td><td>撤销业务已生效，但通知失败，整体部分成功</td></tr></table></div><p>因此回执投影预留venueOperationStatus和notificationStatus两项结果；不是两套发送入口。首期新增可一起成功/失败，未来撤销可以分别为APPLIED和FAILED。notificationStatus=SUCCEEDED仅表示协议反馈的发送处理成功，不等同阅读回执；没有足够证据为UNKNOWN。若错误无法确定影响范围，同样不凭码猜整批已撤。</p><p>这是未来原生撤销的设计衔接，不等于本轮已启用TEXT原报价撤改。当前纯文本发布如何拿到可撤改QT对象仍需原协议/真实链路闭合；绝不能发送一条ref文字后按此表直接宣称撤销生效。</p><h3 id="section-27">12.5 统一回执和错误报文建议</h3><p>以下为新统一发送状态查询/推送的数据部分示例，非本轮实测响应。外层Code=0000只表示查询成功；state和error表示原发送业务失败。原码、原文完整保留，errorType没有提供时使用null，不编造错误码含义。</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;GET-ACK-001&quot;,
+  &quot;Data&quot;: {
+    &quot;batchId&quot;: &quot;SB-001&quot;,
+    &quot;state&quot;: &quot;REJECTED&quot;,
+    &quot;deliveries&quot;: [
+      {
+        &quot;deliveryId&quot;: &quot;SD-001-1&quot;,
+        &quot;messageId&quot;: &quot;SM-001-1&quot;,
+        &quot;state&quot;: &quot;REJECTED&quot;,
+        &quot;venueOperationStatus&quot;: &quot;REJECTED&quot;,
+        &quot;notificationStatus&quot;: &quot;FAILED&quot;,
+        &quot;error&quot;: {
+          &quot;category&quot;: &quot;VENUE_BUSINESS&quot;,
+          &quot;venue&quot;: &quot;QT&quot;,
+          &quot;venueCode&quot;: &quot;2&quot;,
+          &quot;venueErrorType&quot;: null,
+          &quot;message&quot;: &quot;发布对象全部发送失败&quot;
+        },
+        &quot;receipt&quot;: {
+          &quot;messageType&quot;: &quot;U29&quot;,
+          &quot;venueMessageId&quot;: &quot;EXAMPLE-MSG-001&quot;,
+          &quot;operationSequence&quot;: &quot;1&quot;,
+          &quot;applicationCode&quot;: &quot;2&quot;,
+          &quot;scope&quot;: &quot;REQUEST_ALL&quot;,
+          &quot;details&quot;: [
+            {
+              &quot;routingType&quot;: 56,
+              &quot;routingId&quot;: &quot;ALL&quot;,
+              &quot;text&quot;: &quot;发布对象全部发送失败&quot;
+            }
+          ]
+        },
+        &quot;revision&quot;: &quot;5&quot;
+      }
+    ],
+    &quot;revision&quot;: &quot;5&quot;
+  }
+}</code></pre><p>错误分类建议为LOCAL_VALIDATION、LOCAL_DISPATCH、VENUE_SESSION、VENUE_BUSINESS、RESULT_UNKNOWN，不靠一串统一“服务处理失败”覆盖。预受理参数校验失败仍直接返回现有错误响应，不伪造ACCEPTED批次。不能仅按未知的数字错误码推定可重试；后台自动重发策略不在此轮偷偷增加。</p><p>收到重复ACK：保存可去重的证据，不重复推进状态或重复业务推送；ACK序号并不等于报价版本。不同且互相矛盾的回执不能“最后一条覆盖全部”，保留双方证据、记录冲突并待核查。状态变化产生同一发送记录的新版查询/推送，原requestId查询仍能找到它。</p><h3 id="section-28">12.6 数据模型和实现差距</h3><p>沿用前稿发送message/attempt/receipt模型，补足字段，不另建独立ACK系统：发送尝试保存venue/environment/sender、内部messageId、QT18044/18217、FIX会话实例/序号、原目标集合、开始/发送/ACK截止时间；回执保存原协议类型、11251、18218、58、216/217、18031、接收时间、匹配状态与证据引用；投影保存state、venueOperationStatus、notificationStatus、revision、lastReceiptId及错误摘要。每次操作绑定独立命令，未来改撤不能覆盖原新增回执。</p><p>现有QTradePublisher已经处理U29的0/1/2、保存逐目标错误、超时UNKNOWN和迟到更新回执；但仍有以下差距，登记后续实施范围，不称为已修：</p><ul><li>acknowledge按18044定位，未将18217纳入状态归属，未来改撤可能串操作。</li><li>complete直接用新结果替换旧回执，缺少不可变回执历史、冲突检测和统一业务推送状态投影。</li><li>当前只返回ALL/失败列表原样结果，未形成上述逐delivery完整投影。</li><li>publish/sending/complete仍有同步文件访问及共享锁，publish等待future；不能把这条旧路径直接放到新实时业务线程。新接口需独立异步适配与持久化，接入线程不等待Future。</li><li>FIX拒绝的序号关联在等待结束/断开时清理；迟到Reject和重启后的关联需要显式保留作用域，不能声称已有完整恢复。</li></ul><p>当前ACK等待3000毫秒是旧调用等待配置，不是QT确定失败期限。新模型等待到期只转UNKNOWN并保留后续关联；具体提醒超时可配置，不能用延长超时替代异步设计。</p><p>后续验收：成功ALL、全部失败ALL、部分失败列表、NickID目标、重复ACK、ACK先到、迟到成功/失败、断线/重启、缺失18217、不同操作序号、不可关联Reject、错误2撤销双结果。已核实五条真实成功；负向和未来撤销尚未实测，必要时使用PRL指定测试目标补充，不接生产、不擅自重发未知请求。</p><h2 id="section-29">13. 异步状态推送、断线补拉与迟到ACK</h2><h3 id="section-30">13.1 接口和游标合同</h3><p>沿用完整方案的ficc.dealing.stream/view/events命名，报价/询价/回价共用一条用户事件流。以下均为新功能评审接口，不改旧quote/price/notification主题。</p><div class="table-scroll"><table><tr><th>接口/主题</th><th>用途</th></tr><tr><td>ficc.dealing.stream.open</td><td>建立当前登录用户的流，返回streamId、服务端分配的pushTopic、epoch及可补拉水位</td></tr><tr><td>ficc.dealing.stream.close</td><td>关闭本会话流；不撤销发送、不删除业务和补拉记录</td></tr><tr><td>ficc.dealing.view.open</td><td>建立发送列表固定版本快照，返回第一页、snapshotSequence和分页游标</td></tr><tr><td>ficc.dealing.view.query</td><td>读取同一个固定快照的后续页，不跨页偷换成最新数据</td></tr><tr><td>ficc.dealing.view.close</td><td>释放视图快照；不改变发送状态</td></tr><tr><td>ficc.dealing.events.query</td><td>按epoch和afterSequence补拉当前用户事件，支持固定untilSequence和分页</td></tr><tr><td>stream.open返回的pushTopic</td><td>异步UPDATE或RESET_REQUIRED；示例ficc.dealing.report.SESSION-EXAMPLE</td></tr><tr><td>ficc.negotiation.send.get/query</td><td>查询单批最新状态或分页历史；用于查单，不能替代固定水位恢复协议</td></tr></table></div><p>streamId是连接订阅身份，重连可变化；epoch是本用户事件代次，正常重连不变化；sequence是本用户事件顺序，不与其他用户共用；revision是具体批次/投递记录版本，不能拿它代替补拉游标。ID/revision/sequence用字符串；所有查询依据当前登录身份，不能随意指定其他userId。</p><p>顶层sequence为本包最后一条事件的序号；events中每条有独立sequence，不能只看顶层就跳过中间事件。首期流发当前用户可见的完整发送状态事件，不按页面过滤器省掉事件；页面过滤本地投影处理，未识别但可安全忽略的事件类型仍需明确消费游标，不能假装缺口不存在。</p><h3 id="section-31">13.2 建流、订阅与初始快照</h3><p>请求ficc.dealing.stream.open：</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;STREAM-OPEN-001&quot;
+}</code></pre><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;STREAM-OPEN-001&quot;,
+  &quot;Data&quot;: {
+    &quot;streamId&quot;: &quot;DS-001&quot;,
+    &quot;pushTopic&quot;: &quot;ficc.dealing.report.SESSION-EXAMPLE&quot;,
+    &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+    &quot;currentSequence&quot;: &quot;43&quot;,
+    &quot;minimumAvailableSequence&quot;: &quot;20&quot;
+  }
+}</code></pre><p>currentSequence只代表开流时水位，不能据此跳过客户端没收到的消息。pushTopic由服务器绑定登录会话，示例后缀不是可猜测授权令牌；GW校验订阅权限。客户端收到后订阅，订阅建立前可能漏掉推送，因此初始加载后也必须从snapshotSequence补拉一次，不能依赖“订阅总是及时”。</p><p>随后请求ficc.dealing.view.open：</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;VIEW-OPEN-001&quot;,
+  &quot;streamId&quot;: &quot;DS-001&quot;,
+  &quot;viewId&quot;: &quot;SEND-LIST-1&quot;,
+  &quot;filter&quot;: {
+    &quot;businessDate&quot;: &quot;2026-12-26&quot;
+  },
+  &quot;pageSize&quot;: 100
+}</code></pre><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;VIEW-OPEN-001&quot;,
+  &quot;Data&quot;: {
+    &quot;streamId&quot;: &quot;DS-001&quot;,
+    &quot;viewId&quot;: &quot;SEND-LIST-1&quot;,
+    &quot;snapshotId&quot;: &quot;SNAP-001&quot;,
+    &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+    &quot;snapshotSequence&quot;: &quot;43&quot;,
+    &quot;rows&quot;: [
+      {
+        &quot;batchId&quot;: &quot;SB-002&quot;,
+        &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+        &quot;revision&quot;: &quot;1&quot;,
+        &quot;state&quot;: &quot;ACCEPTED&quot;,
+        &quot;source&quot;: {
+          &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
+          &quot;origin&quot;: {
+            &quot;objectType&quot;: &quot;QUOTE&quot;,
+            &quot;objectId&quot;: &quot;Q-200&quot;,
+            &quot;revision&quot;: &quot;4&quot;
+          }
+        },
+        &quot;deliveries&quot;: [
+          {
+            &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+            &quot;deliveryId&quot;: &quot;SD-002-1&quot;,
+            &quot;messageId&quot;: &quot;SM-002-1&quot;,
+            &quot;revision&quot;: &quot;1&quot;,
+            &quot;state&quot;: &quot;ACCEPTED&quot;,
+            &quot;recipient&quot;: {
+              &quot;venue&quot;: &quot;QT&quot;,
+              &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+              &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+            },
+            &quot;text&quot;: &quot;200205.IB bid 2.92 2000万 T+1，可以吗？&quot;,
+            &quot;venueOperationStatus&quot;: &quot;UNKNOWN&quot;,
+            &quot;notificationStatus&quot;: &quot;UNKNOWN&quot;,
+            &quot;error&quot;: null,
+            &quot;receipt&quot;: null
+          }
+        ]
+      }
+    ],
+    &quot;hasMore&quot;: false,
+    &quot;nextCursor&quot;: null
+  }
+}</code></pre><p>多页时view.query携带streamId、viewId、snapshotId和上页nextCursor；全部页固定在S=snapshotSequence。读取期间推送暂存有界缓存，完成后忽略≤S的重复事件，从S开始补拉并按序应用&gt;S事件。快照过期或缓存超限明确重新开快照，不能拼接不同版本页面。过滤或日期变化重新开视图，非本页记录的状态事件仍正常推进用户游标。</p><p>snapshotSequence是“快照确实已经包含的状态水位”，不能把事件日志最新值直接贴到落后的列表。服务端需原子捕获投影根和已应用序号，保证≤S变化都在快照、&gt;S通过事件接续。快照有容量、TTL和页大小上限，不为每次开页面无限复制完整历史；具体数值在实施验证后定。</p><h3 id="section-32">13.3 完整推送：超时未知与迟到成功</h3><p>示例连续过程：序号43对应本次ACCEPTED/revision1；44为DISPATCHING/revision2，45为AWAITING_RESULT/revision3；客户端已消费至45。下列46和47是后续事件，不是两个发送请求。</p><p>等待QT回执超时，向pushTopic推送：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;kind&quot;: &quot;UPDATE&quot;,
+  &quot;streamId&quot;: &quot;DS-001&quot;,
+  &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+  &quot;sequence&quot;: &quot;46&quot;,
+  &quot;events&quot;: [
+    {
+      &quot;eventId&quot;: &quot;DE-46&quot;,
+      &quot;sequence&quot;: &quot;46&quot;,
+      &quot;eventType&quot;: &quot;SEND_STATUS_CHANGED&quot;,
+      &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+      &quot;batchId&quot;: &quot;SB-002&quot;,
+      &quot;occurredAt&quot;: &quot;2026-12-26T10:00:03.000+08:00&quot;,
+      &quot;cause&quot;: &quot;ACK_TIMEOUT&quot;,
+      &quot;late&quot;: false,
+      &quot;batch&quot;: {
+        &quot;batchId&quot;: &quot;SB-002&quot;,
+        &quot;revision&quot;: &quot;4&quot;,
+        &quot;state&quot;: &quot;UNKNOWN&quot;,
+        &quot;counts&quot;: {
+          &quot;total&quot;: 1,
+          &quot;rejected&quot;: 0,
+          &quot;failed&quot;: 0,
+          &quot;pending&quot;: 0,
+          &quot;unknown&quot;: 1,
+          &quot;venueAccepted&quot;: 0
+        },
+        &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+        &quot;source&quot;: {
+          &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
+          &quot;origin&quot;: {
+            &quot;objectType&quot;: &quot;QUOTE&quot;,
+            &quot;objectId&quot;: &quot;Q-200&quot;,
+            &quot;revision&quot;: &quot;4&quot;
+          }
+        }
+      },
+      &quot;deliveries&quot;: [
+        {
+          &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+          &quot;deliveryId&quot;: &quot;SD-002-1&quot;,
+          &quot;messageId&quot;: &quot;SM-002-1&quot;,
+          &quot;revision&quot;: &quot;4&quot;,
+          &quot;state&quot;: &quot;UNKNOWN&quot;,
+          &quot;recipient&quot;: {
+            &quot;venue&quot;: &quot;QT&quot;,
+            &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+            &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+          },
+          &quot;text&quot;: &quot;200205.IB bid 2.92 2000万 T+1，可以吗？&quot;,
+          &quot;venueOperationStatus&quot;: &quot;UNKNOWN&quot;,
+          &quot;notificationStatus&quot;: &quot;UNKNOWN&quot;,
+          &quot;error&quot;: {
+            &quot;category&quot;: &quot;RESULT_UNKNOWN&quot;,
+            &quot;message&quot;: &quot;等待QT回执超时，结果待核查&quot;
+          },
+          &quot;receipt&quot;: null
+        }
+      ]
+    }
+  ]
+}</code></pre><p>随后迟到U29成功，仍推送同一批次、同一投递、同一messageId：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;kind&quot;: &quot;UPDATE&quot;,
+  &quot;streamId&quot;: &quot;DS-001&quot;,
+  &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+  &quot;sequence&quot;: &quot;47&quot;,
+  &quot;events&quot;: [
+    {
+      &quot;eventId&quot;: &quot;DE-47&quot;,
+      &quot;sequence&quot;: &quot;47&quot;,
+      &quot;eventType&quot;: &quot;SEND_STATUS_CHANGED&quot;,
+      &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+      &quot;batchId&quot;: &quot;SB-002&quot;,
+      &quot;occurredAt&quot;: &quot;2026-12-26T10:00:08.000+08:00&quot;,
+      &quot;cause&quot;: &quot;VENUE_ACK&quot;,
+      &quot;late&quot;: true,
+      &quot;batch&quot;: {
+        &quot;batchId&quot;: &quot;SB-002&quot;,
+        &quot;revision&quot;: &quot;5&quot;,
+        &quot;state&quot;: &quot;VENUE_ACCEPTED&quot;,
+        &quot;counts&quot;: {
+          &quot;total&quot;: 1,
+          &quot;rejected&quot;: 0,
+          &quot;failed&quot;: 0,
+          &quot;pending&quot;: 0,
+          &quot;unknown&quot;: 0,
+          &quot;venueAccepted&quot;: 1
+        },
+        &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+        &quot;source&quot;: {
+          &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
+          &quot;origin&quot;: {
+            &quot;objectType&quot;: &quot;QUOTE&quot;,
+            &quot;objectId&quot;: &quot;Q-200&quot;,
+            &quot;revision&quot;: &quot;4&quot;
+          }
+        }
+      },
+      &quot;deliveries&quot;: [
+        {
+          &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+          &quot;deliveryId&quot;: &quot;SD-002-1&quot;,
+          &quot;messageId&quot;: &quot;SM-002-1&quot;,
+          &quot;revision&quot;: &quot;5&quot;,
+          &quot;state&quot;: &quot;VENUE_ACCEPTED&quot;,
+          &quot;recipient&quot;: {
+            &quot;venue&quot;: &quot;QT&quot;,
+            &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+            &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+          },
+          &quot;text&quot;: &quot;200205.IB bid 2.92 2000万 T+1，可以吗？&quot;,
+          &quot;venueOperationStatus&quot;: &quot;APPLIED&quot;,
+          &quot;notificationStatus&quot;: &quot;SUCCEEDED&quot;,
+          &quot;error&quot;: null,
+          &quot;receipt&quot;: {
+            &quot;receiptId&quot;: &quot;VR-002-1&quot;,
+            &quot;venue&quot;: &quot;QT&quot;,
+            &quot;messageType&quot;: &quot;U29&quot;,
+            &quot;venueMessageId&quot;: &quot;EXAMPLE-MSG-002&quot;,
+            &quot;operationSequence&quot;: &quot;1&quot;,
+            &quot;applicationCode&quot;: &quot;0&quot;,
+            &quot;scope&quot;: &quot;REQUEST_ALL&quot;,
+            &quot;details&quot;: [
+              {
+                &quot;routingType&quot;: 56,
+                &quot;routingId&quot;: &quot;ALL&quot;,
+                &quot;text&quot;: &quot;success&quot;
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}</code></pre><p>deliveries是本事件改变的记录集合，每个元素给足可直接合并的发送记录投影；缺少某个delivery不表示删除，error=null明确清除前次超时提示。batch是该批次同一投影版本的摘要，分别按batch.revision和delivery.revision合并，不用一笔delivery版本覆盖整个批次。原始FIX只通过回执引用查询，不每次推送重复整段敏感日志。</p><p>迟到失败同理将原记录更新为REJECTED并保留原码/原文。late仅供展示，不作为去重键。重复同一ACK不生成新的业务版本；只有新证据造成状态变化才产生新版事件。矛盾ACK保留证据并告警，不任意最后写入获胜。</p><h3 id="section-33">13.4 断线恢复和分页补拉</h3><p>客户端每次成功应用连续事件后保存(epoch,lastAppliedSequence)，不能保存“见过的最大序号”冒充已处理。断线前已应用45，46/47期间断线。重连重新鉴权并stream.open得到新streamId=DS-002，仍是USER-EPOCH-8；订阅新pushTopic，然后按旧游标补拉。</p><p>首次请求ficc.dealing.events.query：</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;EVENTS-001&quot;,
+  &quot;streamId&quot;: &quot;DS-002&quot;,
+  &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+  &quot;afterSequence&quot;: &quot;45&quot;,
+  &quot;limit&quot;: 1
+}</code></pre><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;EVENTS-001&quot;,
+  &quot;Data&quot;: {
+    &quot;streamId&quot;: &quot;DS-002&quot;,
+    &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+    &quot;afterSequence&quot;: &quot;45&quot;,
+    &quot;untilSequence&quot;: &quot;47&quot;,
+    &quot;minimumAvailableSequence&quot;: &quot;20&quot;,
+    &quot;events&quot;: [
+      {
+        &quot;eventId&quot;: &quot;DE-46&quot;,
+        &quot;sequence&quot;: &quot;46&quot;,
+        &quot;eventType&quot;: &quot;SEND_STATUS_CHANGED&quot;,
+        &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+        &quot;batchId&quot;: &quot;SB-002&quot;,
+        &quot;occurredAt&quot;: &quot;2026-12-26T10:00:03.000+08:00&quot;,
+        &quot;cause&quot;: &quot;ACK_TIMEOUT&quot;,
+        &quot;late&quot;: false,
+        &quot;batch&quot;: {
+          &quot;batchId&quot;: &quot;SB-002&quot;,
+          &quot;revision&quot;: &quot;4&quot;,
+          &quot;state&quot;: &quot;UNKNOWN&quot;,
+          &quot;counts&quot;: {
+            &quot;total&quot;: 1,
+            &quot;rejected&quot;: 0,
+            &quot;failed&quot;: 0,
+            &quot;pending&quot;: 0,
+            &quot;unknown&quot;: 1,
+            &quot;venueAccepted&quot;: 0
+          },
+          &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+          &quot;source&quot;: {
+            &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
+            &quot;origin&quot;: {
+              &quot;objectType&quot;: &quot;QUOTE&quot;,
+              &quot;objectId&quot;: &quot;Q-200&quot;,
+              &quot;revision&quot;: &quot;4&quot;
+            }
+          }
+        },
+        &quot;deliveries&quot;: [
+          {
+            &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+            &quot;deliveryId&quot;: &quot;SD-002-1&quot;,
+            &quot;messageId&quot;: &quot;SM-002-1&quot;,
+            &quot;revision&quot;: &quot;4&quot;,
+            &quot;state&quot;: &quot;UNKNOWN&quot;,
+            &quot;recipient&quot;: {
+              &quot;venue&quot;: &quot;QT&quot;,
+              &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+              &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+            },
+            &quot;text&quot;: &quot;200205.IB bid 2.92 2000万 T+1，可以吗？&quot;,
+            &quot;venueOperationStatus&quot;: &quot;UNKNOWN&quot;,
+            &quot;notificationStatus&quot;: &quot;UNKNOWN&quot;,
+            &quot;error&quot;: {
+              &quot;category&quot;: &quot;RESULT_UNKNOWN&quot;,
+              &quot;message&quot;: &quot;等待QT回执超时，结果待核查&quot;
+            },
+            &quot;receipt&quot;: null
+          }
+        ]
+      }
+    ],
+    &quot;nextAfterSequence&quot;: &quot;46&quot;,
+    &quot;hasMore&quot;: true
+  }
+}</code></pre><p>下一页固定同一个untilSequence，避免一边追赶一边无限扩大终点：</p><pre data-language="json"><code>{
+  &quot;requestId&quot;: &quot;EVENTS-002&quot;,
+  &quot;streamId&quot;: &quot;DS-002&quot;,
+  &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+  &quot;afterSequence&quot;: &quot;46&quot;,
+  &quot;untilSequence&quot;: &quot;47&quot;,
+  &quot;limit&quot;: 1
+}</code></pre><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;成功&quot;,
+  &quot;requestId&quot;: &quot;EVENTS-002&quot;,
+  &quot;Data&quot;: {
+    &quot;streamId&quot;: &quot;DS-002&quot;,
+    &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+    &quot;afterSequence&quot;: &quot;46&quot;,
+    &quot;untilSequence&quot;: &quot;47&quot;,
+    &quot;minimumAvailableSequence&quot;: &quot;20&quot;,
+    &quot;events&quot;: [
+      {
+        &quot;eventId&quot;: &quot;DE-47&quot;,
+        &quot;sequence&quot;: &quot;47&quot;,
+        &quot;eventType&quot;: &quot;SEND_STATUS_CHANGED&quot;,
+        &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+        &quot;batchId&quot;: &quot;SB-002&quot;,
+        &quot;occurredAt&quot;: &quot;2026-12-26T10:00:08.000+08:00&quot;,
+        &quot;cause&quot;: &quot;VENUE_ACK&quot;,
+        &quot;late&quot;: true,
+        &quot;batch&quot;: {
+          &quot;batchId&quot;: &quot;SB-002&quot;,
+          &quot;revision&quot;: &quot;5&quot;,
+          &quot;state&quot;: &quot;VENUE_ACCEPTED&quot;,
+          &quot;counts&quot;: {
+            &quot;total&quot;: 1,
+            &quot;rejected&quot;: 0,
+            &quot;failed&quot;: 0,
+            &quot;pending&quot;: 0,
+            &quot;unknown&quot;: 0,
+            &quot;venueAccepted&quot;: 1
+          },
+          &quot;originalRequestId&quot;: &quot;SEND-002&quot;,
+          &quot;source&quot;: {
+            &quot;entry&quot;: &quot;MARKET_CONTACT&quot;,
+            &quot;origin&quot;: {
+              &quot;objectType&quot;: &quot;QUOTE&quot;,
+              &quot;objectId&quot;: &quot;Q-200&quot;,
+              &quot;revision&quot;: &quot;4&quot;
+            }
+          }
+        },
+        &quot;deliveries&quot;: [
+          {
+            &quot;clientDeliveryId&quot;: &quot;D1&quot;,
+            &quot;deliveryId&quot;: &quot;SD-002-1&quot;,
+            &quot;messageId&quot;: &quot;SM-002-1&quot;,
+            &quot;revision&quot;: &quot;5&quot;,
+            &quot;state&quot;: &quot;VENUE_ACCEPTED&quot;,
+            &quot;recipient&quot;: {
+              &quot;venue&quot;: &quot;QT&quot;,
+              &quot;addressType&quot;: &quot;QT_NICK_ID&quot;,
+              &quot;address&quot;: &quot;11111111111111111111111111111111&quot;
+            },
+            &quot;text&quot;: &quot;200205.IB bid 2.92 2000万 T+1，可以吗？&quot;,
+            &quot;venueOperationStatus&quot;: &quot;APPLIED&quot;,
+            &quot;notificationStatus&quot;: &quot;SUCCEEDED&quot;,
+            &quot;error&quot;: null,
+            &quot;receipt&quot;: {
+              &quot;receiptId&quot;: &quot;VR-002-1&quot;,
+              &quot;venue&quot;: &quot;QT&quot;,
+              &quot;messageType&quot;: &quot;U29&quot;,
+              &quot;venueMessageId&quot;: &quot;EXAMPLE-MSG-002&quot;,
+              &quot;operationSequence&quot;: &quot;1&quot;,
+              &quot;applicationCode&quot;: &quot;0&quot;,
+              &quot;scope&quot;: &quot;REQUEST_ALL&quot;,
+              &quot;details&quot;: [
+                {
+                  &quot;routingType&quot;: 56,
+                  &quot;routingId&quot;: &quot;ALL&quot;,
+                  &quot;text&quot;: &quot;success&quot;
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    &quot;nextAfterSequence&quot;: &quot;47&quot;,
+    &quot;hasMore&quot;: false
+  }
+}</code></pre><p>补拉范围为(afterSequence,untilSequence]；未传untilSequence时服务器固定本轮可恢复日志的水位H并返回。以后每页携带同一H，追平后再应用暂存的&gt;H推送，有缺口继续补拉；没有新事件时返回空数组、nextAfterSequence不前进、hasMore=false。客户端追平判断以实际连续应用到H为准，不以收到某条终态推送为准。</p><p>重连实时推送和补拉可能重复，使用(epoch,sequence/eventId)去重；记录按revision防旧覆盖。补拉不触发QT重发、不重新调用Parser、不重新执行业务命令。每用户独立流水，同用户多个客户端各自保存游标，不能让一个客户端的消费确认删除另一客户端仍需补拉的事件。</p><p>limit示例1仅便于展示；实际建议默认100、最大500并按字节上限提前分包。超大单事件要有业务输入/投影大小上限，不允许截断后假装完整事件。慢客户端的内存发送队列有界，超限只令该流重新同步，业务状态及持久事件不丢。</p><h3 id="section-34">13.5 游标过期、服务重启和权限变化</h3><p>若最早可补拉序号已经是80，afterSequence=45无法补齐，明确返回：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;EVENT_CURSOR_EXPIRED&quot;,
+  &quot;Msg&quot;: &quot;补拉记录已过保留期，请重新加载状态快照&quot;,
+  &quot;requestId&quot;: &quot;EVENTS-003&quot;,
+  &quot;Data&quot;: {
+    &quot;streamId&quot;: &quot;DS-002&quot;,
+    &quot;epoch&quot;: &quot;USER-EPOCH-8&quot;,
+    &quot;requestedAfterSequence&quot;: &quot;45&quot;,
+    &quot;minimumAvailableSequence&quot;: &quot;80&quot;,
+    &quot;currentSequence&quot;: &quot;103&quot;,
+    &quot;recovery&quot;: &quot;REOPEN_VIEW&quot;
+  }
+}</code></pre><p>错误名为新合同提案，实施需按现有注册表分配。客户端重新view.open取快照S并按同一规则补拉&gt;S，清除旧快照后再替换，不能跳到103而保留缺消息的旧页面。重新取快照恢复当前状态；超出保留期的全部历史中间事件不承诺仍可补拉，审计通过受权限保护的历史记录查询。</p><p>服务重启若完整恢复持久事件与水位，继续原epoch；无法保证时新epoch，旧游标返回EVENT_EPOCH_CHANGED，客户端重新开流/快照。不得旧epoch从1重用序号。权限收回导致可见集合变化时使旧授权快照/流失效，发送RESET_REQUIRED控制消息并重新鉴权；补拉和查询也校验当前权限，不把撤权前敏感事件继续补给客户端。</p><p>控制推送示例（不推进业务sequence）：</p><pre data-language="json"><code>{
+  &quot;Code&quot;: &quot;0000&quot;,
+  &quot;Msg&quot;: &quot;需要重新同步&quot;,
+  &quot;kind&quot;: &quot;RESET_REQUIRED&quot;,
+  &quot;streamId&quot;: &quot;DS-002&quot;,
+  &quot;reason&quot;: &quot;EPOCH_CHANGED&quot;,
+  &quot;currentEpoch&quot;: &quot;USER-EPOCH-9&quot;,
+  &quot;recovery&quot;: &quot;REOPEN_STREAM_AND_VIEW&quot;
+}</code></pre><p>不在线的客户端可能收不到控制消息，因此恢复请求也必须执行相同的epoch/权限校验。未完成命令、UNKNOWN关联和原回执不因补拉事件保留期到期或跨日而删除；业务记录保留与事件流保留分开配置。具体保留天数、磁盘限额和清理方案待实施前评审，不在此稿默定无限留存。</p><h3 id="section-35">13.6 推送早于应答、顺序与恢复实现</h3><ul><li>客户端提交时先以originalRequestId＋clientDeliveryId保存本地操作上下文。状态推送带这些键，即使先于send应答到达，也能建立同一条记录；没有当前操作上下文时按服务器ID插入，不丢消息。</li><li>send应答补齐ID和受理信息，若页面已收到revision5的最终结果，迟到的ACCEPTED/revision1不能覆盖它。三个发送成功响应应包含batch和delivery的revision；本稿前述示例同步补齐。</li><li>sequence控制连续事件消费，revision控制实体新旧，两个维度都必须校验。乱序先缓冲并补缺；缓冲有界，失败重取快照。按批次/目标队列应用同一对象状态，不设所有用户共用锁。</li><li>业务状态更新与可靠输出事件通过同一异步提交边界或等价可恢复outbox关联，提交完成后用已有内存结果推送，不每条再从DB读回。user事件序号与持久化恢复水位保持一致，不能先推送一个崩溃后无法补拉的“成功事件”。</li><li>用户投影按用户分片；同用户短时编号/投影有序，不等待网络或数据库。数据库、编码和网络输出均独立有界异步；外部服务慢不阻塞其他报价/用户。</li><li>一个快照可能包含进行中的发送；“推送最终一致”不表示可以丢弃未决操作。新接口是否以持久提交完成作为ACCEPTED边界仍是单独待决项，本节不改变现有create/refer成功语义。</li></ul><p>新前端需要接入这些新增主题和恢复合同，不能声称现有客户端自动具备此功能；报价/询价/回价只维护一套状态处理。此处全部报文为设计样例，未实现或端到端验收。</p><h2 id="section-36">14. 报价状态机图与FIX参考</h2><p>FIX的QuoteStatusReport（AI）用于报告报价相关结果，QuoteCancel（Z）是撤销请求；提交请求与确认结果分开。这里参考其对象/请求/回报分离思想，不把FIX的订单OrdStatus全套枚举机械搬进报价，也不把QT私有U29叫成标准AI。</p><p>参考：<a href="https://www.onixs.biz/fix-dictionary/4.4/msgtype_ai_6573.html">FIX 4.4 QuoteStatusReport</a>、<a href="https://www.onixs.biz/fix-dictionary/4.4/msgtype_z_90.html">FIX 4.4 QuoteCancel</a>。本轮FIX Trading官方在线入口无法打开，使用可访问的规范镜像核对；QT具体业务仍以已核对的V1.9及真实证据为准。</p><h3 id="section-37">14.1 首期：对外发送状态机</h3><figure><svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1020" viewBox="0 0 1520 1020" role="img"><title>01  对外报价 / 询价 / 回价：逐目标发送状态机</title><rect width="100%" height="100%" fill="#f7f9fc"/>
+<text x="32" y="50" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#172b4d">01  对外报价 / 询价 / 回价：逐目标发送状态机</text>
+<text x="32" y="81" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">实线为首期状态；超时不是拒绝。QT接受 ≠ 对手已读 ≠ 成交。一个状态版本对应可补拉的事件。</text>
+<rect x="55" y="140" width="310" height="100" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="210.0" y="172" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">ACCEPTED</text>
+<text x="210.0" y="200" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">FICC已受理</text>
+<text x="210.0" y="226" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">返回发送记录ID</text>
+<rect x="440" y="140" width="310" height="100" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="595.0" y="172" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">DISPATCHING</text>
+<text x="595.0" y="200" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">后台异步派发</text>
+<rect x="840" y="140" width="330" height="100" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="1005.0" y="172" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">AWAITING_RESULT</text>
+<text x="1005.0" y="200" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">等待QT业务回执</text>
+<polyline points="365,190 440,190" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="440,190 429.8683290659683,194.28360176539516 429.8683290659683,185.71639823460484" fill="#2859a6"/>
+<polyline points="750,190 840,190" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="840,190 829.8683290659683,194.28360176539516 829.8683290659683,185.71639823460484" fill="#2859a6"/>
+<text x="758" y="169" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">本地发出</text>
+<rect x="55" y="420" width="330" height="110" rx="12" fill="#ffffff" stroke="#b34c3f" stroke-width="2" />
+<text x="220.0" y="452" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#b34c3f">FAILED</text>
+<text x="220.0" y="480" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">明确尚未发出的本地失败</text>
+<text x="220.0" y="506" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">原因保留；不冒充QT拒绝</text>
+<polyline points="520,240 520,330 220,330 220,420" fill="none" stroke="#b34c3f" stroke-width="2" />
+<polygon points="220,420 215.71639823460484,409.8683290659683 224.28360176539516,409.8683290659683" fill="#b34c3f"/>
+<text x="240" y="316" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#b34c3f">明确未发出</text>
+<rect x="585" y="420" width="330" height="110" rx="12" fill="#ffffff" stroke="#187a68" stroke-width="2" />
+<text x="750.0" y="452" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#187a68">VENUE_ACCEPTED</text>
+<text x="750.0" y="480" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">U29明确反馈成功</text>
+<text x="750.0" y="506" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">更新原记录并异步推送</text>
+<polyline points="930,240 930,330 750,330 750,420" fill="none" stroke="#187a68" stroke-width="2" />
+<polygon points="750,420 745.7163982346049,409.8683290659683 754.2836017653951,409.8683290659683" fill="#187a68"/>
+<text x="755" y="313" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#187a68">成功ACK</text>
+<rect x="1110" y="420" width="340" height="110" rx="12" fill="#ffffff" stroke="#b34c3f" stroke-width="2" />
+<text x="1280.0" y="452" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#b34c3f">REJECTED</text>
+<text x="1280.0" y="480" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">U29失败 / 可关联FIX拒绝</text>
+<text x="1280.0" y="506" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">原码、原文、影响范围</text>
+<polyline points="1080,240 1080,330 1275,330 1275,420" fill="none" stroke="#b34c3f" stroke-width="2" />
+<polygon points="1275,420 1270.7163982346049,409.8683290659683 1279.2836017653951,409.8683290659683" fill="#b34c3f"/>
+<text x="1150" y="314" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#b34c3f">明确拒绝</text>
+<rect x="840" y="690" width="330" height="110" rx="12" fill="#ffffff" stroke="#a27613" stroke-width="2" />
+<text x="1005.0" y="722" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#a27613">UNKNOWN</text>
+<text x="1005.0" y="750" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">超时 / 断线 / 不确定异常</text>
+<text x="1005.0" y="776" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">保留关联，不盲目重发</text>
+<polyline points="1170,190 1490,190 1490,630 1005,630 1005,690" fill="none" stroke="#a27613" stroke-width="2" />
+<polygon points="1005,690 1000.7163982346049,679.8683290659683 1009.2836017653951,679.8683290659683" fill="#a27613"/>
+<text x="1190" y="566" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#a27613">超时 / 结果不确定</text>
+<polyline points="840,745 750,745 750,530" fill="none" stroke="#187a68" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="750,530 754.2836017653951,540.1316709340317 745.7163982346049,540.1316709340317" fill="#187a68"/>
+<text x="650" y="616" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#187a68">迟到成功</text>
+<polyline points="1170,745 1275,745 1275,530" fill="none" stroke="#b34c3f" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="1275,530 1279.2836017653951,540.1316709340317 1270.7163982346049,540.1316709340317" fill="#b34c3f"/>
+<text x="1290" y="676" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#b34c3f">迟到拒绝</text>
+<text x="55" y="869" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#172b4d">批次：按各目标结果汇总；部分失败为PARTIAL，不能覆盖仍在等待或UNKNOWN的目标。</text>
+<text x="55" y="909" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#172b4d">ACK早到：可直接推进最终状态；重复ACK不重复应用；已确认结果不被之后的超时/断线回退。</text>
+<text x="55" y="950" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#172b4d">状态变更 → 同一用户的事件流水 → 异步推送 / 断线补拉；不同用户不共用全局序号锁。</text></svg><figcaption>逐目标发送状态机</figcaption></figure><p>图中以一个delivery为单位；批次汇总PARTIAL不能作为所有子项的最终结果。ACK可以早于本地发送完成回调，允许从进行中状态直接进入有证据的结果，不能为了画图顺序丢掉早到ACK。通知状态和Venue业务结果字段见第12节。</p><h3 id="section-38">14.2 外部报价业务状态与未来改撤</h3><figure><svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1090" viewBox="0 0 1520 1090" role="img"><title>02  外部报价业务状态：与发送状态分开</title><rect width="100%" height="100%" fill="#f7f9fc"/>
+<text x="32" y="50" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#172b4d">02  外部报价业务状态：与发送状态分开</text>
+<text x="32" y="81" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">参考FIX报价状态报告和撤销回报；本图是未来原生报价撤改扩展，首期TEXT不凭ACK自动进入LIVE。</text>
+<rect x="65" y="140" width="400" height="110" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="265.0" y="172" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">UNVERIFIED</text>
+<text x="265.0" y="200" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">只有文本发送/处理证据</text>
+<text x="265.0" y="226" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">尚未核实可关联的QT报价对象</text>
+<rect x="625" y="140" width="380" height="110" rx="12" fill="#ffffff" stroke="#187a68" stroke-width="2" />
+<text x="815.0" y="172" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#187a68">LIVE · 最后确认报价</text>
+<text x="815.0" y="200" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">有明确外部对象及状态证据</text>
+<text x="815.0" y="226" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">不等于对手已同意成交</text>
+<polyline points="465,195 625,195" fill="none" stroke="#2859a6" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="625,195 614.8683290659683,199.28360176539516 614.8683290659683,190.71639823460484" fill="#2859a6"/>
+<text x="475" y="171" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">对象与状态闭合</text>
+<rect x="60" y="410" width="410" height="120" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="265.0" y="442" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">LIVE ＋ 待改价操作</text>
+<text x="265.0" y="470" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">原生MODIFY请求在途</text>
+<text x="265.0" y="496" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">保留原条款，不抢先宣布新价生效</text>
+<rect x="610" y="410" width="410" height="120" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="815.0" y="442" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">LIVE ＋ 待撤销操作</text>
+<text x="815.0" y="470" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">原生CANCEL请求在途</text>
+<text x="815.0" y="496" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">pendingAction属于操作，不覆盖最后事实</text>
+<rect x="1120" y="410" width="340" height="120" rx="12" fill="#ffffff" stroke="#52647a" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1290.0" y="442" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#52647a">EXPIRED</text>
+<text x="1290.0" y="470" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">明确有效期或Venue报告</text>
+<text x="1290.0" y="496" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">不是ACK等待超时</text>
+<polyline points="690,250 690,315 265,315 265,410" fill="none" stroke="#2859a6" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="265,410 260.71639823460487,399.8683290659683 269.28360176539513,399.8683290659683" fill="#2859a6"/>
+<text x="300" y="301" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">提交改价</text>
+<polyline points="815,250 815,410" fill="none" stroke="#2859a6" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="815,410 810.7163982346049,399.8683290659683 819.2836017653951,399.8683290659683" fill="#2859a6"/>
+<text x="835" y="331" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">提交撤销</text>
+<polyline points="1005,195 1290,195 1290,410" fill="none" stroke="#2859a6" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="1290,410 1285.7163982346049,399.8683290659683 1294.2836017653951,399.8683290659683" fill="#2859a6"/>
+<text x="1300" y="311" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">确定失效</text>
+<polyline points="60,470 25,470 25,115 815,115 815,140" fill="none" stroke="#2859a6" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="815,140 810.7163982346049,129.86832906596825 819.2836017653951,129.86832906596825" fill="#2859a6"/>
+<text x="70" y="109" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">改价成功：新版本LIVE；拒绝：保留旧版本</text>
+<rect x="610" y="715" width="410" height="110" rx="12" fill="#ffffff" stroke="#187a68" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="815.0" y="747" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#187a68">CANCELED</text>
+<text x="815.0" y="775" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">明确撤销生效的业务证据</text>
+<text x="815.0" y="801" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">通知失败不能把它改回LIVE</text>
+<polyline points="815,530 815,715" fill="none" stroke="#187a68" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="815,715 810.7163982346049,704.8683290659683 819.2836017653951,704.8683290659683" fill="#187a68"/>
+<text x="835" y="616" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#187a68">业务撤销成功</text>
+<polyline points="1020,465 1060,465 1060,280 930,280 930,250" fill="none" stroke="#b34c3f" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="930,250 934.2836017653951,260.1316709340317 925.7163982346049,260.1316709340317" fill="#b34c3f"/>
+<text x="1080" y="306" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#b34c3f">明确拒绝</text>
+<text x="60" y="894" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#172b4d">撤销ErrorType=2：报价已撤 ＋ 聊天通知失败；分别保留，不合并成“未撤销”。</text>
+<text x="60" y="936" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#172b4d">改撤结果未知：保留最后确认事实＋待定操作，界面标注不确定；不能据此认定旧价仍可成交。</text>
+<text x="60" y="977" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#172b4d">TEXT ACK成功只更新发送记录；原OMS报价状态不变。成交必须由独立成交证据驱动，不能由ACK推断。</text>
+<text x="60" y="1018" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#172b4d">LIVE / CANCELED / EXPIRED为外部报价投影建议，不是对现有ACTIVE / REFERRED枚举的重命名。</text></svg><figcaption>外部报价业务生命周期</figcaption></figure><p>UNVERIFIED表示外部报价对象/状态未核实；LIVE表示外部报价存在的事实已闭合，不代表可执行承诺或成交。图中待改价/待撤销是pendingAction覆盖层，底层保留最后确认版本；操作拒绝保持旧事实，未知则显示待定而不假定旧价仍可交易。CANCELED/EXPIRED必须有业务证据，不能由网络超时推断。</p><p>首期TEXT的成功U29只把发送记录变为VENUE_ACCEPTED。它不自动建立LIVE报价、不确认来价、不改OMS的ACTIVE/REFERRED，也不形成成交。原生改撤与外部对象关联尚待后续方案验证，图中相应路径为扩展设计，不视为本轮开发授权。未来成交以独立执行/成交回报驱动，避免把报价接受与成交混为一谈。</p><h2 id="section-39">15. 首期存储、待决项及验收边界</h2><h3 id="section-40">15.1 首期必要数据与所有者</h3><div class="table-scroll"><table><tr><th>数据</th><th>首期责任与保留</th></tr><tr><td>发送批次/投递及来源关系</td><td>QuoteSvr EMS保存原文、实际目标、来源版本、CRM快照、requestId幂等及逐目标状态；一条文本可关联多券，不按券重复发</td></tr><tr><td>Case/Negotiation上下文</td><td>后台按需关联，非前端强制前置；不因名字为询价就先建独立Inquiry表记录</td></tr><tr><td>venue_messages/venue_send_attempts/venue_receipts</td><td>QtIntake协议事实、外部号/操作号/会话作用域、每次回执和UNKNOWN恢复，不用新ACK覆盖全部历史</td></tr><tr><td>dealing_user_events/用户投影</td><td>QuoteSvr VMS按用户epoch/sequence可靠补拉；实体revision、事件ID及提交水位一起恢复</td></tr><tr><td>qt_user_directory/qt_institution_refresh_state</td><td>既有QT账号目录及刷新状态，继续复用</td></tr><tr><td>crm_venue_links</td><td>新增关联表，详见第11节，不复制QT目录</td></tr><tr><td>原始QT及报价来源</td><td>引用已有qt_received_messages/sources/quotes；不重建原始账本、不修改来源归属</td></tr></table></div><p>物理表复用和迁移需实施时逐项核对，不因设计出现逻辑对象名就全新建表；首期不提前建订单/执行/配平表。历史审计保留与短期事件补拉分开，未完成发送和回执关联不能按日清空。后台恢复扫描分页，业务热路径不查历史大表。</p><h3 id="section-41">15.2 尚待决定，不混入本次确认</h3><div class="table-scroll"><table><tr><th>项目</th><th>当前建议/未决事实</th></tr><tr><td>新发送受理时点</td><td>建议后台持久提交完成后回ACCEPTED；接入线程不等待I/O。该具体边界尚待确认</td></tr><tr><td>多目标预校验</td><td>建议任一目标无效整批不派发；受理后各目标独立反馈。是否允许部分受理需单独决定</td></tr><tr><td>正文长度</td><td>产品4000字符与旧适配器两段各300字符不一致，需真实能力验证；不自动截断</td></tr><tr><td>新接口字段/错误码</td><td>当前为评审合同，实施需核对既有注册及客户端接入</td></tr><tr><td>事件/快照保留</td><td>有界缓存、游标过期重建已明确；具体TTL、保留天数和资源预算待实施评审</td></tr><tr><td>CRM关系维护</td><td>复用可信关联；人工维护权限/入口及候选确认流程另核对，不暗中按同名绑定</td></tr><tr><td>原生撤改成交</td><td>当前保留状态与关联扩展，不以文本REF代替真实撤销；QT关联与能力需闭合</td></tr></table></div><h3 id="section-42">15.3 待执行的真实验收</h3><p>三场景经真实GW→QuoteSvr→QtIntake→PRL的TEXT原文/目标/ACK；NickID直发且CRM未匹配；多目标部分失败；一段多券仅发一次；群来源不能回发给本方或误发群；原下行回显/Parser/去重兼容；请求重试、回执重复/迟到/冲突、断线/重启；推送早于应答；缺口分页补拉、游标过期、新epoch、权限变化；来源查询和客户端页面最终一致。负载测试另按用户授权分档，不能以文档样例或预补字段替代真实链路。</p><p>本轮只完成设计整理、JSON和图文验证，没有业务代码、运行配置、数据库变更、服务启动或新FIX测试。旧真实成功证据仍有效但不等于新接口已通过。交付实施时按项目约定附增量Python脚本和明确未验项。</p><footer>离线评审文档 · 所有图表内嵌，无外部网络依赖。接口、表结构及参数为待评审草案。</footer></main></body></html>
