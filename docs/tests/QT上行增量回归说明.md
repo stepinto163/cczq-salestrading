@@ -27,11 +27,26 @@ python tools/test_quote_send_incremental.py --config <本机测试配置.json> -
   "text": "200205.IB ofr 2.9 1000万 T+1",
   "expectedQuotes": [
     {"securityId": "200205.IB", "side": "2", "price": "2.9", "quantity": "1000", "quoteType": "1", "quantityUnit": "WAN"}
+  ],
+  "expectedParserQuotes": [
+    {"securityId": "200205.IB", "side": "2", "price": "2.9", "quantity": "1000", "quantityUnit": "WAN", "quoteType": null, "tradeDate": null, "settlType": null}
   ]
 }
 ```
 
 示例仅说明格式；执行前应选当前真实基础库存在的券并确认预期。多券案例填写2至3行正文和同序预期。原文最多300字符。脚本失败即停，不自动重发外部消息。
+
+`expectedQuotes`用于验证前端明确提供的sendQuote要素；可选`expectedParserQuotes`单独描述真实Parser原始结果。12/27实连山证生产包的该样本文本返回价量方向，但raw结果没有priceType、交易日和清算速度；本地对应预期为null，不向上游回包补字段，也不猜默认值。其他样本或版本须按实际契约填预期，不能为了通过测试删掉有意义的断言。
+
+网关的QuoteSvr订阅配置必须包含`ficc.negotiation.report.**`。只有客户端subscribe成功、没有服务端对应订阅时，查询仍正常但收不到状态推送；配置检查入口`tools/verify_quote_send_configuration.py`已覆盖这一项。
+
+完成一次完整实连后，重启测试QuoteSvr和QtIntakeSvr，等待日志READY及FIX连接成功，再验证恢复：
+
+```powershell
+python tools/test_quote_send_incremental.py --config <本机测试配置.json> --allow-send --verify-restart-from <已通过轮次目录> --output <新结果目录>
+```
+
+此模式核对原明细与撤价状态，只重放原requestId，不新建测试报价；同时检查持久发送记录及ACK关联。原轮次必须全部通过。
 
 ## 用例对应
 

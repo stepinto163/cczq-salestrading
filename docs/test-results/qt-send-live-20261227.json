@@ -1,0 +1,92 @@
+{
+  "scope": "真实本机GW/Quote/Qt/山证Parser/PRL FIX/隔离PG；不等于客户端桌面验收",
+  "backendEndToEndPassed": true,
+  "clientUiVerified": false,
+  "externalQtConnected": true,
+  "databaseVerified": true,
+  "cases": [
+    {
+      "case": "test_stream_snapshot",
+      "description": "目的：真实订阅建立。输入：本人stream.open+30行view.open；预期：有固定序号、页成员和明细，无游标。",
+      "passed": true,
+      "elapsedSeconds": 0.065
+    },
+    {
+      "case": "test_policy_lifecycle",
+      "description": "目的：策略保存独立于发送。输入：新建、改名、回滚、查版本；预期：版本递增且旧模板不变。",
+      "passed": true,
+      "elapsedSeconds": 0.301
+    },
+    {
+      "case": "test_invalid_batch_is_atomic",
+      "description": "目的：整批拒绝。输入：第1项有效、第2项301字；预期：错误指出第2项，原requestId查询无记录。",
+      "passed": true,
+      "elapsedSeconds": 0.059
+    },
+    {
+      "case": "test_text_send_and_original_retry",
+      "description": "目的：真实TEXT和重试幂等。输入：原文多券、不补结构化字段，原请求重试；预期：同messageId、同首次应答。",
+      "passed": true,
+      "elapsedSeconds": 0.184
+    },
+    {
+      "case": "test_real_parser_and_qt_ack",
+      "description": "目的：真实山证Parser与QT独立完成。输入：上一用例纯原文；预期：VENUE_ACCEPTED、READY、实际券/价/量/方向与预期逐笔一致。",
+      "passed": true,
+      "elapsedSeconds": 1.175
+    },
+    {
+      "case": "test_query_and_push_elements",
+      "description": "目的：列表与真实推送一致。输入：按原请求查父消息并读取view；预期：父列表不全展开，页内和推送含同quotaId。",
+      "passed": true,
+      "elapsedSeconds": 0.066
+    },
+    {
+      "case": "test_send_quote_preserves_client_elements",
+      "description": "目的：第二入口保持正文原样且不再Parser覆盖。输入：同样原文及明确前端要素；预期：NOT_REQUIRED、保存前端要素、真实QT成功。",
+      "passed": true,
+      "elapsedSeconds": 1.253
+    },
+    {
+      "case": "test_single_and_group_refer",
+      "description": "目的：实际文字撤价及范围冻结。输入：单笔后整组重叠Refer；预期：目标已确认、原正文不变、原请求重试不新增目标。",
+      "passed": true,
+      "elapsedSeconds": 2.616
+    },
+    {
+      "case": "test_expired_submission_rejected",
+      "description": "目的：不能派发已过时提交。输入：首次提交前已过去的validUntilTime；预期：整批拒绝且不发送。",
+      "passed": true,
+      "elapsedSeconds": 0.157
+    },
+    {
+      "case": "test_persisted_messages_and_physical_attempts",
+      "description": "目的：核对真实落库与实际发送次数。输入：本轮messageId、可选只读DB配置；预期：正文/明细ID一致，每条新增仅一次U41，ACK已关联，未配置时明确未验。",
+      "passed": true,
+      "elapsedSeconds": 0.203
+    },
+    {
+      "case": "test_reopen_snapshot_and_delete_policy",
+      "description": "目的：断流重开和策略逻辑删除。输入：关流、重开、get原消息、删除测试策略；预期：原ID/要素/撤价状态保留，历史仍可查。",
+      "passed": true,
+      "elapsedSeconds": 0.23
+    }
+  ],
+  "restartCases": [
+    {
+      "case": "verify_restart",
+      "description": "目的：真实服务重启恢复。输入：已通过轮次的原请求及回包；预期：原消息/明细/撤价状态不变，原请求重试不新增发送记录。",
+      "passed": true
+    }
+  ],
+  "evidenceDirectories": [
+    ".tmp/quote-send-live-20261227-fifth",
+    ".tmp/quote-send-live-20261227-restart"
+  ],
+  "limitations": [
+    "客户端登录及页面缓存验证待完成",
+    "PRL目录字段不齐：空目录请求已验，CRM-Venue正向互查未验",
+    "文字Refer仅验证QT接受通知，不声称原生撤价成功",
+    "Parser raw样本缺少价格类型/交易日/清算；保存未知，不补造字段"
+  ]
+}
