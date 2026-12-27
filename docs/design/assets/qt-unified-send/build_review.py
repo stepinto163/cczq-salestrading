@@ -32,8 +32,8 @@ destination = source.with_suffix('.html')
 html = destination.read_text(encoding='utf-8')
 html = html.replace('FICC询价与多Venue交易 · Draft 01', 'QT上行报价询价回价 · 精简版')
 html = html.replace('FICC 询价与交易', 'QT上行 · 当前实现')
-html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · V1.10.76<br>2026-12-27 · 按源码对齐')
-html = html.replace('接口、表结构及参数为待评审草案。', '接口及结构按V1.10.76核对；验收范围见正文末节。')
+html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · V1.10.77<br>2026-12-27 · 按源码对齐')
+html = html.replace('接口、表结构及参数为待评审草案。', '接口沿用V1.10.76，结构按V1.10.77核对；验收范围见正文末节。')
 # 将完整字段字典折叠在原页面内，保留可检索内容，不另建说明文档。
 html = re.sub(r'(<h4[^>]*>.*?</h4>)(.*?)(?=<h4|<h3|<h2)',
               r'<details><summary>\1</summary>\2</details>', html, flags=re.S)

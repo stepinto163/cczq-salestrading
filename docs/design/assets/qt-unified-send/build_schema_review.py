@@ -52,12 +52,12 @@ def generate_sql():
         review, count = re.subn(pattern, lambda _: replacement, review)
         assert count == 1, (table, column)
     (ASSETS / 'schema-review.sql').write_text(
-        '-- V1.10.76实际结构镜像，仅供评审；不要代替部署迁移。\nBEGIN;\n' + review + '\nROLLBACK;\n', encoding='utf-8')
+        '-- V1.10.77实际结构镜像，仅供评审；不要代替部署迁移。\nBEGIN;\n' + review + '\nROLLBACK;\n', encoding='utf-8')
 
 def generate_dictionary():
     intro = '''## 9. 关系表设计与ER图
 
-运行时共13张表、20个物理外键，使用部署db.schema，不写死环境。业务字段展开为列；仅request.response使用JSONB保存首次协议应答，source_quote_ids用TEXT数组保存可选来源。本文字典由实际quote-send-schema.sql生成，标明“预留”的列不等于已具备相应功能。
+运行时共13张表、19个物理外键，使用部署db.schema，不写死环境。业务字段展开为列；仅request.response使用JSONB保存首次协议应答，source_quote_ids用TEXT数组保存可选来源。本文字典由实际quote-send-schema.sql生成，标明“预留”的列不等于已具备相应功能。
 
 | 归属 | 表及用途 |
 |---|---|
@@ -76,7 +76,7 @@ def generate_dictionary():
 
 ![策略及CRM关联ER图](assets/qt-unified-send/er-policy.svg)
 
-策略版本不可变、删除为逻辑删除、回滚生成新版本。CRM及来源报价采用逻辑引用，不绑定外部表的删除生命周期。实线为物理FK，虚线为逻辑关系；预留关系单独标注。
+策略版本不可变、删除为逻辑删除、回滚生成新版本。为兼容TBase分片表，不建current_version反向外键；策略和配置版本在同一事务保存，修改按策略行锁及revision校验。已有原生PG额外反向外键不在启动时主动删除。CRM及来源报价采用逻辑引用，不绑定外部表的删除生命周期。实线为物理FK，虚线为逻辑关系；预留关系单独标注。
 
 ### 逐表字段
 
@@ -155,13 +155,13 @@ def diagrams():
     d.arrow([(570,205),(660,205)],'1 → N',(582,169))
     d.arrow([(1200,205),(1290,205)],'1 → N',(1212,169))
     d.arrow([(930,285),(930,505)],'1 → N',(946,372))
-    d.arrow([(700,130),(700,105),(300,105),(300,130)],'current_version反向FK，提交时检查',(308,83))
+    d.arrow([(700,130),(700,105),(300,105),(300,130)],'current_version逻辑引用，同事务维护',(308,83),dashed=True,color='#758398')
     d.arrow([(300,660),(300,750),(1550,750),(1550,660)],'逻辑关联，不建立外部物理FK',(690,718),dashed=True,color='#758398')
     d.text(32,885,'模板/范围变化不回写已发送文本。sendDefaults当前只接受空对象；有效期随发送请求传入。',18)
     d.save('er-policy')
 
 
-assert len(TABLES) == 13 and len(FKS) == 20
+assert len(TABLES) == 13 and len(FKS) == 19
 assert all(table['columns'] for table in TABLES.values())
 assert sum(len(table['columns']) for table in TABLES.values()) == len(COMMENTS)
 generate_sql()

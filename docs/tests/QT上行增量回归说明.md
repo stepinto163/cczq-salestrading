@@ -89,3 +89,21 @@ python colleague_20261029/stc-client/tests/run_quote_send_desktop.py --config <�
 依赖当前客户端Release输出、Visual Studio 2022 Community编译器及现有.NET 4.7.2引用。默认核对历史实连消息的多券分行、价量缓存与WPF绑定、301字拒绝、策略保存/回滚/正文生成及测试策略清理。配置显式增加 `allowDesktopLiveSend=true` 时，向既有授权PRL收件人新增1条两券sendQuote及单笔/整组文字Refer，检查真实QT回执无刷新进入页面；不是无痕测试。子进程180秒超时停止，不运行压力测试。
 
 12/27最新轮次16项断言通过。该测试验证正式新增页面及缓存/实际推送，不等于完整STP导航、确认弹窗人工操作或布局验收；这些剩余范围需明确保留，不能将本结果标为全客户端验收。
+
+
+## V1.10.77：TBase兼容SQL与资源检查（不发送QT）
+
+新增`tools/test_quote_send_schema_incremental.py`，使用Python标准库。源码模式检查两份SQL字节一致、13表及19条预期外键；包检查要求每个指定jar恰有一份同字节SQL，Common漏资源会直接失败，不能以QuoteSvr启动成功代替QtIntake资源检查。
+
+```text
+python tools/test_quote_send_schema_incremental.py
+python tools/test_quote_send_schema_incremental.py --jar <Common.jar> --jar <QuoteSvr.jar>
+python tools/test_quote_send_schema_incremental.py --ddl <本次quote-send-schema.sql> --jar <部署Common.jar> --jar <部署QuoteSvr.jar>
+python tools/test_quote_send_schema_incremental.py --pg-regression
+```
+
+最后一项依赖V1.10.76已提供的`tools/verify_quote_send.py`、既有JDK17、Maven和PG二进制/依赖缓存；可用`--pg-bin`、`--maven`指定路径。只绑定本机回环临时端口，PG shared_buffers=16MB、最多12连接；构建进程有180秒时限，测试JVM沿用父POM限制，退出时停止临时PG。不连接业务库、FIX或生产，不发消息，不改真实服务配置。
+
+5个策略/DDL用例：完整增删改查/回滚/原请求重试；权限与旧revision拒绝；新装19条即时外键及旧PG额外18保留；注入版本写入失败后父表/回执整体回滚；两个同revision修改仅一个成功。方法内写明目的、输入、预期。为构建Common，另执行既有StcUserDirectoryTest 8例；不把它计成本次新增策略用例。
+
+结果保存在`.tmp/quote-send-schema-*/result.json`。`endToEnd=false`、`targetTBaseVerified=false`明确表示这些检查不能替代目标TBase、真实接口和客户端验证。仅源码模式通过不代表包检查或PG回归也已执行，分别看jarChecks/pgRegression。原11例实连工具和依赖未变，本包不重复发送整套。

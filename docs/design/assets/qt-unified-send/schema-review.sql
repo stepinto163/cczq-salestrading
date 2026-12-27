@@ -1,4 +1,4 @@
--- V1.10.76实际结构镜像，仅供评审；不要代替部署迁移。
+-- V1.10.77实际结构镜像，仅供评审；不要代替部署迁移。
 BEGIN;
 -- QT上行首期列式表：由独立启动事务执行，schema来自db.schema。
 CREATE TABLE :"ficc_schema".quote_send_requests (
@@ -605,9 +605,9 @@ ALTER TABLE :"ficc_schema".quote_send_policy_versions ADD CONSTRAINT fk_uplink_1
 ALTER TABLE :"ficc_schema".quote_send_policy_versions ADD CONSTRAINT fk_uplink_17
     FOREIGN KEY (policy_id, restored_from_version) REFERENCES :"ficc_schema".quote_send_policy_versions (policy_id, version)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".quote_send_policies ADD CONSTRAINT fk_uplink_18
-    FOREIGN KEY (policy_id, current_version) REFERENCES :"ficc_schema".quote_send_policy_versions (policy_id, version)
-    ON UPDATE NO ACTION ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+-- TBase分片表不支持延迟外键；避免与fk_uplink_16形成循环依赖。
+-- current_version由QuoteSendPolicyStore在同一事务内写入版本并维护；保留版本到策略的fk_uplink_16。
+-- 已有原生PG中的额外fk_uplink_18不在启动时主动删除，禁止直接SQL写入不存在的版本。
 ALTER TABLE :"ficc_schema".quote_send_policy_scopes ADD CONSTRAINT fk_uplink_19
     FOREIGN KEY (policy_id, version) REFERENCES :"ficc_schema".quote_send_policy_versions (policy_id, version)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
