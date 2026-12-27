@@ -10,6 +10,7 @@ assets = Path(__file__).resolve().parent
 design = assets.parent.parent
 source = design/'QT上行报价询价回价-首期设计评审-20261226.md'
 alias = design/'QT统一上行发送接口-三场景报文评审-20261226.md'
+runpy.run_path(str(assets/'build_schema_review.py'), run_name='__main__')
 runpy.run_path(str(assets/'build_state_diagrams.py'), run_name='__main__')
 spec = importlib.util.spec_from_file_location('review_base', assets.parent/'venue-inquiry-draft01/build_review.py')
 base = importlib.util.module_from_spec(spec)
@@ -44,7 +45,7 @@ for path in [source,alias]:
         else:
             columns = None
     print(path.name, len(blocks), 'JSON samples checked')
-for name in ['architecture','policy-collaboration','send-state','quote-state','parse-flow','refer-flow']:
+for name in ['architecture','policy-collaboration','send-state','quote-state','parse-flow','refer-flow','er-business','er-venue','er-policy']:
     ET.parse(assets/(name+'.svg'))
     assert (assets/(name+'.png')).exists()
 ids=set(re.findall(r'id="([^"]+)"',html))
@@ -197,4 +198,4 @@ for path in review_paths:
     page = path.with_suffix('.html').read_text(encoding='utf-8')
     anchors = set(re.findall(r'id="([^"]+)"', page))
     assert all(value in anchors for value in re.findall(r'href="#([^"]+)"', page)), path.name
-print('文档、链接、HTML及六份SVG已检查；非业务端到端测试')
+print('文档、链接、HTML及九份SVG已检查；关系模型未执行DDL，非业务端到端测试')
