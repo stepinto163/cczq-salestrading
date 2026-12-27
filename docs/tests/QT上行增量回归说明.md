@@ -75,3 +75,17 @@ python tools/test_quote_send_incremental.py --config <本机测试配置.json> -
 纯Python结果不替代真实客户端：从当前同事客户端进入“报价管理→已发报价”，核对文本编辑、要素占位转明细、按报价分行、收件人、发送/Refer错误、翻页与断线重建。数据库核对实际发送次数、ACK关联、冻结的Refer明细、重启后原requestId与quotaId保持；不得用手工补字段使测试通过。
 
 限流、迟到/重复/部分ACK、数据库失败及状态并发的故障注入入口是`python tools/verify_quote_send.py`。它启动隔离PG并运行组件断言，不登录QT；必须与完整服务验收分开报告。
+
+## 只验证新增客户端页面
+
+当前同事客户端新增 `tests/run_quote_send_desktop.py` 和 `QuoteSendDesktopChecks.cs`。仅复用旧自动化的真实网关登录、WPF页面承载方式，不迁移旧业务用例。加载当前编译的正式QuoteSendView/ViewModel和ApiManagerGatewayClient，不伪造回包，不启动其他业务页面。
+
+在上述本机配置中增加 `desktopBaseline`（已通过实连轮次的result.json绝对路径），执行：
+
+```powershell
+python colleague_20261029/stc-client/tests/run_quote_send_desktop.py --config <本机配置.json> --output <新结果目录>
+```
+
+依赖当前客户端Release输出、Visual Studio 2022 Community编译器及现有.NET 4.7.2引用。默认核对历史实连消息的多券分行、价量缓存与WPF绑定、301字拒绝、策略保存/回滚/正文生成及测试策略清理。配置显式增加 `allowDesktopLiveSend=true` 时，向既有授权PRL收件人新增1条两券sendQuote及单笔/整组文字Refer，检查真实QT回执无刷新进入页面；不是无痕测试。子进程180秒超时停止，不运行压力测试。
+
+12/27最新轮次16项断言通过。该测试验证正式新增页面及缓存/实际推送，不等于完整STP导航、确认弹窗人工操作或布局验收；这些剩余范围需明确保留，不能将本结果标为全客户端验收。
