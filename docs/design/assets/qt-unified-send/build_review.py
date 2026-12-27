@@ -66,12 +66,38 @@ for number in range(1, 4):
     assert set(requests[f'SEND-00{number}']) == {'requestId', 'messages'}
 response = next(row for row in samples if row.get('requestId') == 'SEND-001' and 'Code' in row)
 assert set(response['Data']['messages'][0]) == {'messageId', 'state', 'revision'}
-group = next(row['Data']['messages'][0] for row in samples if row.get('requestId') == 'GET-Q-001')
+group = next(row['Data']['messages'][0] for row in samples if row.get('requestId') == 'GET-Q-001' and 'Code' in row)
 assert group['text'] == requests['SEND-QUOTE-001']['messages'][0]['text']
 assert [row['price'] for row in group['quotes']] == ['2.90', '1.80']
 assert {row['quotaId'] for row in group['quotes']} == {'SQ-101', 'SQ-102'}
 assert requests['REF-ONE-001']['targets'][0]['quotaIds'] == ['SQ-101']
 assert set(requests['REF-GROUP-001']['targets'][0]) == {'messageId'}
+# 列表示例的统计口径、两页片段及后续推送必须前后对应，不能只校验JSON语法。
+replies = {row['requestId']: row for row in samples if 'requestId' in row and 'Data' in row}
+assert requests['GET-Q-001']['messageId'] == group['messageId']
+parent_list = replies['LIST-001']['Data']
+assert parent_list['totalCount'] == 1 and parent_list['messages'][0]['quotes'] == []
+opened = replies['STREAM-001']['Data']
+first_page = replies['VIEW-001']['Data']
+second_page = replies['PAGE-002']['Data']
+assert first_page['streamId'] == second_page['streamId'] == opened['streamId']
+assert opened['pushTopic'] == 'ficc.negotiation.report.' + opened['streamId']
+assert first_page['sequence'] == second_page['sequence'] == '0'
+assert first_page['view']['ids'] == ['SQ-101']
+assert second_page['view']['ids'] == ['SQ-102']
+assert second_page['view']['removeIds'] == ['SQ-101']
+for data in (first_page, second_page):
+    assert data['view']['totalCount'] == len(group['quotes'])
+    assert data['view']['ids'] == [quote['quotaId'] for message in data['messages'] for quote in message['quotes']]
+    assert len(data['view']['ids']) == data['view']['pageSize'] == 1
+updates = [row for row in samples if row.get('kind') == 'UPDATE']
+changed = next(row for row in updates if row['streamId'] == opened['streamId'])
+assert changed['sequence'] == '1' and 'Data' not in changed and 'requestId' not in changed
+assert changed['views'][0]['ids'] == second_page['view']['ids']
+assert changed['messages'][0]['revision'] == '5'
+assert changed['messages'][0]['quotes'][0]['referState'] == 'PENDING'
+assert requests['STREAM-CLOSE-001']['streamId'] == opened['streamId']
+assert replies['STREAM-CLOSE-001']['Data'] == replies['VIEW-CLOSE-001']['Data'] == {}
 for link in re.findall(r'\]\(([^)]+)\)', content):
     if not link.startswith(('http:', 'https:', '#')):
         assert (design / link.split('#')[0]).exists(), link
