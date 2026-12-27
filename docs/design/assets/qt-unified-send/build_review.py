@@ -51,4 +51,14 @@ ids=set(re.findall(r'id="([^"]+)"',html))
 assert all(value in ids for value in re.findall(r'href="#([^"]+)"',html))
 assert '"previewId"' not in source.read_text(encoding='utf-8')
 assert '"contactId"' not in source.read_text(encoding='utf-8')
+review_paths = [source, *design.glob('FICC*20261226.md'), *design.glob('FIX*20261226.md')]
+for path in review_paths:
+    content = path.read_text(encoding='utf-8')
+    # 用户确认统一页码分页；禁止旧协议随文档重新生成而恢复。
+    assert not re.search(r'游标|\bcursor\b|nextCursor|afterSequence|untilSequence|nextAfterSequence|EVENT_CURSOR_EXPIRED', content, re.I), path.name
+    for value in re.findall(r'```json\n(.*?)\n```', content, re.S):
+        json.loads(value)
+    page = path.with_suffix('.html').read_text(encoding='utf-8')
+    anchors = set(re.findall(r'id="([^"]+)"', page))
+    assert all(value in anchors for value in re.findall(r'href="#([^"]+)"', page)), path.name
 print('文档、链接、HTML及三份SVG已检查；非业务端到端测试')

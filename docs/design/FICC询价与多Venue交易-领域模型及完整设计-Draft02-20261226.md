@@ -50,7 +50,7 @@ P1原生改单/撤价若无法实现，交给用户选择“继续核实供应�
 
 | 服务/模块 | 唯一拥有的状态 | 对外协作 |
 |---|---|---|
-| 前端（同事负责） | 当前表单、授权视图及游标 | 提交明确业务命令，显示受理/传输/业务状态；不能用一次调用成功推导成交 |
+| 前端（同事负责） | 当前表单、授权视图及页码 | 提交明确业务命令，显示受理/传输/业务状态；不能用一次调用成功推导成交 |
 | GW/登录 | 身份、连接及订阅路由 | 保留已有接口，新增RFQ主题路由；异步完成应答不占用接入线程 |
 | QuoteSvr·EMS询价/协商模块 | Inquiry、Negotiation、QuoteSet、NegotiatedQuote、命令结果及领域事件 | 调用OMS快照；异步投递Venue命令，消费Venue证据 |
 | QuoteSvr·EMS执行模块（P2） | ExecutionOrder、Execution及执行关联 | 处理接受/下单/撤改单，交接PT，按稳定编号协调OMS数量 |
@@ -274,7 +274,7 @@ ID、revision和sequence在JSON中用字符串；金额、价格、收益率、�
 | 主题 | 必填/条件字段 | 返回/限制 | 阶段 |
 |---|---|---|---|
 | `ficc.rfq.capabilities.query` | venue、environment；可选本方账号 | 版本化能力、文本长度/目标限制、结果证据范围 | P1 |
-| `ficc.rfq.targets.query` | 搜索/CRM条件、分页游标 | 已缓存可用目录；无权限/未就绪明确返回，不同步查QT | P1 |
+| `ficc.rfq.targets.query` | 搜索/CRM条件、pageNumber/pageSize | 已缓存可用目录；无权限/未就绪明确返回，不同步查QT | P1 |
 | `ficc.rfq.request` | requestId、target、text；可选criteria、sourceRefs、expiresAt | Inquiry/Negotiation/Command身份 | P1 |
 | `ficc.rfq.quote.send` | requestId、target或negotiationId、text；可选quotes、sourceRefs、replyTo | QuoteSet、已明确的报价项ID、Command身份 | P1 |
 | `ficc.rfq.quote.replace` | requestId、quoteSetId、expectedRevision、scope、完整拟改正文/条款 | 命令；保留原有效版本；不支持时拒绝且不发送 | P1-G |
@@ -285,9 +285,9 @@ ID、revision和sequence在JSON中用字符串；金额、价格、收益率、�
 | `ficc.rfq.negotiation.get` | negotiationId | 双方、询价、报价批和状态 | P1 |
 | `ficc.rfq.quote.get` | quoteSetId或negotiatedQuoteId，二选一 | 正文、版本、条款、命令、传输与来源 | P1 |
 | `ficc.rfq.command.get` | commandId；或原topic+requestId | 受理与最终结果；权限按原对象 | P1 |
-| `ficc.rfq.history.query` | 日期范围、过滤、pageSize、cursor | 基于授权范围分页，最多200行建议值 | P1 |
+| `ficc.rfq.history.query` | 日期范围、过滤、pageNumber、pageSize | 基于授权范围分页，最多200行建议值 | P1 |
 | `ficc.rfq.trace.get` | commandId或messageId或对象ID | 来源→命令→外发→回执→后续对象，按权限裁剪 | P1 |
-| `ficc.rfq.stream.open/close`、`view.open/query/close`、`events.query` | 会话、视图和游标 | 新流；不复用旧quote流的sequence | P1 |
+| `ficc.rfq.stream.open/close`、`view.open/query/close` | 会话、视图及pageNumber/pageSize | 新流；缺号或断线后重新开流及查询页面，旧quote流不变 | P1 |
 
 P2新增`ficc.order.submit/cancel/replace/get`，按O系列状态机验证，字段见7.5。未来成交继续使用二期PT命名空间，不增加一个含糊的通用execution.submit来包办报价、撤单和成交。
 
@@ -400,9 +400,9 @@ P2新增`ficc.order.submit/cancel/replace/get`，按O系列状态机验证，字
 
 ### 7.4 查询、推送和补消息
 
-history.query建议必填beginTime/endTime，过滤字段白名单：venue、counterpartyId、securityId、commandState、transportState、businessState、sourceQuoteId。pageSize默认50、最大200；按createTime和唯一ID稳定排序，用不透明cursor续页，避免增长时offset漏/重。大区间耗时单独记录扫描/筛选/序列化耗时，不在服务大锁内查历史。
+history.query建议必填beginTime/endTime，过滤字段白名单：venue、counterpartyId、securityId、commandState、transportState、businessState、sourceQuoteId。pageNumber从1开始，pageSize默认50、最大200；按createTime和唯一ID稳定排序，查询指定页。每次返回查询时的结果，数据变化时刷新当前页，不承诺跨页固定版本。大区间耗时单独记录扫描/筛选/序列化耗时，不在服务大锁内查历史。
 
-新增RFQ流按用户授权投影，每用户独立epoch/sequence；sequence不是全局业务编号。stream.open先订阅，view.open返回固定版本快照和水位，后续推送接续；缺口通过events.query补拉，越保留窗口明确要求重开，不默默从当前点继续。
+新增业务流按用户授权投影；stream.open后订阅，view.open返回第一页。sequence用于当前流顺序检查及单次页面加载时衔接推送；缺号、断线后重新开流和分页查询最新状态，不逐条重播断线期间的界面消息。
 
 ```json
 {
@@ -417,7 +417,7 @@ history.query建议必填beginTime/endTime，过滤字段白名单：venue、cou
 }
 ```
 
-视图不参与交易判断。权限收回要清除投影，补拉按同一权限执行；同一用户多会话不改变对象ID。客户端幂等按流游标及事件身份，不能按展示时间去重。
+视图不参与交易判断。权限收回要清除投影，查询按同一权限执行；同一用户多会话不改变对象ID。客户端按对象ID及revision合并最新状态，不能按展示时间去重。
 
 ### 7.5 P2订单及PT合同
 
@@ -439,7 +439,7 @@ order.submit输入：requestId、negotiatedQuoteId/termsRevision或明确独立�
 | 适配器→EMS | VenueReport | reportId、原command/message身份、TRANSPORT或BUSINESS证据、逐项结果、原始记录引用 |
 | EMS↔OMS | 现有规划QuantityCommand/Receipt | 按稳定操作号预留/提交/释放/查询，跨Venue共用一个资源所有者 |
 | EMS↔PT | 既有规划ExecutionReport/Receipt | 同execution身份幂等交接；PROPOSED/EXECUTED明确区分 |
-| 服务间补拉 | 分片/生产者epoch及游标 | 不能以全局sequence把所有业务串行化；越窗口走快照/未决对账 |
+| 服务间恢复 | 持久化待投递事件及未决对象 | 按eventId幂等和重试，按对象核查未决结果；具体内部可靠投递机制另行评审 |
 
 每个Negotiation和所属报价批/项归一个逻辑分片；同一对象只由一个所有者改状态。新Inquiry和首个Negotiation在创建协调器完成身份分配，后续跨分支汇总异步推进。未来独立多券子协商可进一步拆分；具有整批依赖的动作需协调，不能简单把一个批次同时丢给多线程写同一状态。
 
@@ -476,11 +476,10 @@ PK内部ID为`varchar(64)`；revision为`bigint`；价量`numeric(24,8)`；时�
 | `rfq_commands` | command_id PK；actor_user_id varchar64!；topic varchar128!；request_id varchar128!；aggregate_type varchar32!；aggregate_id varchar64!；expected_revision bigint；command_type varchar32!；state/result_scope varchar32!；request_fingerprint varchar64!；request_payload jsonb!；result_payload jsonb；capability_version varchar64!；created_at/updated_at!；last_error_type varchar64 | UNIQUE(actor_user_id,topic,request_id)；指纹冲突须比较规范内容。索引(aggregate_id,created_at,command_id)及未终态(state,updated_at)。目标成员及版本冻结在request_payload，不根据后来的批次成员重算 |
 | `rfq_events` | event_id PK；aggregate_type/id!；aggregate_revision bigint!；event_ordinal integer!；event_type varchar64!；command_id/causation_id/trace_id varchar64；payload jsonb!；created_at!；partition_key varchar128!；publish_state varchar32! | UNIQUE(aggregate_type,aggregate_id,aggregate_revision,event_ordinal)。同一版本可多个事件，不能只对revision唯一。待发索引(publish_state,partition_key,created_at,event_id) |
 | `rfq_inbox` | producer varchar128!；event_id varchar64!；fingerprint varchar64!；command_id varchar64；payload jsonb!；processing_state varchar32!；received_at/processed_at timestamptz | PK(producer,event_id)；输入去重和处理结果与领域变更同事务。保留期不能短于补拉/恢复窗口 |
-| `rfq_consumer_offsets` | consumer_id varchar128!；producer/partition_id varchar128!；epoch varchar64!；cursor varchar256!；updated_at! | PK(consumer_id,producer,partition_id)；仅持久化已提交处理的连续位置，不越过未处理缺口 |
 | `rfq_source_links` | link_id PK；aggregate_type/id!；negotiated_quote_id可空；source_quote_id varchar64；source_quote_revision bigint；source_message_id varchar128；receive_id varchar64；relation_role varchar32!；match_type varchar32!；evidence jsonb!；created_at! | 至少一个来源键；来源键索引及(aggregate_type,aggregate_id)。EXACT/CANDIDATE/MANUAL_CONFIRMED分开；跨服务不级联删除 |
 | `rfq_external_refs` | ref_id PK；venue/environment/account_scope varchar128!；reference_type varchar64!；reference_value varchar256!；aggregate_type/id!；aggregate_revision bigint；cardinality varchar16!；evidence_id varchar64；created_at! | 检索(venue,environment,account_scope,reference_type,reference_value)为普通索引；去重同一映射行，不强行把18033等引用设为一对一 |
 
-权限投影和用户流可以复用现有VMS基础设施；如现有存储不能持久补拉，需增加RFQ投影事件存储，独立按userId/epoch/sequence索引，不能以rfq_events全局ID直接替代用户连续游标。具体复用点在实施前核对，不以“已有VMS”冒充该功能已经具备。
+权限投影和用户流参考现有VMS的分页、推送及断线重建方式。审计事件保存业务事实，不作为客户端逐帧恢复接口；具体复用点在实施前核对，不以“已有VMS”冒充新业务已经具备。
 
 ### 9.4 QtIntake适配器存储
 
@@ -510,7 +509,7 @@ EMS本地事务：输入去重处理结果＋对象/版本＋命令结果＋待�
 
 正常运行的数据从内存变更批直接推送；恢复时后台按未完成状态、分片及时间索引分页加载。先加载未决对象与去重工作集，再开放对应分片；历史表不做全量扫描。创建索引、回填或恢复SQL使用明确的恢复超时，不落入普通8秒查询限制；迁移完成和恢复READY分别记录。
 
-代表性检索：history按owner/日期游标；quote.get按主键及版本；trace先取有限对象/命令ID，再分批读来源；未完成重试按state+updated_at。任意文本contains另行选择全文/专用索引，不承诺B-tree优化所有模糊查询。必须测执行计划和真实数据量，不能仅以“有索引”认定性能达标。
+代表性检索：history按owner/日期条件和页码；quote.get按主键及版本；trace先取有限对象/命令ID，再分批读来源；未完成重试按state+updated_at。任意文本contains另行选择全文/专用索引，不承诺B-tree优化所有模糊查询。必须测执行计划和真实数据量，不能仅以“有索引”认定性能达标。
 
 ## 10. 可观察性、权限与运行配置
 
@@ -547,7 +546,7 @@ EMS本地事务：输入去重处理结果＋对象/版本＋命令结果＋待�
 | R17 | 迟到/重复/未关联回执 | 不重复业务效果，不误配另一次操作 |
 | R18 | 断线重连/会话序号重置 | 会话恢复不变成重发一笔新交易 |
 | R19 | 快照期间持续变化和缺口补拉 | 固定快照水位与后续流接续 |
-| R20 | 权限撤回、多会话、多用户 | 无越权数据及错误游标混用 |
+| R20 | 权限撤回、多会话、多用户 | 无越权数据，不混用不同会话的视图 |
 | R21 | 日切/重启恢复 | 活跃/UNKNOWN/待决记录保留 |
 | R22 | DB慢、Venue慢、队列满 | 无关分片推进；未受理与已受理责任清楚 |
 | R23 | 客户报价→原文→上行关联 | 精确/候选分开，不能匹配错原始消息 |

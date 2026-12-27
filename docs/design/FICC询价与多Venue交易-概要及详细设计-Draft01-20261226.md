@@ -181,12 +181,12 @@
 | 主题 | 关键输入 | 关键输出及作用 |
 |---|---|---|
 | `ficc.execution.capabilities.query` | venueId、accountRef可选 | 动作/效果、目标类型、限长/额度、能力版本、在线及目录新鲜度 |
-| `ficc.execution.recipients.query` | venueId、accountRef、关键词或sourceQuoteId、接收模式、cursor/pageSize | 有权限的目标候选、CRM/地址快照、selectionToken、歧义/准备状态 |
+| `ficc.execution.recipients.query` | venueId、accountRef、关键词或sourceQuoteId、接收模式、pageNumber/pageSize | 有权限的目标候选、CRM/地址快照、selectionToken、歧义/准备状态 |
 | `ficc.execution.preview` | action、purpose、accountRef、sources、targets及text、requestedEffect | previewId/revision/expiresAt、目标/内容/明细、问题、可发送性 |
 | `ficc.execution.submit` | clientRequestId、accountRef、previewId/revision、选定previewTargetIds | instructionId、逐目标ID、持久受理状态；不表示QT成功 |
 | `ficc.execution.get` | instructionId或clientRequestId＋accountRef | 当前指令、目标、明细、状态与allowedActions |
 | `ficc.execution.query` | 日期、目标/券/状态过滤、pageNumber/pageSize、可选queryId | 历史页、总数、summary、查询请求代次 |
-| `ficc.execution.events.query` | instructionId、cursor、pageSize | 该指令不可变审计明细；不当客户端stream补帧接口 |
+| `ficc.execution.events.query` | instructionId、pageNumber、pageSize | 该指令不可变审计明细；不当客户端stream补帧接口 |
 | `ficc.execution.cancelPending` | clientRequestId、instructionId、targetIds、expectedRevision | 操作受理及逐目标结果；仅取消未发送任务 |
 | `ficc.execution.retry` | clientRequestId、targetId、expectedRevision | 明确未受理的原目标重试；不修改内容，未知不直接重试 |
 | `ficc.execution.reconcile` | targetId、expectedRevision、认定结果、证据类型/引用/说明 | 追加核查操作及新状态；权限独立、不可无依据改成功 |
@@ -338,14 +338,14 @@ cancelPending/retry/reconcile也必须支持幂等查询：建议复用指令主
 | `ficc.venue.internal.delivery.submit` | QT适配 | 同deliveryId同内容重放原结果；冲突拒绝；持久接受后回执 |
 | `ficc.venue.internal.delivery.cancelPending` | QT适配 | 与发送按deliveryId有序竞争，仅未发出可取消 |
 | `ficc.venue.internal.delivery.get` | QT适配 | 查逻辑投递、尝试及已知回执；重启/未知核查 |
-| `ficc.venue.internal.events`、`.events.query` | QT适配 | 持久事件、分区游标、至少一次；先订阅再补拉/校验缺口 |
+| `ficc.venue.internal.events` | QT适配 | 持久化待投递事件、至少一次；按eventId幂等，未完成投递后台重试 |
 | EMS执行回报→PT | EMS/PT后续 | 按二期接口设计定义PROPOSED/EXECUTED，不将U29作为EXECUTED |
 
 内部delivery命令至少包含：`schemaVersion,deliveryId,instructionId,targetIds,venueId,environment,accountRef,action,effect,orderingKey,expectedVersion,expiresAt,confirmedContent,recipientSnapshots,sourceRefs,traceId,causationId`。批量合并必须每个routing保留targetId映射；不能仅靠数组位置匹配回执。
 
 标准事件至少包含：`eventId,eventType,aggregateId,aggregateVersion,partition,generation,sequence,occurredAt,receivedAt,deliveryId,targetId,attemptId,externalRefs,payload,traceId,causationId`。回执发生时间与本地接收时间分别存储；外部时间不可作为严格消息顺序。
 
-每个消费者只在结果/待办持久完成后提交消费位置。分区游标缺口需补拉；保留断层须恢复对象状态并对未决动作逐一核查，不能靠“最后快照正确”丢掉中间执行事实。
+消费者按eventId幂等处理，结果或待办保存成功后确认投递完成；未完成项后台重试。恢复时按对象核查未决动作，不能靠“最后快照正确”丢掉中间执行事实。具体内部可靠投递机制另行评审，不要求客户端参与。
 
 ## 7. 数据库详细结构
 
