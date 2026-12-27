@@ -71,25 +71,36 @@ message_fields = {'messageId', 'originalRequestId', 'itemNumber', 'recipient', '
                   'relatedQuoteIds', 'state', 'revision', 'createTime', 'updateTime', 'error'}
 requests_by_id = {value['requestId']: value for value in send_requests}
 identity_by_message = {}
-def check_structure(value):
+def check_structure(value, send_response=False):
     if isinstance(value, list):
         for child in value:
-            check_structure(child)
+            check_structure(child, send_response)
     elif isinstance(value, dict):
         assert not (removed_keys & set(value)), removed_keys & set(value)
         if 'messageId' in value and 'state' in value:
-            assert set(value) == message_fields
-            request = requests_by_id[value['originalRequestId']]
-            original = request['messages'][value['itemNumber'] - 1]
-            for key in ('recipient', 'text', 'relatedQuoteIds'):
-                assert value[key] == original[key], (value['messageId'], key)
-            identity = (value['originalRequestId'], value['itemNumber'])
-            assert identity_by_message.setdefault(value['messageId'], identity) == identity
+            if send_response:
+                # 本次发送应答已有请求上下文，只返回生成的ID及当前状态。
+                assert set(value) == {'messageId', 'state', 'revision'}
+            else:
+                assert set(value) == message_fields
+                request = requests_by_id[value['originalRequestId']]
+                original = request['messages'][value['itemNumber'] - 1]
+                for key in ('recipient', 'text', 'relatedQuoteIds'):
+                    assert value[key] == original[key], (value['messageId'], key)
+                identity = (value['originalRequestId'], value['itemNumber'])
+                assert identity_by_message.setdefault(value['messageId'], identity) == identity
             assert int(value['revision']) > 0
         for child in value.values():
-            check_structure(child)
+            check_structure(child, send_response)
 for value in samples:
-    check_structure(value)
+    send_response = 'Code' in value and value.get('requestId') in requests_by_id
+    if send_response:
+        rows = value['Data']['messages']
+        assert len(rows) == len(requests_by_id[value['requestId']]['messages'])
+        for item_number, row in enumerate(rows, 1):
+            identity = (value['requestId'], item_number)
+            assert identity_by_message.setdefault(row['messageId'], identity) == identity
+    check_structure(value, send_response)
 review_paths = [source, *design.glob('FICC*20261226.md'), *design.glob('FIX*20261226.md')]
 for path in review_paths:
     content = path.read_text(encoding='utf-8')
