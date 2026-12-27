@@ -1,8 +1,6 @@
--- QT上行关系模型评审稿：不是运行迁移，不接入启动/Jenkins。
--- ficc_schema必须来自部署db.schema；没有默认业务schema，不创建schema。
--- 下述为psql标识符变量语法；仅评审，末尾ROLLBACK。不包含凭据、测试铺底或既有表变更。
+-- V1.10.76实际结构镜像，仅供评审；不要代替部署迁移。
 BEGIN;
-
+-- QT上行首期列式表：由独立启动事务执行，schema来自db.schema。
 CREATE TABLE :"ficc_schema".quote_send_requests (
     request_key bigint NOT NULL,
     environment text NOT NULL,
@@ -98,25 +96,25 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_address_type IS '
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_address IS '用户确认的收件地址；不得被刷新目录覆盖';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_institution_name IS '发送时对手机构名快照；没有CRM也可发送';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_contact_name IS '发送时对手姓名快照';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_credit_code IS '当时已知机构统一社会信用代码';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_crm_org_id IS '当时CRM机构关联，仅逻辑引用，可空';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_crm_contact_id IS '当时CRM人员关联，仅逻辑引用，可空';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_credit_code IS '预留对手统一信用代码；当前受理写入未填';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_crm_org_id IS '预留对手CRM机构ID；当前受理写入未填';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.recipient_crm_contact_id IS '预留对手CRM人员ID；当前受理写入未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.text_body IS '用户确认的完整文本；不是JSON容器';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.source_quote_ids IS '对应relatedQuoteIds；按提交顺序保存来源站内报价ID，无来源用空数组；逻辑关联';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.requested_valid_until IS '请求中是否显式给validUntilTime及其原值';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.valid_until_time IS '按已确定规则生效的发送期限；默认值待业务定稿，不在DDL猜值';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.valid_until_time IS '实际发送截止时间；客户端省略时为首次受理加30分钟，重试不延长';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.send_state IS 'ACCEPTED、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、PARTIAL、REJECTED、FAILED、UNKNOWN';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.send_error_code IS '当前发送错误码';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.send_error_code IS '预留错误码；当前状态更新只写send_error_message';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.send_error_message IS '当前发送错误说明';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.venue_error_code IS '原QT或其他Venue错误码';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.venue_error_code IS '预留渠道错误码；当前未填，原始结果查发送/回执表';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.elements_source IS 'PARSER或CLIENT；不是报价来源机构';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_status IS 'PENDING、READY、EMPTY、FAILED、NOT_REQUIRED';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_error_code IS '解析错误码，与发送错误分离';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_error_code IS '预留解析错误码；当前只写parse_error_message';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_error_message IS '解析错误说明';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_business_date IS '首次解析采用的业务日期，跨日恢复不得换成重试日';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_business_date IS '首次受理的业务日期；跨日PENDING恢复转FAILED，当前不支持历史日重新解析';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_timezone IS '解析日期上下文时区；首期Asia/Shanghai';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_attempt_count IS '已尝试解析次数，初值0';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_next_attempt_at IS '后台恢复或重试时点；不作为日常轮询总线';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.parse_next_attempt_at IS '预留恢复调度字段；当前不据此自动重试FAILED解析';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.revision IS '父消息版本，发送、解析、Refer变化统一递增';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.created_at IS '提交时间，对应createTime';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.sent_at IS '首次明确实际发出时间，对应sentTime';
@@ -167,9 +165,9 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_details.trade_date IS '该笔交易�
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.settl_type IS '清算速度原协议值';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.settlement_date IS '明确清算日期，可与特殊清算速度并存';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_state IS '该笔撤价通知当前状态，初始NONE；不覆盖原发送结果';
-COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_error_code IS '本笔Refer错误码';
+COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_error_code IS '预留撤价错误码；当前只写refer_error_message';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_error_message IS '本笔Refer错误说明';
-COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_venue_error_code IS '本笔Venue原始错误码';
+COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_venue_error_code IS '预留撤价渠道错误码；当前未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.created_at IS '明细首次建立时间';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.updated_at IS '该明细最近状态更新时间';
 
@@ -217,7 +215,7 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_refers.reused_refer_key IS '直接�
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.execution_state IS 'PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、PARTIAL、REJECTED、FAILED、UNKNOWN、REUSED';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.error_code IS '本笔执行错误码';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.error_message IS '本笔执行错误说明';
-COMMENT ON COLUMN :"ficc_schema".quote_send_refers.venue_error_code IS '原Venue错误码';
+COMMENT ON COLUMN :"ficc_schema".quote_send_refers.venue_error_code IS '预留渠道错误码；当前未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.created_at IS '目标集合固定并持久受理时间';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.updated_at IS '本笔最近处理时间';
 
@@ -254,21 +252,21 @@ CREATE TABLE :"ficc_schema".quote_send_events (
 COMMENT ON TABLE :"ficc_schema".quote_send_events IS '状态变化事实及后台输出恢复依据；不存整个消息JSON快照；写入方：QuoteSvr';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.event_key IS '内部雪花主键，非全局业务排序锁';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.message_id IS '父消息';
-COMMENT ON COLUMN :"ficc_schema".quote_send_events.quota_id IS 'Refer明细变化时填写；父状态变化为空';
-COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_attempt_key IS '引起本次变化的实际发送；初始受理/解析变化为空';
-COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_receipt_key IS '引起本次变化的ACK编号；本地变化为空';
-COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_receipt_detail_no IS '对应回执行；整体ACK引起变化时指第1行，逐笔结果指实际明细行';
+COMMENT ON COLUMN :"ficc_schema".quote_send_events.quota_id IS '预留逐笔事件关联；当前appendEvent按父消息留痕，未填此列';
+COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_attempt_key IS '预留实际发送关联；当前appendEvent未填';
+COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_receipt_key IS '预留回执关联；当前appendEvent未填';
+COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_receipt_detail_no IS '预留回执明细行号；当前appendEvent未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.environment IS '与消息相同，支持按用户补消息';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.owner_user_id IS '事件归属用户';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.user_sequence IS '同用户/环境的有序流水，后台批量分配，不跨用户竞争';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.message_revision IS '该事件提交后的父版本';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.change_no IS '同一父版本内变更顺序，从1开始';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.event_type IS 'SEND_STATE、PARSE_STATE、QUOTA_CREATED、REFER_STATE';
-COMMENT ON COLUMN :"ficc_schema".quote_send_events.previous_state IS '该状态域原值';
+COMMENT ON COLUMN :"ficc_schema".quote_send_events.previous_state IS '预留变化前状态；当前appendEvent未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.new_state IS '该状态域新值';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.error_code IS '该次变化的错误码';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.error_message IS '该次变化的说明';
-COMMENT ON COLUMN :"ficc_schema".quote_send_events.venue_error_code IS '该次原Venue错误';
+COMMENT ON COLUMN :"ficc_schema".quote_send_events.venue_error_code IS '预留渠道错误码；当前appendEvent未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.occurred_at IS '业务变化时间';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.output_state IS 'PENDING或PUBLISHED；指内部可靠输出，不是客户已读';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.published_at IS '输出完成时间';
@@ -416,7 +414,7 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.raw_inbound IS '完整原�
 COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.routing_type IS 'QT 216原值';
 COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.routing_id IS 'QT 217原值';
 COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.venue_client_quote_id IS 'QT 18031原值';
-COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.venue_quote_id IS '回执若带Venue报价ID则保留原值';
+COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.venue_quote_id IS '预留外部报价ID；当前TEXT回执保存路径未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.error_type IS 'QT 18218原值，区分报价处理与聊天发送失败';
 COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.error_message IS 'QT 58原说明；没有逐笔字段时为空';
 COMMENT ON COLUMN :"ficc_schema".quote_send_receipts.received_at IS '实际接收时间';
@@ -649,5 +647,6 @@ CREATE INDEX ix_uplink_fk_15 ON :"ficc_schema".quote_send_events (source_receipt
 CREATE INDEX ix_uplink_fk_17 ON :"ficc_schema".quote_send_policy_versions (policy_id, restored_from_version);
 CREATE INDEX ix_uplink_fk_18 ON :"ficc_schema".quote_send_policies (policy_id, current_version);
 
--- 仅供审阅；运行迁移须另行评审并真实验证。
+-- 由QuoteSendSchema在独立启动事务中执行；既有安装的迁移需核对结构兼容性。
+
 ROLLBACK;
