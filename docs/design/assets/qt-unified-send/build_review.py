@@ -44,7 +44,7 @@ for path in [source,alias]:
         else:
             columns = None
     print(path.name, len(blocks), 'JSON samples checked')
-for name in ['architecture','policy-collaboration','send-state','quote-state','parse-flow']:
+for name in ['architecture','policy-collaboration','send-state','quote-state','parse-flow','refer-flow']:
     ET.parse(assets/(name+'.svg'))
     assert (assets/(name+'.png')).exists()
 ids=set(re.findall(r'id="([^"]+)"',html))
@@ -91,19 +91,24 @@ def check_structure(value, send_response=False):
                 # 本次发送应答已有请求上下文，只返回生成的ID及当前状态。
                 assert set(value) == {'messageId', 'state', 'revision'}
             else:
-                assert set(value) == message_fields
+                assert message_fields - {'validUntilTime'} <= set(value) <= message_fields
                 assert value['elementsSource'] == 'PARSER'
                 assert value['parseStatus'] in {'PENDING', 'READY'}
                 assert value['parseError'] is None
                 if value['parseStatus'] == 'PENDING':
                     assert value['quotes'] == []
-                else:
+                elif value['messageId'] == 'SM-002-1':
                     assert value['quotes'][0]['price'] == '2.92'
                     assert value['quotes'][0]['side'] == '1'
+                quota_ids = [row['quotaId'] for row in value['quotes']]
+                assert len(set(quota_ids)) == len(quota_ids)
+                for row in value['quotes']:
+                    assert {'quotaId', 'referState', 'referError', 'canRefer', 'referUnavailableReason'} <= set(row)
+                    assert 'itemId' not in row and 'quoteId' not in row
                 request = requests_by_id[value['originalRequestId']]
                 original = request['messages'][value['itemNumber'] - 1]
                 for key in ('recipient', 'text', 'relatedQuoteIds', 'validUntilTime'):
-                    assert value[key] == original[key], (value['messageId'], key)
+                    assert value.get(key) == original.get(key), (value['messageId'], key)
                 identity = (value['originalRequestId'], value['itemNumber'])
                 assert identity_by_message.setdefault(value['messageId'], identity) == identity
             assert int(value['revision']) > 0
@@ -123,7 +128,7 @@ for value in samples:
     for view in value.get('views', []):
         assert set(view) == {'viewId', 'pageNumber', 'pageSize', 'totalCount', 'ids', 'upsertIds', 'removeIds'}
         assert not set(view['upsertIds']) & set(view['removeIds'])
-        assert set(view['upsertIds']) <= {row['messageId'] for row in value['messages']}
+        assert set(view['upsertIds']) <= {quote['quotaId'] for row in value['messages'] for quote in row['quotes']}
         assert len(view['ids']) <= view['pageSize']
         assert len(view['ids']) <= view['totalCount']
 assert '精简版' in current and '今天版' not in current
@@ -134,10 +139,28 @@ assert '本次采用的策略版本及配置快照' not in current
 assert 'sendBefore' not in current
 assert not re.search(r'"(?:TimeInForce|timeInForce)"\s*:', current)
 assert '策略管理首期不需要stream/view' in current
-assert '首期使用send和sendQuote' in current
+assert '首期使用send、sendQuote及单笔/整组Refer' in current
 assert '后续可选：byPolicy（首期不实现）' in current
 assert '即使用户未修改正文，也提交其确认的文本' in current
 assert not any(value.get('requestId') == 'SEND-POLICY-001' for value in samples)
+# 稳定明细ID、单笔/整组范围和逐笔Refer应答引用同一个已展示的两券组。
+group = next(value['Data']['messages'][0] for value in samples if value.get('requestId') == 'GET-Q-001')
+quota_ids = {row['quotaId'] for row in group['quotes']}
+assert len(quota_ids) == 2 and len(group['text'].splitlines()) == 2
+for request_id in ('REF-ONE-001', 'REF-GROUP-001'):
+    request = next(value for value in samples if value.get('requestId') == request_id and 'Code' not in value)
+    assert set(request) == {'requestId', 'targets'}
+    for target in request['targets']:
+        assert target['messageId'] == group['messageId']
+        assert set(target) <= {'messageId', 'quotaIds'}
+        if request_id == 'REF-ONE-001':
+            assert len(target['quotaIds']) == 1 and set(target['quotaIds']) <= quota_ids
+        else:
+            assert 'quotaIds' not in target
+reply = next(value for value in samples if value.get('requestId') == 'REF-GROUP-001' and 'Code' in value)
+assert {row['quotaId'] for row in reply['Data']['results']} == quota_ids
+assert all(row['messageId'] == group['messageId'] and row['referState'] == 'PENDING' for row in reply['Data']['results'])
+assert 'ACCEPTED的持久化边界' not in current
 # 配置例子相互衔接；删除使用已读取版本，不影响已发送消息。
 policy_create = next(value for value in samples if value.get('requestId') == 'POLICY-SAVE-001' and 'Code' not in value)
 policy_saved = next(value['Data'] for value in samples if value.get('requestId') == 'POLICY-SAVE-001' and 'Code' in value)
@@ -170,4 +193,4 @@ for path in review_paths:
     page = path.with_suffix('.html').read_text(encoding='utf-8')
     anchors = set(re.findall(r'id="([^"]+)"', page))
     assert all(value in anchors for value in re.findall(r'href="#([^"]+)"', page)), path.name
-print('文档、链接、HTML及五份SVG已检查；非业务端到端测试')
+print('文档、链接、HTML及六份SVG已检查；非业务端到端测试')

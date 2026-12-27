@@ -11,7 +11,7 @@
 <rect x="500" y="170" width="500" height="140" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
 <text x="750.0" y="202" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">send / sendQuote · EMS受理</text>
 <text x="750.0" y="230" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">固定正文、收件人及执行参数</text>
-<text x="750.0" y="256" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">幂等；一收件人一messageId</text>
+<text x="750.0" y="256" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">持久化后受理；一收件人一messageId</text>
 <text x="750.0" y="282" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">sendQuote保存CLIENT要素，不调用Parser</text>
 <polyline points="390,235 500,235" fill="none" stroke="#2859a6" stroke-width="2" />
 <polygon points="500,235 489.8683290659683,239.28360176539516 489.8683290659683,230.71639823460484" fill="#2859a6"/>
@@ -34,7 +34,7 @@
 <text x="1400" y="386" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">U29</text>
 <rect x="500" y="460" width="500" height="120" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
 <text x="750.0" y="492" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">后台解析任务 · 仅send</text>
-<text x="750.0" y="520" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">固定正文 → 异步调用 → 归一化quotes</text>
+<text x="750.0" y="520" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">固定正文 → 异步解析 → 保存稳定quotaId</text>
 <text x="750.0" y="546" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">有界排队；失败不阻塞QT发送</text>
 <polyline points="650,310 650,460" fill="none" stroke="#2859a6" stroke-width="2" />
 <polygon points="650,460 645.7163982346049,449.8683290659683 654.2836017653951,449.8683290659683" fill="#2859a6"/>
@@ -51,7 +51,7 @@
 <text x="400" y="576" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">解析结果</text>
 <rect x="500" y="750" width="500" height="120" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
 <text x="750.0" y="782" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">EMS消息记录 · 按messageId有序合并</text>
-<text x="750.0" y="810" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">QT状态与解析状态独立；统一revision</text>
+<text x="750.0" y="810" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">发送/解析/逐笔Refer独立；统一revision</text>
 <text x="750.0" y="836" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">只更新本分支字段，重复回调不重复追加</text>
 <polyline points="650,580 650,750" fill="none" stroke="#2859a6" stroke-width="2" />
 <polygon points="650,750 645.7163982346049,739.8683290659683 654.2836017653951,739.8683290659683" fill="#2859a6"/>
@@ -62,13 +62,13 @@
 <rect x="30" y="750" width="360" height="120" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
 <text x="210.0" y="782" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">VMS → 客户端</text>
 <text x="210.0" y="810" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">同一stream/view推送完整记录</text>
-<text x="210.0" y="836" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">一消息一行，多券展开quotes</text>
+<text x="210.0" y="836" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">quotaId逐笔分行，messageId分组</text>
 <polyline points="500,810 390,810" fill="none" stroke="#2859a6" stroke-width="2" />
 <polygon points="390,810 400.1316709340317,805.7163982346049 400.1316709340317,814.2836017653951" fill="#2859a6"/>
 <text x="400" y="791" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">更新事件</text>
 <rect x="1120" y="750" width="350" height="120" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
 <text x="1295.0" y="782" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">后台存储 / 恢复</text>
-<text x="1295.0" y="810" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">正文、要素、状态及未完成任务</text>
+<text x="1295.0" y="810" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">正文、稳定quotaId、状态及未完成任务</text>
 <text x="1295.0" y="836" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">异步保存；重启解析不重新发QT</text>
 <polyline points="1000,810 1120,810" fill="none" stroke="#2859a6" stroke-width="2" />
 <polygon points="1120,810 1109.8683290659683,814.2836017653951 1109.8683290659683,805.7163982346049" fill="#2859a6"/>
