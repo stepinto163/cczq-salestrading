@@ -17,6 +17,12 @@ before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in origin
 
 runpy.run_path(str(assets / 'build_schema_review.py'), run_name='__main__')
 runpy.run_path(str(assets / 'build_state_diagrams.py'), run_name='__main__')
+# 示例统一按层级换行缩进；仅改变展示空白，保留字段、值和数组顺序。
+content = source.read_text(encoding='utf-8')
+content = re.sub(r'```json\n(.*?)\n```',
+                 lambda match: '```json\n' + json.dumps(json.loads(match[1]), ensure_ascii=False, indent=2) + '\n```',
+                 content, flags=re.S)
+source.write_text(content, encoding='utf-8')
 spec = importlib.util.spec_from_file_location('review_base', assets.parent / 'venue-inquiry-draft01/build_review.py')
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
