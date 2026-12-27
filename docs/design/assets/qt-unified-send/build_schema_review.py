@@ -482,8 +482,12 @@ DDL同时为引用方补必要FK索引，避免清理父表时全表扫描。未
 ''']
     section='\n'.join(chunks)
     current=SOURCE.read_text('utf-8')
-    start=current.index('## 9.')
-    end=current.index('## 10.',start)
+    # 必须匹配整行章标题，不能将“#### 10. 第十张表”误当下一章。
+    start_match = re.search(r'^## 9\. 关系表设计与ER图\s*$', current, re.M)
+    end_match = re.search(r'^## 10\. 待确认与验收\s*$', current, re.M)
+    assert start_match and end_match and start_match.start() < end_match.start()
+    start = start_match.start()
+    end = end_match.start()
     SOURCE.write_text(current[:start]+section+current[end:],encoding='utf-8')
 
 
