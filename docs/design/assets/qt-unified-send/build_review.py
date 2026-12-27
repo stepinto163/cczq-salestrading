@@ -18,9 +18,9 @@ base.SOURCE = source
 base.render_document()
 destination = source.with_suffix('.html')
 html = destination.read_text(encoding='utf-8')
-html = html.replace('FICC询价与多Venue交易 · Draft 01','QT上行报价询价回价 · 今天版')
+html = html.replace('FICC询价与多Venue交易 · Draft 01','QT上行报价询价回价 · 精简版')
 html = html.replace('FICC 询价与交易','QT上行首期设计')
-html = html.replace('概要＋详细设计<br>Draft 01','今天版<br>统一发送与状态恢复')
+html = html.replace('概要＋详细设计<br>Draft 01','精简版<br>统一发送、列表与策略')
 destination.write_text(html,encoding='utf-8')
 alias.with_suffix('.html').write_text('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
     '<meta http-equiv="refresh" content="0; url='+destination.name+'">'
@@ -68,7 +68,7 @@ removed_keys = {'deliveryId', 'clientDeliveryId', 'deliveries', 'batchId', 'even
                 'cause', 'late', 'venueOperationStatus', 'notificationStatus', 'receipt',
                 'directoryVersion', 'hasMore', 'linkStatus'}
 message_fields = {'messageId', 'originalRequestId', 'itemNumber', 'recipient', 'text',
-                  'relatedQuoteIds', 'state', 'revision', 'createTime', 'updateTime', 'error'}
+                  'relatedQuoteIds', 'state', 'revision', 'createTime', 'sentTime', 'updateTime', 'error'}
 requests_by_id = {value['requestId']: value for value in send_requests}
 identity_by_message = {}
 def check_structure(value, send_response=False):
@@ -101,6 +101,16 @@ for value in samples:
             identity = (value['requestId'], item_number)
             assert identity_by_message.setdefault(row['messageId'], identity) == identity
     check_structure(value, send_response)
+# 当前页成员与推送实体一致；多券不产生额外消息行。
+for value in samples:
+    for view in value.get('views', []):
+        assert set(view) == {'viewId', 'pageNumber', 'pageSize', 'totalCount', 'ids', 'upsertIds', 'removeIds'}
+        assert not set(view['upsertIds']) & set(view['removeIds'])
+        assert set(view['upsertIds']) <= {row['messageId'] for row in value['messages']}
+        assert len(view['ids']) <= view['pageSize']
+        assert len(view['ids']) <= view['totalCount']
+assert '精简版' in current and '今天版' not in current
+assert '成交后自动撤销不在本期配置、接口或执行范围' in current
 review_paths = [source, *design.glob('FICC*20261226.md'), *design.glob('FIX*20261226.md')]
 for path in review_paths:
     content = path.read_text(encoding='utf-8')
