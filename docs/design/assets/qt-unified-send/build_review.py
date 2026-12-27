@@ -61,7 +61,7 @@ for value in send_requests:
     assert set(value) == {'requestId', 'messages'}
     for item in value['messages']:
         assert {'recipient', 'text', 'relatedQuoteIds'} <= set(item)
-        assert set(item) <= {'recipient', 'text', 'relatedQuoteIds', 'sendBefore'}
+        assert set(item) <= {'recipient', 'text', 'relatedQuoteIds', 'validUntilTime'}
         assert set(item['recipient']) == {'venue', 'addressType', 'address'}
         assert all(isinstance(quote_id, str) for quote_id in item['relatedQuoteIds'])
 # 同一消息在应答、查询和推送中保留相同业务字段，不再拆成两个ID。
@@ -69,7 +69,7 @@ removed_keys = {'deliveryId', 'clientDeliveryId', 'deliveries', 'batchId', 'even
                 'cause', 'late', 'venueOperationStatus', 'notificationStatus', 'receipt',
                 'directoryVersion', 'hasMore', 'linkStatus'}
 message_fields = {'messageId', 'originalRequestId', 'itemNumber', 'recipient', 'text',
-                  'relatedQuoteIds', 'sendBefore', 'state', 'revision', 'createTime', 'sentTime', 'updateTime', 'error'}
+                  'relatedQuoteIds', 'validUntilTime', 'state', 'revision', 'createTime', 'sentTime', 'updateTime', 'error'}
 requests_by_id = {value['requestId']: value for value in send_requests}
 identity_by_message = {}
 def check_structure(value, send_response=False):
@@ -86,7 +86,7 @@ def check_structure(value, send_response=False):
                 assert set(value) == message_fields
                 request = requests_by_id[value['originalRequestId']]
                 original = request['messages'][value['itemNumber'] - 1]
-                for key in ('recipient', 'text', 'relatedQuoteIds', 'sendBefore'):
+                for key in ('recipient', 'text', 'relatedQuoteIds', 'validUntilTime'):
                     assert value[key] == original[key], (value['messageId'], key)
                 identity = (value['originalRequestId'], value['itemNumber'])
                 assert identity_by_message.setdefault(value['messageId'], identity) == identity
@@ -115,12 +115,23 @@ assert '成交后自动撤销不在本期配置、接口或执行范围' in curr
 assert 'EMS调用进程内纯内存函数' not in current
 assert '本次命中策略' not in current
 assert '本次采用的策略版本及配置快照' not in current
+assert 'sendBefore' not in current
+assert not re.search(r'"(?:TimeInForce|timeInForce)"\s*:', current)
+assert '策略管理首期不需要stream/view' in current
+assert '可选的服务端组文封装（待确认）' in current
+# 配置例子相互衔接；删除使用已读取版本，不影响已发送消息。
+policy_create = next(value for value in samples if value.get('requestId') == 'POLICY-SAVE-001' and 'Code' not in value)
+policy_saved = next(value['Data'] for value in samples if value.get('requestId') == 'POLICY-SAVE-001' and 'Code' in value)
+policy_delete = next(value for value in samples if value.get('requestId') == 'POLICY-DELETE-001')
+assert 'policyId' not in policy_create and 'revision' not in policy_create
+assert policy_delete['policyId'] == policy_saved['policyId']
+assert policy_delete['revision'] == policy_saved['revision']
 # 时限在发送、查单及迟到回执中不变化，例中先发出、后到期，不伪装未发出。
 from datetime import datetime
 late_row = next(value['messages'][0] for value in samples if value.get('kind') == 'UPDATE')
 assert datetime.fromisoformat(late_row['createTime']) < datetime.fromisoformat(late_row['sentTime'])
-assert datetime.fromisoformat(late_row['sentTime']) < datetime.fromisoformat(late_row['sendBefore'])
-assert datetime.fromisoformat(late_row['sendBefore']) < datetime.fromisoformat(late_row['updateTime'])
+assert datetime.fromisoformat(late_row['sentTime']) < datetime.fromisoformat(late_row['validUntilTime'])
+assert datetime.fromisoformat(late_row['validUntilTime']) < datetime.fromisoformat(late_row['updateTime'])
 review_paths = [source, *design.glob('FICC*20261226.md'), *design.glob('FIX*20261226.md')]
 for path in review_paths:
     content = path.read_text(encoding='utf-8')
