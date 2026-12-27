@@ -1,0 +1,62 @@
+# QT上行增量回归
+
+## 范围与前提
+
+本轮只测新增外发链路：持久受理、QT文本发送与ACK、山证Parser要素、发送记录查询及推送、单笔/整组文字Refer、策略版本管理。`sendQuote`保存客户端要素，`send`由真实Parser补齐；不能预先给`send`填要素绕过Parser。
+
+环境须为PRL，测试账号有唯一STC→QT映射，收件人必须是本次获准使用的测试账号。QuoteSvr、QtIntakeSvr、CRMSvr、网关、山证Parser及其真实基础服务已启动，Quote与Qt使用相同FICC数据库/schema及`quoteSend.environment=prl`。FIX会话不可与QA另一实例同时使用。
+
+本脚本会真实发送测试文本和Refer通知，会留下数据库、QT及审计记录，不是生产无痕测试。文字Refer的`VENUE_ACCEPTED`只表示QT接受通知，不等于原生撤销外部报价成功，不改变站内报价。
+
+## 运行
+
+依赖Python 3.10+和既有纯Python网关传输包`iteration1/headless-tests/cgws_ficc_tests`（`transport.py`、`gateway_wire.py`及`__init__.py`），无需C#、客户端DLL或桥接进程。账号配置使用本机已有受管测试配置，不随源码包发送密码。
+
+```powershell
+python tools/test_quote_send_incremental.py --config <本机测试配置.json> --allow-send
+```
+
+配置结构：
+
+```json
+{
+  "environment": "prl",
+  "gateway": {"host": "127.0.0.1", "port": 28600, "timeoutSeconds": 20},
+  "account": {"username": "测试登录账号", "password": "本机填入"},
+  "recipient": {"venue": "QT", "addressType": "QT_NUMBER", "address": "测试收件QT号"},
+  "text": "200205.IB ofr 2.9 1000万 T+1",
+  "expectedQuotes": [
+    {"securityId": "200205.IB", "side": "2", "price": "2.9", "quantity": "1000", "quoteType": "1", "quantityUnit": "WAN"}
+  ]
+}
+```
+
+示例仅说明格式；执行前应选当前真实基础库存在的券并确认预期。多券案例填写2至3行正文和同序预期。原文最多300字符。脚本失败即停，不自动重发外部消息。
+
+## 用例对应
+
+每个用例的目的、输入、预期均写在脚本对应`test_...`方法内。
+
+| 方法 | 覆盖 |
+|---|---|
+| test_stream_snapshot | 建流、真实订阅、固定版本页快照 |
+| test_policy_lifecycle | 新建、修改、回滚、历史版本，不隐式发送 |
+| test_invalid_batch_is_atomic | 第二项错误，整批零新增并指出项号/字段 |
+| test_text_send_and_original_retry | 原文发送、持久受理、原requestId重试 |
+| test_real_parser_and_qt_ack | 真实Parser逐笔要素、真实QT回执 |
+| test_query_and_push_elements | 父查询不全展开；页成员与真实推送要素对应 |
+| test_send_quote_preserves_client_elements | 前端要素不被Parser覆盖，原文不变 |
+| test_single_and_group_refer | 单笔/整组范围、重叠复用、真实文字Refer回执 |
+| test_expired_submission_rejected | 已过期首次请求不派发 |
+| test_persisted_messages_and_physical_attempts | 可选只读查库：原文/明细ID、每条新增仅一次U41、实际ACK关联 |
+| test_reopen_snapshot_and_delete_policy | 重新开流、持久状态、策略软删除及历史 |
+
+本地结果在`.tmp/quote-send-live-*/result.json`，请求/回执/推送在同目录`evidence.jsonl`。证据含测试账号和文本，仅本地保管；对外只发汇总和必要脱敏样例。
+
+查库核对可在测试配置增加`database`对象，提供`dsn`和`schema`，使用现有`psycopg2`依赖。连接自动设为只读、SQL超时5秒，仅查本轮消息ID。不配置时用例明确记为未验，`databaseVerified=false`，不能将该项算作数据库验收通过。
+
+## 必须另验
+
+纯Python结果不替代真实客户端：从当前同事客户端进入“报价管理→已发报价”，核对文本编辑、要素占位转明细、按报价分行、收件人、发送/Refer错误、翻页与断线重建。数据库核对实际发送次数、ACK关联、冻结的Refer明细、重启后原requestId与quotaId保持；不得用手工补字段使测试通过。
+
+限流、迟到/重复/部分ACK、数据库失败及状态并发的故障注入入口是`python tools/verify_quote_send.py`。它启动隔离PG并运行组件断言，不登录QT；必须与完整服务验收分开报告。
