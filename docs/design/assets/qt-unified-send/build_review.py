@@ -118,14 +118,10 @@ assert '本次采用的策略版本及配置快照' not in current
 assert 'sendBefore' not in current
 assert not re.search(r'"(?:TimeInForce|timeInForce)"\s*:', current)
 assert '策略管理首期不需要stream/view' in current
-assert '两层发送入口已确认' in current
-assert '可选的服务端组文封装（待确认）' not in current
-policy_send = next(value for value in samples if value.get('requestId') == 'SEND-POLICY-001')
-assert set(policy_send) == {'requestId', 'messages'}
-for row in policy_send['messages']:
-    assert set(row) == {'policyId', 'recipient', 'quoteIds'}
-    assert set(row['recipient']) == {'venue', 'addressType', 'address'}
-    assert row['quoteIds'] and all(isinstance(value, str) for value in row['quoteIds'])
+assert '首期只用通用send' in current
+assert '后续可选：byPolicy（首期不实现）' in current
+assert '即使用户未修改正文，也提交其确认的文本' in current
+assert not any(value.get('requestId') == 'SEND-POLICY-001' for value in samples)
 # 配置例子相互衔接；删除使用已读取版本，不影响已发送消息。
 policy_create = next(value for value in samples if value.get('requestId') == 'POLICY-SAVE-001' and 'Code' not in value)
 policy_saved = next(value['Data'] for value in samples if value.get('requestId') == 'POLICY-SAVE-001' and 'Code' in value)
