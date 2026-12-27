@@ -44,7 +44,7 @@ for path in [source,alias]:
         else:
             columns = None
     print(path.name, len(blocks), 'JSON samples checked')
-for name in ['architecture','send-state','quote-state']:
+for name in ['architecture','policy-collaboration','send-state','quote-state']:
     ET.parse(assets/(name+'.svg'))
     assert (assets/(name+'.png')).exists()
 ids=set(re.findall(r'id="([^"]+)"',html))
@@ -121,4 +121,4 @@ for path in review_paths:
     page = path.with_suffix('.html').read_text(encoding='utf-8')
     anchors = set(re.findall(r'id="([^"]+)"', page))
     assert all(value in anchors for value in re.findall(r'href="#([^"]+)"', page)), path.name
-print('文档、链接、HTML及三份SVG已检查；非业务端到端测试')
+print('文档、链接、HTML及四份SVG已检查；非业务端到端测试')
