@@ -1,55 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="1090" viewBox="0 0 1880 1090" role="img"><title>ER 2 · Venue实际发送与回执</title><rect width="100%" height="100%" fill="#f7f9fc"/>
-<text x="32" y="50" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#172b4d">ER 2 · Venue实际发送与回执</text>
-<text x="32" y="81" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">QtIntake写物理发送与回执；QuoteSvr写业务状态。首期同库物理FK，跨进程只传异步命令/事件。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="1010" viewBox="0 0 1880 1010" role="img"><title>ER 2 · 发送记录与渠道回执</title><rect width="100%" height="100%" fill="#f7f9fc"/>
+<text x="32" y="50" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#172b4d">ER 2 · 发送记录与渠道回执</text>
+<text x="32" y="81" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">QtIntake写发送和ACK，QuoteSvr写业务状态；后台异步提交并传事件，不占实时处理线程。</text>
 <rect x="30" y="130" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="300.0" y="161" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">outbound_messages / refer_commands</text>
-<text x="300.0" y="190" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">既有父消息与撤价命令</text>
-<text x="300.0" y="216" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">FK检查同message_id</text>
-<text x="300.0" y="242" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">原发送refer_key为空</text>
+<text x="300.0" y="161" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">quote_messages / quote_requests</text>
+<text x="300.0" y="190" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">消息与请求（已有业务父对象）</text>
+<text x="300.0" y="216" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">message_id / request_key</text>
+<text x="300.0" y="242" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">请求输入位置input_no固定</text>
 <rect x="660" y="130" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="930.0" y="161" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">venue_send_attempts · 物理发送</text>
-<text x="930.0" y="190" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PK attempt_key / FK message_id、refer_key</text>
-<text x="930.0" y="216" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">18044＋18217＋会话＋日期唯一</text>
-<text x="930.0" y="242" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">实际地址、正文、发送状态、FIX原文</text>
+<text x="930.0" y="161" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">quote_send_records · 实际发送</text>
+<text x="930.0" y="190" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PK attempt_key / FK message、request</text>
+<text x="930.0" y="216" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">operation_type：SEND / REFER</text>
+<text x="930.0" y="242" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">实际正文、地址、18044、18217、状态</text>
 <rect x="1290" y="130" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="1560.0" y="161" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">venue_receipts · 回执原件</text>
-<text x="1560.0" y="190" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PK receipt_key / FK attempt_key可空</text>
-<text x="1560.0" y="216" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">U29结果码、关联/应用状态</text>
-<text x="1560.0" y="242" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">原始回执TEXT；重复与未知也保存</text>
-<rect x="660" y="525" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="930.0" y="556" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">venue_refer_attempt_targets · 覆盖集合</text>
-<text x="930.0" y="585" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PK attempt_key＋quota_id</text>
-<text x="930.0" y="611" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">FK attempt＋refer＋message</text>
-<text x="930.0" y="637" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">每次报文实际覆盖哪几笔</text>
-<rect x="30" y="525" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="300.0" y="556" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">outbound_refer_targets · 业务目标</text>
-<text x="300.0" y="585" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PK refer_key＋quota_id</text>
-<text x="300.0" y="611" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">一个目标可有明确允许的后续尝试</text>
-<text x="300.0" y="637" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">未知结果不能自动新发</text>
-<rect x="1290" y="525" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="1560.0" y="556" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">venue_receipt_details · 循环组</text>
-<text x="1560.0" y="585" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PK receipt_key＋detail_no</text>
-<text x="1560.0" y="611" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">路由对象、18031、18218、58分列</text>
-<text x="1560.0" y="637" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">部分失败逐笔关联，不能全成/全败</text>
+<text x="1560.0" y="161" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">quote_receipts · 渠道回执</text>
+<text x="1560.0" y="190" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PK receipt_key＋detail_no</text>
+<text x="1560.0" y="216" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">FK attempt_key可空，未知也保存</text>
+<text x="1560.0" y="242" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">ACK公共值＋逐笔结果；原文只存首行</text>
+<rect x="30" y="540" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="300.0" y="571" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">quote_refers · 撤价记录</text>
+<text x="300.0" y="600" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">每个目标一行，固定quotaId</text>
+<text x="300.0" y="626" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">一笔可有明确允许的后续发送</text>
+<text x="300.0" y="652" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">未知结果不自动重发</text>
+<rect x="660" y="540" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="930.0" y="571" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">quote_send_targets · 实际覆盖目标</text>
+<text x="930.0" y="600" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">PK attempt_key＋quota_id</text>
+<text x="930.0" y="626" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">复合FK绑定同请求、输入、消息、目标</text>
+<text x="930.0" y="652" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">18031映射；支持拆分发送和部分回执</text>
+<rect x="1290" y="540" width="540" height="155" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
+<text x="1560.0" y="571" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" fill="#2859a6">quote_message_events · 变化依据</text>
+<text x="1560.0" y="600" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">FK source_attempt_key</text>
+<text x="1560.0" y="626" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">FK source_receipt_key＋detail_no</text>
+<text x="1560.0" y="652" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">按真实结果合并，不用接收时间猜测</text>
 <polyline points="570,205 660,205" fill="none" stroke="#2859a6" stroke-width="2" />
 <polygon points="660,205 649.8683290659683,209.28360176539516 649.8683290659683,200.71639823460484" fill="#2859a6"/>
 <text x="582" y="185" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">1 → N</text>
 <polyline points="1200,205 1290,205" fill="none" stroke="#2859a6" stroke-width="2" />
 <polygon points="1290,205 1279.8683290659683,209.28360176539516 1279.8683290659683,200.71639823460484" fill="#2859a6"/>
 <text x="1212" y="185" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">1 → N</text>
-<polyline points="930,285 930,525" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="930,525 925.7163982346049,514.8683290659683 934.2836017653951,514.8683290659683" fill="#2859a6"/>
-<text x="950" y="391" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">1 → N（仅Refer）</text>
-<polyline points="570,600 660,600" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="660,600 649.8683290659683,604.2836017653951 649.8683290659683,595.7163982346049" fill="#2859a6"/>
-<text x="582" y="580" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">1 → N</text>
-<polyline points="1560,285 1560,525" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="1560,525 1555.7163982346049,514.8683290659683 1564.2836017653951,514.8683290659683" fill="#2859a6"/>
-<text x="1578" y="391" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">1 → N</text>
-<rect x="260" y="835" width="1360" height="120" rx="12" fill="#ffffff" stroke="#2859a6" stroke-width="2" />
-<text x="940.0" y="867" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#2859a6">outbound_events · 状态变化追溯</text>
-<text x="940.0" y="895" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">FK source_receipt_key＋source_attempt_key → receipt；FK attempt＋message → 实际发送</text>
-<text x="940.0" y="921" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#52647a">receipt → attempt → 实际目标集合；18031匹配保存的映射，无法唯一关联保留待核查</text>
-<polyline points="1770,285 1860,285 1860,790 1450,790 1450,835" fill="none" stroke="#2859a6" stroke-width="2" />
-<polygon points="1450,835 1445.7163982346049,824.8683290659683 1454.2836017653951,824.8683290659683" fill="#2859a6"/>
-<text x="1570" y="772" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">回执1 → N状态变化</text></svg>
+<polyline points="930,285 930,540" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="930,540 925.7163982346049,529.8683290659683 934.2836017653951,529.8683290659683" fill="#2859a6"/>
+<text x="950" y="407" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">1 → N（REFER）</text>
+<polyline points="570,615 660,615" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="660,615 649.8683290659683,619.2836017653951 649.8683290659683,610.7163982346049" fill="#2859a6"/>
+<text x="582" y="594" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">1 → N</text>
+<polyline points="1560,285 1560,540" fill="none" stroke="#2859a6" stroke-width="2" />
+<polygon points="1560,540 1555.7163982346049,529.8683290659683 1564.2836017653951,529.8683290659683" fill="#2859a6"/>
+<text x="1580" y="407" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" fill="#2859a6">回执行1 → N事件</text>
+<text x="32" y="845" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" fill="#172b4d">没有循环组的ACK也存一行；一条ACK所有行原子保存，完整原文只存一次。</text>
+<text x="32" y="890" text-anchor="start" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" fill="#172b4d">首次应答不被ACK覆盖；发送成功不等于成交，也不等于原生撤价成功。</text></svg>
