@@ -120,6 +120,27 @@ for request_id, version, revision in (('POLICY-SAVE-001', '1', '1'), ('POLICY-SA
 assert requests['POLICY-SAVE-002']['revision'] == '1'
 assert requests['POLICY-ROLLBACK-001']['revision'] == '2' and requests['POLICY-ROLLBACK-001']['version'] == '1'
 assert requests['POLICY-DELETE-001']['revision'] == '3'
+# 双向目录示例按人员计数；身份歧义时不把候选的CRM关联当作已确定的结果。
+directory_cases = ('CRM-VENUE-CONTACT-001', 'CRM-VENUE-ORG-001', 'VENUE-RESOLVE-NICK-001',
+                   'VENUE-RESOLVE-NUMBER-001', 'VENUE-RESOLVE-MISSING-001',
+                   'VENUE-RESOLVE-UNMAPPED-001', 'VENUE-RESOLVE-AMBIGUOUS-001')
+assert all(key in requests and key in replies for key in directory_cases)
+contact_directory = replies['CRM-VENUE-CONTACT-001']['Data']
+org_directory = replies['CRM-VENUE-ORG-001']['Data']
+assert contact_directory['totalCount'] == len(contact_directory['items']) == 1
+assert org_directory['totalCount'] == len(org_directory['items']) == 2
+assert len(contact_directory['items'][0]['addresses']) == 2
+nick_result = replies['VENUE-RESOLVE-NICK-001']['Data']
+assert nick_result == replies['VENUE-RESOLVE-NUMBER-001']['Data']
+assert nick_result['identities'] == contact_directory['items']
+assert (nick_result['identityStatus'], nick_result['crmStatus']) == ('MATCHED', 'CONTACT')
+for request_id, identity_status, count in (('VENUE-RESOLVE-MISSING-001', 'NOT_FOUND', 0),
+                                          ('VENUE-RESOLVE-UNMAPPED-001', 'MATCHED', 1),
+                                          ('VENUE-RESOLVE-AMBIGUOUS-001', 'AMBIGUOUS', 2)):
+    data = replies[request_id]['Data']
+    assert data['identityStatus'] == identity_status and len(data['identities']) == count
+    assert data['crmStatus'] == 'UNMAPPED' and data['crmLinks'] == []
+assert all(row['crmLinks'] for row in replies['VENUE-RESOLVE-AMBIGUOUS-001']['Data']['identities'])
 for link in re.findall(r'\]\(([^)]+)\)', content):
     if not link.startswith(('http:', 'https:', '#')):
         assert (design / link.split('#')[0]).exists(), link
