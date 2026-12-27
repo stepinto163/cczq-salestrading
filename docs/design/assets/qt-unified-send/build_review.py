@@ -51,6 +51,18 @@ ids=set(re.findall(r'id="([^"]+)"',html))
 assert all(value in ids for value in re.findall(r'href="#([^"]+)"',html))
 assert '"previewId"' not in source.read_text(encoding='utf-8')
 assert '"contactId"' not in source.read_text(encoding='utf-8')
+current = source.read_text(encoding='utf-8')
+assert not re.search(r'"source"|"quoteRefs"|"relations"|SOURCE_VERSION_CONFLICT|source\.origin|source\.entry', current)
+# 三场景同一结构；引用只保存ID，不恢复旧来源版本/关系角色合同。
+samples = [json.loads(value) for value in re.findall(r'```json\n(.*?)\n```', current, re.S)]
+send_requests = [value for value in samples if value.get('requestId') in ('SEND-001', 'SEND-002', 'SEND-003') and 'Code' not in value]
+assert len(send_requests) == 3
+for value in send_requests:
+    assert set(value) == {'requestId', 'deliveries'}
+    for item in value['deliveries']:
+        assert set(item) == {'clientDeliveryId', 'recipient', 'text', 'relatedQuoteIds'}
+        assert set(item['recipient']) == {'venue', 'addressType', 'address'}
+        assert all(isinstance(quote_id, str) for quote_id in item['relatedQuoteIds'])
 review_paths = [source, *design.glob('FICC*20261226.md'), *design.glob('FIX*20261226.md')]
 for path in review_paths:
     content = path.read_text(encoding='utf-8')

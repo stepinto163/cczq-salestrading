@@ -9,9 +9,9 @@ spec.loader.exec_module(base)
 base.ASSETS = assets
 
 d = base.Diagram(1520, 860, 'QT上行首期：统一发送、异步回报与恢复',
-                 '报价 / 询价 / 回价只区分来源关系；无preview前置、无强制Inquiry、无CRM或明文转换前置。')
-d.box(40, 140, 370, 110, '前端 ＋ GW/DPS', ['选择来源、Venue地址、最终文本', '应答 / 状态推送 / 断线重查'])
-d.box(560, 140, 400, 110, 'QuoteSvr · EMS', ['ficc.negotiation.send', '内存校验 / 幂等 / 关系 / 发送记录'])
+                 '报价 / 询价 / 回价共用一个发送结构：收件人、正文、可选关联报价ID。')
+d.box(40, 140, 370, 110, '前端 ＋ GW/DPS', ['选择Venue地址、确认最终文本', '应答 / 状态推送 / 断线重查'])
+d.box(560, 140, 400, 110, 'QuoteSvr · EMS', ['ficc.negotiation.send', '基本检查 / 幂等 / 发送记录'])
 d.box(1100, 140, 370, 110, 'QtIntake · QT适配器', ['U41 TEXT异步发送', 'U29 / Reject回执与目标范围'])
 d.arrow([(410,175),(560,175)], '统一send', (430,144))
 d.arrow([(560,225),(410,225)], 'ACCEPTED', (430,231))
