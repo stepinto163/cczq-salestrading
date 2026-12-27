@@ -123,12 +123,12 @@ for value in samples:
             identity = (value['requestId'], item_number)
             assert identity_by_message.setdefault(row['messageId'], identity) == identity
     check_structure(value, send_response)
-# 当前页成员与推送实体一致；多券不产生额外消息行。
+# 当前页包含报价行或无明细消息占位行；明细数组不再假定全组。
 for value in samples:
     for view in value.get('views', []):
         assert set(view) == {'viewId', 'pageNumber', 'pageSize', 'totalCount', 'ids', 'upsertIds', 'removeIds'}
         assert not set(view['upsertIds']) & set(view['removeIds'])
-        assert set(view['upsertIds']) <= {quote['quotaId'] for row in value['messages'] for quote in row['quotes']}
+        assert set(view['upsertIds']) <= ({quote['quotaId'] for row in value['messages'] for quote in row['quotes']} | {row['messageId'] for row in value['messages'] if not row['quotes']})
         assert len(view['ids']) <= view['pageSize']
         assert len(view['ids']) <= view['totalCount']
 assert '精简版' in current and '今天版' not in current
@@ -181,6 +181,10 @@ before, after = (value['messages'][0] for value in updates)
 assert int(updates[1]['sequence']) > int(updates[0]['sequence'])
 assert int(after['revision']) > int(before['revision'])
 assert before['parseStatus'] == 'PENDING' and after['parseStatus'] == 'READY'
+assert updates[0]['views'][0]['ids'] == [before['messageId']]
+assert updates[1]['views'][0]['removeIds'] == [before['messageId']]
+assert after['quotes'][0]['canRefer'] is True
+assert after['quotes'][0]['referUnavailableReason'] is None
 for key in message_fields - {'quotes', 'parseStatus', 'revision', 'updateTime'}:
     assert before[key] == after[key], key
 review_paths = [source, *design.glob('FICC*20261226.md'), *design.glob('FIX*20261226.md')]
