@@ -98,6 +98,28 @@ assert changed['messages'][0]['revision'] == '5'
 assert changed['messages'][0]['quotes'][0]['referState'] == 'PENDING'
 assert requests['STREAM-CLOSE-001']['streamId'] == opened['streamId']
 assert replies['STREAM-CLOSE-001']['Data'] == replies['VIEW-CLOSE-001']['Data'] == {}
+# 策略七组示例形成同一条版本链；历史版本没有当前revision，删除也不新增配置版本。
+policy_cases = ('POLICY-SAVE-001', 'POLICY-QUERY-001', 'POLICY-GET-001', 'POLICY-SAVE-002',
+                'POLICY-VERSIONS-001', 'POLICY-ROLLBACK-001', 'POLICY-DELETE-001')
+assert all(key in requests and key in replies for key in policy_cases)
+first_config = requests['POLICY-SAVE-001']['config']
+second_config = requests['POLICY-SAVE-002']['config']
+assert 'policyId' not in requests['POLICY-SAVE-001'] and 'revision' not in requests['POLICY-SAVE-001']
+assert replies['POLICY-QUERY-001']['Data']['items'][0]['config'] == first_config
+assert replies['POLICY-GET-001']['Data']['config'] == first_config
+history = replies['POLICY-VERSIONS-001']['Data']
+assert history['totalCount'] == 2
+assert [row['version'] for row in history['items']] == ['2', '1']
+assert all('revision' not in row for row in history['items'])
+assert [row['config'] for row in history['items']] == [second_config, first_config]
+for request_id, version, revision in (('POLICY-SAVE-001', '1', '1'), ('POLICY-SAVE-002', '2', '2'),
+                                     ('POLICY-ROLLBACK-001', '3', '3'), ('POLICY-DELETE-001', '3', '4')):
+    data = replies[request_id]['Data']
+    assert set(data) == {'policyId', 'version', 'revision', 'updateTime'}
+    assert (data['policyId'], data['version'], data['revision']) == ('SP-001', version, revision)
+assert requests['POLICY-SAVE-002']['revision'] == '1'
+assert requests['POLICY-ROLLBACK-001']['revision'] == '2' and requests['POLICY-ROLLBACK-001']['version'] == '1'
+assert requests['POLICY-DELETE-001']['revision'] == '3'
 for link in re.findall(r'\]\(([^)]+)\)', content):
     if not link.startswith(('http:', 'https:', '#')):
         assert (design / link.split('#')[0]).exists(), link
