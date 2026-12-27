@@ -82,7 +82,7 @@ CREATE TABLE :"ficc_schema".quote_send_messages (
     CHECK (parse_attempt_count >= 0),
     CHECK (elements_source IN ('PARSER','CLIENT')),
     CHECK (parse_status IN ('PENDING','READY','EMPTY','FAILED','NOT_REQUIRED')),
-    CHECK (send_state IN ('ACCEPTED','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN'))
+    CHECK (send_state IN ('ACCEPTED','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','PARTIAL','REJECTED','FAILED','UNKNOWN'))
 );
 COMMENT ON TABLE :"ficc_schema".quote_send_messages IS '一段确认正文×一个收件人的父消息；发送和解析当前状态；写入方：QuoteSvr';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.message_id IS '对外messageId，持久保存且不可变';
@@ -105,7 +105,7 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_messages.text_body IS '用户确认�
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.source_quote_ids IS '对应relatedQuoteIds；按提交顺序保存来源站内报价ID，无来源用空数组；逻辑关联';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.requested_valid_until IS '请求中是否显式给validUntilTime及其原值';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.valid_until_time IS '按已确定规则生效的发送期限；默认值待业务定稿，不在DDL猜值';
-COMMENT ON COLUMN :"ficc_schema".quote_send_messages.send_state IS 'ACCEPTED、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、REJECTED、FAILED、UNKNOWN';
+COMMENT ON COLUMN :"ficc_schema".quote_send_messages.send_state IS 'ACCEPTED、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、PARTIAL、REJECTED、FAILED、UNKNOWN';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.send_error_code IS '当前发送错误码';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.send_error_message IS '当前发送错误说明';
 COMMENT ON COLUMN :"ficc_schema".quote_send_messages.venue_error_code IS '原QT或其他Venue错误码';
@@ -149,7 +149,7 @@ CREATE TABLE :"ficc_schema".quote_send_details (
     CHECK (quote_no > 0),
     CHECK (side IS NULL OR side IN ('1','2')),
     CHECK (quantity IS NULL OR quantity >= 0),
-    CHECK (refer_state IN ('NONE','PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN'))
+    CHECK (refer_state IN ('NONE','PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','PARTIAL','REJECTED','FAILED','UNKNOWN'))
 );
 COMMENT ON TABLE :"ficc_schema".quote_send_details IS '一笔外发报价明细；对应quotes数组元素，独立于站内quotes表；写入方：QuoteSvr';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.quota_id IS '对外quotaId，按用户指定拼写，不叫itemId';
@@ -200,7 +200,7 @@ CREATE TABLE :"ficc_schema".quote_send_refers (
     CHECK (selection_scope IN ('ALL','SELECTED')),
     CHECK (reused_refer_key IS NULL OR reused_refer_key <> refer_key),
     CHECK ((execution_state='REUSED') = (reused_refer_key IS NOT NULL)),
-    CHECK (execution_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN','REUSED'))
+    CHECK (execution_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','PARTIAL','REJECTED','FAILED','UNKNOWN','REUSED'))
 );
 COMMENT ON TABLE :"ficc_schema".quote_send_refers IS '每笔撤价目标一行，同请求共用request_key；请求范围与逐笔结果合并保存；写入方：QuoteSvr';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.refer_key IS '本笔撤价记录内部主键，不增加前端ID';
@@ -214,7 +214,7 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_refers.target_no IS '该输入项内
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.selection_scope IS 'ALL或SELECTED；仅留痕原选择方式，实际范围以本次已保存行集合为准';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.valid_until_time IS '本次撤价期限，同输入项各行一致；不沿用旧发送期限';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.reused_refer_key IS '直接引用同quotaId的原实际执行记录，不形成复用链';
-COMMENT ON COLUMN :"ficc_schema".quote_send_refers.execution_state IS 'PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、REJECTED、FAILED、UNKNOWN、REUSED';
+COMMENT ON COLUMN :"ficc_schema".quote_send_refers.execution_state IS 'PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、PARTIAL、REJECTED、FAILED、UNKNOWN、REUSED';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.error_code IS '本笔执行错误码';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.error_message IS '本笔执行错误说明';
 COMMENT ON COLUMN :"ficc_schema".quote_send_refers.venue_error_code IS '原Venue错误码';
@@ -309,7 +309,7 @@ CREATE TABLE :"ficc_schema".quote_send_records (
     UNIQUE (environment, venue, session_name, venue_business_date, venue_message_id, venue_operation_no),
     CHECK (operation_type IN ('SEND','REFER')),
     CHECK (input_no > 0 AND attempt_no > 0 AND venue_operation_no > 0),
-    CHECK (attempt_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN'))
+    CHECK (attempt_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','PARTIAL','REJECTED','FAILED','UNKNOWN'))
 );
 COMMENT ON TABLE :"ficc_schema".quote_send_records IS 'QtIntake拥有的一次实际上行尝试；原发送或一次Refer，固定发送内容和QT关联；写入方：QtIntake';
 COMMENT ON COLUMN :"ficc_schema".quote_send_records.attempt_key IS '内部雪花主键，不增加前端ID';
@@ -332,7 +332,7 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_records.recipient_address_type IS '�
 COMMENT ON COLUMN :"ficc_schema".quote_send_records.recipient_address IS '实际接收地址；与用户提交原地址分别保留';
 COMMENT ON COLUMN :"ficc_schema".quote_send_records.text_body IS '实际发送正文；Refer生成后固定，恢复不重新拼接';
 COMMENT ON COLUMN :"ficc_schema".quote_send_records.valid_until_time IS '这次操作生效的发送期限';
-COMMENT ON COLUMN :"ficc_schema".quote_send_records.attempt_state IS 'PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、REJECTED、FAILED、UNKNOWN';
+COMMENT ON COLUMN :"ficc_schema".quote_send_records.attempt_state IS 'PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、PARTIAL、REJECTED、FAILED、UNKNOWN';
 COMMENT ON COLUMN :"ficc_schema".quote_send_records.error_code IS '本次尝试错误码';
 COMMENT ON COLUMN :"ficc_schema".quote_send_records.error_message IS '本次尝试错误说明';
 COMMENT ON COLUMN :"ficc_schema".quote_send_records.raw_outbound IS '实际原始FIX应用报文，仅审计；不含登录报文或凭据';

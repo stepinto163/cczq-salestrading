@@ -64,7 +64,7 @@ text_body|text|Y|用户确认的完整文本；不是JSON容器
 source_quote_ids|text[]|Y|对应relatedQuoteIds；按提交顺序保存来源站内报价ID，无来源用空数组；逻辑关联
 requested_valid_until|timestamptz|N|请求中是否显式给validUntilTime及其原值
 valid_until_time|timestamptz|Y|按已确定规则生效的发送期限；默认值待业务定稿，不在DDL猜值
-send_state|text|Y|ACCEPTED、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、REJECTED、FAILED、UNKNOWN
+send_state|text|Y|ACCEPTED、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、PARTIAL、REJECTED、FAILED、UNKNOWN
 send_error_code|text|N|当前发送错误码
 send_error_message|text|N|当前发送错误说明
 venue_error_code|text|N|原QT或其他Venue错误码
@@ -80,7 +80,7 @@ revision|bigint|Y|父消息版本，发送、解析、Refer变化统一递增
 created_at|timestamptz|Y|提交时间，对应createTime
 sent_at|timestamptz|N|首次明确实际发出时间，对应sentTime
 updated_at|timestamptz|Y|最近状态/要素变更时间
-''', ('message_id',), [('request_key', 'input_no'), ('message_id', 'environment', 'owner_user_id')], ['input_no > 0', 'revision > 0', 'parse_attempt_count >= 0', "elements_source IN ('PARSER','CLIENT')", "parse_status IN ('PENDING','READY','EMPTY','FAILED','NOT_REQUIRED')", "send_state IN ('ACCEPTED','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN')"])
+''', ('message_id',), [('request_key', 'input_no'), ('message_id', 'environment', 'owner_user_id')], ['input_no > 0', 'revision > 0', 'parse_attempt_count >= 0', "elements_source IN ('PARSER','CLIENT')", "parse_status IN ('PENDING','READY','EMPTY','FAILED','NOT_REQUIRED')", "send_state IN ('ACCEPTED','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','PARTIAL','REJECTED','FAILED','UNKNOWN')"])
 fk('quote_send_messages', ('request_key','environment','owner_user_id'), 'quote_send_requests', ('request_key','environment','owner_user_id'))
 
 table('quote_send_details', '一笔外发报价明细；对应quotes数组元素，独立于站内quotes表', 'QuoteSvr', '''
@@ -104,7 +104,7 @@ refer_error_message|text|N|本笔Refer错误说明
 refer_venue_error_code|text|N|本笔Venue原始错误码
 created_at|timestamptz|Y|明细首次建立时间
 updated_at|timestamptz|Y|该明细最近状态更新时间
-''', ('quota_id',), [('message_id','quote_no'), ('quota_id','message_id')], ['quote_no > 0', "side IS NULL OR side IN ('1','2')", 'quantity IS NULL OR quantity >= 0', "refer_state IN ('NONE','PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN')"])
+''', ('quota_id',), [('message_id','quote_no'), ('quota_id','message_id')], ['quote_no > 0', "side IS NULL OR side IN ('1','2')", 'quantity IS NULL OR quantity >= 0', "refer_state IN ('NONE','PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','PARTIAL','REJECTED','FAILED','UNKNOWN')"])
 fk('quote_send_details', ('message_id',), 'quote_send_messages', ('message_id',))
 
 table('quote_send_refers', '每笔撤价目标一行，同请求共用request_key；请求范围与逐笔结果合并保存', 'QuoteSvr', '''
@@ -119,13 +119,13 @@ target_no|integer|Y|该输入项内固定的目标顺序
 selection_scope|text|Y|ALL或SELECTED；仅留痕原选择方式，实际范围以本次已保存行集合为准
 valid_until_time|timestamptz|Y|本次撤价期限，同输入项各行一致；不沿用旧发送期限
 reused_refer_key|bigint|N|直接引用同quotaId的原实际执行记录，不形成复用链
-execution_state|text|Y|PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、REJECTED、FAILED、UNKNOWN、REUSED
+execution_state|text|Y|PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、PARTIAL、REJECTED、FAILED、UNKNOWN、REUSED
 error_code|text|N|本笔执行错误码
 error_message|text|N|本笔执行错误说明
 venue_error_code|text|N|原Venue错误码
 created_at|timestamptz|Y|目标集合固定并持久受理时间
 updated_at|timestamptz|Y|本笔最近处理时间
-''', ('refer_key',), [('request_key','input_no','quota_id'), ('request_key','input_no','target_no'), ('refer_key','quota_id'), ('refer_key','quota_id','message_id','request_key','input_no')], ['input_no > 0 AND target_no > 0', "selection_scope IN ('ALL','SELECTED')", 'reused_refer_key IS NULL OR reused_refer_key <> refer_key', "(execution_state='REUSED') = (reused_refer_key IS NOT NULL)", "execution_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN','REUSED')"])
+''', ('refer_key',), [('request_key','input_no','quota_id'), ('request_key','input_no','target_no'), ('refer_key','quota_id'), ('refer_key','quota_id','message_id','request_key','input_no')], ['input_no > 0 AND target_no > 0', "selection_scope IN ('ALL','SELECTED')", 'reused_refer_key IS NULL OR reused_refer_key <> refer_key', "(execution_state='REUSED') = (reused_refer_key IS NOT NULL)", "execution_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','PARTIAL','REJECTED','FAILED','UNKNOWN','REUSED')"])
 fk('quote_send_refers', ('request_key','environment','owner_user_id'), 'quote_send_requests', ('request_key','environment','owner_user_id'))
 fk('quote_send_refers', ('message_id','environment','owner_user_id'), 'quote_send_messages', ('message_id','environment','owner_user_id'))
 fk('quote_send_refers', ('quota_id','message_id'), 'quote_send_details', ('quota_id','message_id'))
@@ -178,7 +178,7 @@ recipient_address_type|text|Y|本次实际使用的寻址类型
 recipient_address|text|Y|实际接收地址；与用户提交原地址分别保留
 text_body|text|N|实际发送正文；Refer生成后固定，恢复不重新拼接
 valid_until_time|timestamptz|Y|这次操作生效的发送期限
-attempt_state|text|Y|PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、REJECTED、FAILED、UNKNOWN
+attempt_state|text|Y|PENDING、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、PARTIAL、REJECTED、FAILED、UNKNOWN
 error_code|text|N|本次尝试错误码
 error_message|text|N|本次尝试错误说明
 raw_outbound|text|N|实际原始FIX应用报文，仅审计；不含登录报文或凭据
@@ -186,7 +186,7 @@ created_at|timestamptz|Y|发送意图持久化时间，必须在外部发送前
 sent_at|timestamptz|N|实际发出时间；未知窗口不可补造
 ack_at|timestamptz|N|最近有效回执时间
 updated_at|timestamptz|Y|最近处理时间
-''', ('attempt_key',), [('attempt_key','message_id'), ('attempt_key','message_id','request_key','input_no','operation_type'), ('attempt_key','environment','venue','session_name'), ('environment','venue','session_name','venue_business_date','venue_message_id','venue_operation_no')], ["operation_type IN ('SEND','REFER')", 'input_no > 0 AND attempt_no > 0 AND venue_operation_no > 0', "attempt_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN')"])
+''', ('attempt_key',), [('attempt_key','message_id'), ('attempt_key','message_id','request_key','input_no','operation_type'), ('attempt_key','environment','venue','session_name'), ('environment','venue','session_name','venue_business_date','venue_message_id','venue_operation_no')], ["operation_type IN ('SEND','REFER')", 'input_no > 0 AND attempt_no > 0 AND venue_operation_no > 0', "attempt_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','PARTIAL','REJECTED','FAILED','UNKNOWN')"])
 fk('quote_send_records', ('message_id','environment','owner_user_id'), 'quote_send_messages', ('message_id','environment','owner_user_id'))
 fk('quote_send_records', ('request_key','environment','owner_user_id'), 'quote_send_requests', ('request_key','environment','owner_user_id'))
 index('uq_send_record_no', 'quote_send_records', 'request_key, input_no, attempt_no')
