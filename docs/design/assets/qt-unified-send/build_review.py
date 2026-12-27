@@ -18,9 +18,9 @@ base.SOURCE = source
 base.render_document()
 destination = source.with_suffix('.html')
 html = destination.read_text(encoding='utf-8')
-html = html.replace('FICC询价与多Venue交易 · Draft 01','QT上行报价询价回价 · 首期设计方案')
+html = html.replace('FICC询价与多Venue交易 · Draft 01','QT上行报价询价回价 · 今天版')
 html = html.replace('FICC 询价与交易','QT上行首期设计')
-html = html.replace('概要＋详细设计<br>Draft 01','唯一评审入口<br>统一发送与状态恢复')
+html = html.replace('概要＋详细设计<br>Draft 01','今天版<br>统一发送与状态恢复')
 destination.write_text(html,encoding='utf-8')
 alias.with_suffix('.html').write_text('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
     '<meta http-equiv="refresh" content="0; url='+destination.name+'">'
