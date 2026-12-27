@@ -60,7 +60,8 @@ assert len(send_requests) == 3
 for value in send_requests:
     assert set(value) == {'requestId', 'messages'}
     for item in value['messages']:
-        assert set(item) == {'recipient', 'text', 'relatedQuoteIds'}
+        assert {'recipient', 'text', 'relatedQuoteIds'} <= set(item)
+        assert set(item) <= {'recipient', 'text', 'relatedQuoteIds', 'sendBefore'}
         assert set(item['recipient']) == {'venue', 'addressType', 'address'}
         assert all(isinstance(quote_id, str) for quote_id in item['relatedQuoteIds'])
 # 同一消息在应答、查询和推送中保留相同业务字段，不再拆成两个ID。
@@ -68,7 +69,7 @@ removed_keys = {'deliveryId', 'clientDeliveryId', 'deliveries', 'batchId', 'even
                 'cause', 'late', 'venueOperationStatus', 'notificationStatus', 'receipt',
                 'directoryVersion', 'hasMore', 'linkStatus'}
 message_fields = {'messageId', 'originalRequestId', 'itemNumber', 'recipient', 'text',
-                  'relatedQuoteIds', 'state', 'revision', 'createTime', 'sentTime', 'updateTime', 'error'}
+                  'relatedQuoteIds', 'sendBefore', 'state', 'revision', 'createTime', 'sentTime', 'updateTime', 'error'}
 requests_by_id = {value['requestId']: value for value in send_requests}
 identity_by_message = {}
 def check_structure(value, send_response=False):
@@ -85,7 +86,7 @@ def check_structure(value, send_response=False):
                 assert set(value) == message_fields
                 request = requests_by_id[value['originalRequestId']]
                 original = request['messages'][value['itemNumber'] - 1]
-                for key in ('recipient', 'text', 'relatedQuoteIds'):
+                for key in ('recipient', 'text', 'relatedQuoteIds', 'sendBefore'):
                     assert value[key] == original[key], (value['messageId'], key)
                 identity = (value['originalRequestId'], value['itemNumber'])
                 assert identity_by_message.setdefault(value['messageId'], identity) == identity
@@ -111,6 +112,15 @@ for value in samples:
         assert len(view['ids']) <= view['totalCount']
 assert '精简版' in current and '今天版' not in current
 assert '成交后自动撤销不在本期配置、接口或执行范围' in current
+assert 'EMS调用进程内纯内存函数' not in current
+assert '本次命中策略' not in current
+assert '本次采用的策略版本及配置快照' not in current
+# 时限在发送、查单及迟到回执中不变化，例中先发出、后到期，不伪装未发出。
+from datetime import datetime
+late_row = next(value['messages'][0] for value in samples if value.get('kind') == 'UPDATE')
+assert datetime.fromisoformat(late_row['createTime']) < datetime.fromisoformat(late_row['sentTime'])
+assert datetime.fromisoformat(late_row['sentTime']) < datetime.fromisoformat(late_row['sendBefore'])
+assert datetime.fromisoformat(late_row['sendBefore']) < datetime.fromisoformat(late_row['updateTime'])
 review_paths = [source, *design.glob('FICC*20261226.md'), *design.glob('FIX*20261226.md')]
 for path in review_paths:
     content = path.read_text(encoding='utf-8')
