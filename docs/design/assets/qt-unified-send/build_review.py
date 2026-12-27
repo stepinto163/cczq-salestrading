@@ -44,7 +44,7 @@ for path in [source,alias]:
         else:
             columns = None
     print(path.name, len(blocks), 'JSON samples checked')
-for name in ['architecture','policy-collaboration','send-state','quote-state']:
+for name in ['architecture','policy-collaboration','send-state','quote-state','parse-flow']:
     ET.parse(assets/(name+'.svg'))
     assert (assets/(name+'.png')).exists()
 ids=set(re.findall(r'id="([^"]+)"',html))
@@ -65,10 +65,18 @@ for value in send_requests:
         assert set(item['recipient']) == {'venue', 'addressType', 'address'}
         assert all(isinstance(quote_id, str) for quote_id in item['relatedQuoteIds'])
 # 同一消息在应答、查询和推送中保留相同业务字段，不再拆成两个ID。
+quote_request = next(value for value in samples if value.get('requestId') == 'SEND-QUOTE-001')
+assert set(quote_request) == {'requestId', 'messages'}
+for item in quote_request['messages']:
+    assert set(item) == {'recipient', 'text', 'relatedQuoteIds', 'quotes'}
+    assert item['quotes'] and item['quotes'][0]['price'] == '2.90'
+    assert '2.90' in item['text']
+    assert not {'elementsSource', 'parseStatus', 'parseError'} & set(item)
 removed_keys = {'deliveryId', 'clientDeliveryId', 'deliveries', 'batchId', 'eventId', 'eventType',
                 'cause', 'late', 'venueOperationStatus', 'notificationStatus', 'receipt',
                 'directoryVersion', 'hasMore', 'linkStatus'}
 message_fields = {'messageId', 'originalRequestId', 'itemNumber', 'recipient', 'text',
+                  'quotes', 'elementsSource', 'parseStatus', 'parseError',
                   'relatedQuoteIds', 'validUntilTime', 'state', 'revision', 'createTime', 'sentTime', 'updateTime', 'error'}
 requests_by_id = {value['requestId']: value for value in send_requests}
 identity_by_message = {}
@@ -84,6 +92,14 @@ def check_structure(value, send_response=False):
                 assert set(value) == {'messageId', 'state', 'revision'}
             else:
                 assert set(value) == message_fields
+                assert value['elementsSource'] == 'PARSER'
+                assert value['parseStatus'] in {'PENDING', 'READY'}
+                assert value['parseError'] is None
+                if value['parseStatus'] == 'PENDING':
+                    assert value['quotes'] == []
+                else:
+                    assert value['quotes'][0]['price'] == '2.92'
+                    assert value['quotes'][0]['side'] == '1'
                 request = requests_by_id[value['originalRequestId']]
                 original = request['messages'][value['itemNumber'] - 1]
                 for key in ('recipient', 'text', 'relatedQuoteIds', 'validUntilTime'):
@@ -118,7 +134,7 @@ assert '本次采用的策略版本及配置快照' not in current
 assert 'sendBefore' not in current
 assert not re.search(r'"(?:TimeInForce|timeInForce)"\s*:', current)
 assert '策略管理首期不需要stream/view' in current
-assert '首期只用通用send' in current
+assert '首期使用send和sendQuote' in current
 assert '后续可选：byPolicy（首期不实现）' in current
 assert '即使用户未修改正文，也提交其确认的文本' in current
 assert not any(value.get('requestId') == 'SEND-POLICY-001' for value in samples)
@@ -135,6 +151,15 @@ late_row = next(value['messages'][0] for value in samples if value.get('kind') =
 assert datetime.fromisoformat(late_row['createTime']) < datetime.fromisoformat(late_row['sentTime'])
 assert datetime.fromisoformat(late_row['sentTime']) < datetime.fromisoformat(late_row['validUntilTime'])
 assert datetime.fromisoformat(late_row['validUntilTime']) < datetime.fromisoformat(late_row['updateTime'])
+# 解析推送只补要素及记录版本，保留已到达的QT状态和原始发送内容。
+updates = [value for value in samples if value.get('kind') == 'UPDATE']
+assert len(updates) == 2
+before, after = (value['messages'][0] for value in updates)
+assert int(updates[1]['sequence']) > int(updates[0]['sequence'])
+assert int(after['revision']) > int(before['revision'])
+assert before['parseStatus'] == 'PENDING' and after['parseStatus'] == 'READY'
+for key in message_fields - {'quotes', 'parseStatus', 'revision', 'updateTime'}:
+    assert before[key] == after[key], key
 review_paths = [source, *design.glob('FICC*20261226.md'), *design.glob('FIX*20261226.md')]
 for path in review_paths:
     content = path.read_text(encoding='utf-8')
@@ -145,4 +170,4 @@ for path in review_paths:
     page = path.with_suffix('.html').read_text(encoding='utf-8')
     anchors = set(re.findall(r'id="([^"]+)"', page))
     assert all(value in anchors for value in re.findall(r'href="#([^"]+)"', page)), path.name
-print('文档、链接、HTML及四份SVG已检查；非业务端到端测试')
+print('文档、链接、HTML及五份SVG已检查；非业务端到端测试')
