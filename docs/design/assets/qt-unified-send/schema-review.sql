@@ -52,6 +52,7 @@ CREATE TABLE :"ficc_schema".outbound_messages (
     recipient_crm_org_id text,
     recipient_crm_contact_id text,
     text_body text NOT NULL,
+    source_quote_ids text[] NOT NULL,
     requested_valid_until timestamptz,
     valid_until_time timestamptz NOT NULL,
     send_state text NOT NULL,
@@ -98,6 +99,7 @@ COMMENT ON COLUMN :"ficc_schema".outbound_messages.recipient_credit_code IS '当
 COMMENT ON COLUMN :"ficc_schema".outbound_messages.recipient_crm_org_id IS '当时CRM机构关联，仅逻辑引用，可空';
 COMMENT ON COLUMN :"ficc_schema".outbound_messages.recipient_crm_contact_id IS '当时CRM人员关联，仅逻辑引用，可空';
 COMMENT ON COLUMN :"ficc_schema".outbound_messages.text_body IS '用户确认的完整文本；不是JSON容器';
+COMMENT ON COLUMN :"ficc_schema".outbound_messages.source_quote_ids IS '对应relatedQuoteIds；按提交顺序保存来源站内报价ID，无来源用空数组；逻辑关联';
 COMMENT ON COLUMN :"ficc_schema".outbound_messages.requested_valid_until IS '请求中是否显式给validUntilTime及其原值';
 COMMENT ON COLUMN :"ficc_schema".outbound_messages.valid_until_time IS '按已确定规则生效的发送期限；默认值待业务定稿，不在DDL猜值';
 COMMENT ON COLUMN :"ficc_schema".outbound_messages.send_state IS 'ACCEPTED、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、REJECTED、FAILED、UNKNOWN';
@@ -167,18 +169,6 @@ COMMENT ON COLUMN :"ficc_schema".outbound_quotas.refer_error_message IS '本笔R
 COMMENT ON COLUMN :"ficc_schema".outbound_quotas.refer_venue_error_code IS '本笔Venue原始错误码';
 COMMENT ON COLUMN :"ficc_schema".outbound_quotas.created_at IS '明细首次建立时间';
 COMMENT ON COLUMN :"ficc_schema".outbound_quotas.updated_at IS '该明细最近状态更新时间';
-
-CREATE TABLE :"ficc_schema".outbound_message_sources (
-    message_id text NOT NULL,
-    source_no integer NOT NULL,
-    source_quote_id text NOT NULL,
-    PRIMARY KEY (message_id, source_no),
-    CHECK (source_no > 0)
-);
-COMMENT ON TABLE :"ficc_schema".outbound_message_sources IS 'relatedQuoteIds逐项保存，保持原顺序；关联来价但不据此撤销站内报价；写入方：QuoteSvr';
-COMMENT ON COLUMN :"ficc_schema".outbound_message_sources.message_id IS '父消息外键';
-COMMENT ON COLUMN :"ficc_schema".outbound_message_sources.source_no IS '原relatedQuoteIds数组位置，从1开始';
-COMMENT ON COLUMN :"ficc_schema".outbound_message_sources.source_quote_id IS '来源报价ID原值；跨当日/历史对象的逻辑引用';
 
 CREATE TABLE :"ficc_schema".outbound_refer_commands (
     refer_key bigint NOT NULL,
@@ -617,123 +607,120 @@ ALTER TABLE :"ficc_schema".outbound_messages ADD CONSTRAINT fk_uplink_01
 ALTER TABLE :"ficc_schema".outbound_quotas ADD CONSTRAINT fk_uplink_02
     FOREIGN KEY (message_id) REFERENCES :"ficc_schema".outbound_messages (message_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_message_sources ADD CONSTRAINT fk_uplink_03
-    FOREIGN KEY (message_id) REFERENCES :"ficc_schema".outbound_messages (message_id)
+ALTER TABLE :"ficc_schema".outbound_refer_commands ADD CONSTRAINT fk_uplink_03
+    FOREIGN KEY (request_key, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_requests (request_key, environment, owner_user_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
 ALTER TABLE :"ficc_schema".outbound_refer_commands ADD CONSTRAINT fk_uplink_04
-    FOREIGN KEY (request_key, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_requests (request_key, environment, owner_user_id)
-    ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_refer_commands ADD CONSTRAINT fk_uplink_05
     FOREIGN KEY (message_id, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_messages (message_id, environment, owner_user_id)
+    ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE :"ficc_schema".outbound_refer_targets ADD CONSTRAINT fk_uplink_05
+    FOREIGN KEY (refer_key, message_id) REFERENCES :"ficc_schema".outbound_refer_commands (refer_key, message_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
 ALTER TABLE :"ficc_schema".outbound_refer_targets ADD CONSTRAINT fk_uplink_06
-    FOREIGN KEY (refer_key, message_id) REFERENCES :"ficc_schema".outbound_refer_commands (refer_key, message_id)
+    FOREIGN KEY (quota_id, message_id) REFERENCES :"ficc_schema".outbound_quotas (quota_id, message_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
 ALTER TABLE :"ficc_schema".outbound_refer_targets ADD CONSTRAINT fk_uplink_07
-    FOREIGN KEY (quota_id, message_id) REFERENCES :"ficc_schema".outbound_quotas (quota_id, message_id)
-    ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_refer_targets ADD CONSTRAINT fk_uplink_08
     FOREIGN KEY (reused_refer_key, quota_id) REFERENCES :"ficc_schema".outbound_refer_targets (refer_key, quota_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_09
+ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_08
     FOREIGN KEY (request_key, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_requests (request_key, environment, owner_user_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_10
+ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_09
     FOREIGN KEY (message_id, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_messages (message_id, environment, owner_user_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_11
+ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_10
     FOREIGN KEY (quota_id, message_id) REFERENCES :"ficc_schema".outbound_quotas (quota_id, message_id)
+    ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE :"ficc_schema".outbound_events ADD CONSTRAINT fk_uplink_11
+    FOREIGN KEY (message_id, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_messages (message_id, environment, owner_user_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
 ALTER TABLE :"ficc_schema".outbound_events ADD CONSTRAINT fk_uplink_12
-    FOREIGN KEY (message_id, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_messages (message_id, environment, owner_user_id)
-    ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_events ADD CONSTRAINT fk_uplink_13
     FOREIGN KEY (quota_id, message_id) REFERENCES :"ficc_schema".outbound_quotas (quota_id, message_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".venue_send_attempts ADD CONSTRAINT fk_uplink_14
+ALTER TABLE :"ficc_schema".venue_send_attempts ADD CONSTRAINT fk_uplink_13
     FOREIGN KEY (message_id, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_messages (message_id, environment, owner_user_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".venue_send_attempts ADD CONSTRAINT fk_uplink_15
+ALTER TABLE :"ficc_schema".venue_send_attempts ADD CONSTRAINT fk_uplink_14
     FOREIGN KEY (refer_key, message_id) REFERENCES :"ficc_schema".outbound_refer_commands (refer_key, message_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".venue_refer_attempt_targets ADD CONSTRAINT fk_uplink_16
+ALTER TABLE :"ficc_schema".venue_refer_attempt_targets ADD CONSTRAINT fk_uplink_15
     FOREIGN KEY (attempt_key, refer_key, message_id) REFERENCES :"ficc_schema".venue_send_attempts (attempt_key, refer_key, message_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".venue_refer_attempt_targets ADD CONSTRAINT fk_uplink_17
+ALTER TABLE :"ficc_schema".venue_refer_attempt_targets ADD CONSTRAINT fk_uplink_16
     FOREIGN KEY (refer_key, quota_id, message_id) REFERENCES :"ficc_schema".outbound_refer_targets (refer_key, quota_id, message_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".venue_receipts ADD CONSTRAINT fk_uplink_18
+ALTER TABLE :"ficc_schema".venue_receipts ADD CONSTRAINT fk_uplink_17
     FOREIGN KEY (attempt_key, environment, venue, session_name) REFERENCES :"ficc_schema".venue_send_attempts (attempt_key, environment, venue, session_name)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_events ADD CONSTRAINT fk_uplink_19
+ALTER TABLE :"ficc_schema".outbound_events ADD CONSTRAINT fk_uplink_18
     FOREIGN KEY (source_attempt_key, message_id) REFERENCES :"ficc_schema".venue_send_attempts (attempt_key, message_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_events ADD CONSTRAINT fk_uplink_20
+ALTER TABLE :"ficc_schema".outbound_events ADD CONSTRAINT fk_uplink_19
     FOREIGN KEY (source_receipt_key, source_attempt_key) REFERENCES :"ficc_schema".venue_receipts (receipt_key, attempt_key)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".venue_receipt_details ADD CONSTRAINT fk_uplink_21
+ALTER TABLE :"ficc_schema".venue_receipt_details ADD CONSTRAINT fk_uplink_20
     FOREIGN KEY (receipt_key) REFERENCES :"ficc_schema".venue_receipts (receipt_key)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_policy_versions ADD CONSTRAINT fk_uplink_22
+ALTER TABLE :"ficc_schema".outbound_policy_versions ADD CONSTRAINT fk_uplink_21
     FOREIGN KEY (policy_id) REFERENCES :"ficc_schema".outbound_policies (policy_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_policy_versions ADD CONSTRAINT fk_uplink_23
+ALTER TABLE :"ficc_schema".outbound_policy_versions ADD CONSTRAINT fk_uplink_22
     FOREIGN KEY (policy_id, restored_from_version) REFERENCES :"ficc_schema".outbound_policy_versions (policy_id, version)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_policies ADD CONSTRAINT fk_uplink_24
+ALTER TABLE :"ficc_schema".outbound_policies ADD CONSTRAINT fk_uplink_23
     FOREIGN KEY (policy_id, current_version) REFERENCES :"ficc_schema".outbound_policy_versions (policy_id, version)
     ON UPDATE NO ACTION ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
-ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_25
+ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_24
     FOREIGN KEY (result_policy_id, environment, owner_user_id) REFERENCES :"ficc_schema".outbound_policies (policy_id, environment, owner_user_id)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_26
+ALTER TABLE :"ficc_schema".outbound_request_results ADD CONSTRAINT fk_uplink_25
     FOREIGN KEY (result_policy_id, result_policy_version) REFERENCES :"ficc_schema".outbound_policy_versions (policy_id, version)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_policy_scopes ADD CONSTRAINT fk_uplink_27
+ALTER TABLE :"ficc_schema".outbound_policy_scopes ADD CONSTRAINT fk_uplink_26
     FOREIGN KEY (policy_id, version) REFERENCES :"ficc_schema".outbound_policy_versions (policy_id, version)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE :"ficc_schema".outbound_policy_template_parts ADD CONSTRAINT fk_uplink_28
+ALTER TABLE :"ficc_schema".outbound_policy_template_parts ADD CONSTRAINT fk_uplink_27
     FOREIGN KEY (policy_id, version) REFERENCES :"ficc_schema".outbound_policy_versions (policy_id, version)
     ON UPDATE NO ACTION ON DELETE NO ACTION;
-CREATE UNIQUE INDEX uq_refer_inflight ON :"ficc_schema".outbound_refer_targets (quota_id) WHERE execution_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','UNKNOWN');
-CREATE UNIQUE INDEX uq_send_attempt_no ON :"ficc_schema".venue_send_attempts (message_id, attempt_no) WHERE refer_key IS NULL;
-CREATE UNIQUE INDEX uq_refer_attempt_no ON :"ficc_schema".venue_send_attempts (refer_key, attempt_no) WHERE refer_key IS NOT NULL;
-CREATE UNIQUE INDEX uq_crm_venue_current ON :"ficc_schema".crm_venue_links (environment, venue, address_type, address) WHERE link_status='CONFIRMED' AND valid_to IS NULL;
-CREATE INDEX ix_msg_owner_time ON :"ficc_schema".outbound_messages (environment, owner_user_id, (COALESCE(sent_at,created_at)) DESC, message_id DESC);
-CREATE INDEX ix_msg_owner_state ON :"ficc_schema".outbound_messages (environment, owner_user_id, send_state, (COALESCE(sent_at,created_at)) DESC, message_id DESC);
-CREATE INDEX ix_quota_security ON :"ficc_schema".outbound_quotas (security_id, message_id, quota_id);
-CREATE INDEX ix_source_quote ON :"ficc_schema".outbound_message_sources (source_quote_id, message_id);
-CREATE INDEX ix_refer_message ON :"ficc_schema".outbound_refer_commands (message_id, created_at DESC);
-CREATE INDEX ix_refer_target_quota ON :"ficc_schema".outbound_refer_targets (quota_id, created_at DESC);
-CREATE INDEX ix_parse_recovery ON :"ficc_schema".outbound_messages (parse_next_attempt_at, message_id) WHERE parse_status IN ('PENDING','FAILED');
-CREATE INDEX ix_send_recovery ON :"ficc_schema".venue_send_attempts (attempt_state, updated_at, attempt_key) WHERE attempt_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','UNKNOWN');
-CREATE INDEX ix_receipt_match ON :"ficc_schema".venue_receipts (environment, venue, session_name, venue_business_date, venue_message_id, venue_operation_no);
-CREATE INDEX ix_receipt_recovery ON :"ficc_schema".venue_receipts (received_at, receipt_key) WHERE apply_state='PENDING';
-CREATE INDEX ix_event_recovery ON :"ficc_schema".outbound_events (environment, owner_user_id, user_sequence) WHERE output_state='PENDING';
-CREATE INDEX ix_policy_owner ON :"ficc_schema".outbound_policies (environment, owner_user_id, updated_at DESC) WHERE deleted_at IS NULL;
-CREATE INDEX ix_crm_reverse ON :"ficc_schema".crm_venue_links (crm_org_id, crm_contact_id, environment, venue);
+CREATE UNIQUE INDEX uq_refer_inflight ON :"ficc_schema".outbound_refer_targets USING btree (quota_id) WHERE execution_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','UNKNOWN');
+CREATE UNIQUE INDEX uq_send_attempt_no ON :"ficc_schema".venue_send_attempts USING btree (message_id, attempt_no) WHERE refer_key IS NULL;
+CREATE UNIQUE INDEX uq_refer_attempt_no ON :"ficc_schema".venue_send_attempts USING btree (refer_key, attempt_no) WHERE refer_key IS NOT NULL;
+CREATE UNIQUE INDEX uq_crm_venue_current ON :"ficc_schema".crm_venue_links USING btree (environment, venue, address_type, address) WHERE link_status='CONFIRMED' AND valid_to IS NULL;
+CREATE INDEX ix_msg_owner_time ON :"ficc_schema".outbound_messages USING btree (environment, owner_user_id, (COALESCE(sent_at,created_at)) DESC, message_id DESC);
+CREATE INDEX ix_msg_owner_state ON :"ficc_schema".outbound_messages USING btree (environment, owner_user_id, send_state, (COALESCE(sent_at,created_at)) DESC, message_id DESC);
+CREATE INDEX ix_quota_security ON :"ficc_schema".outbound_quotas USING btree (security_id, message_id, quota_id);
+CREATE INDEX ix_msg_source_quotes ON :"ficc_schema".outbound_messages USING gin (source_quote_ids);
+CREATE INDEX ix_refer_message ON :"ficc_schema".outbound_refer_commands USING btree (message_id, created_at DESC);
+CREATE INDEX ix_refer_target_quota ON :"ficc_schema".outbound_refer_targets USING btree (quota_id, created_at DESC);
+CREATE INDEX ix_parse_recovery ON :"ficc_schema".outbound_messages USING btree (parse_next_attempt_at, message_id) WHERE parse_status IN ('PENDING','FAILED');
+CREATE INDEX ix_send_recovery ON :"ficc_schema".venue_send_attempts USING btree (attempt_state, updated_at, attempt_key) WHERE attempt_state IN ('PENDING','DISPATCHING','AWAITING_RESULT','UNKNOWN');
+CREATE INDEX ix_receipt_match ON :"ficc_schema".venue_receipts USING btree (environment, venue, session_name, venue_business_date, venue_message_id, venue_operation_no);
+CREATE INDEX ix_receipt_recovery ON :"ficc_schema".venue_receipts USING btree (received_at, receipt_key) WHERE apply_state='PENDING';
+CREATE INDEX ix_event_recovery ON :"ficc_schema".outbound_events USING btree (environment, owner_user_id, user_sequence) WHERE output_state='PENDING';
+CREATE INDEX ix_policy_owner ON :"ficc_schema".outbound_policies USING btree (environment, owner_user_id, updated_at DESC) WHERE deleted_at IS NULL;
+CREATE INDEX ix_crm_reverse ON :"ficc_schema".crm_venue_links USING btree (crm_org_id, crm_contact_id, environment, venue);
 CREATE INDEX ix_uplink_fk_01 ON :"ficc_schema".outbound_messages (request_key, environment, owner_user_id);
-CREATE INDEX ix_uplink_fk_04 ON :"ficc_schema".outbound_refer_commands (request_key, environment, owner_user_id);
-CREATE INDEX ix_uplink_fk_05 ON :"ficc_schema".outbound_refer_commands (message_id, environment, owner_user_id);
-CREATE INDEX ix_uplink_fk_06 ON :"ficc_schema".outbound_refer_targets (refer_key, message_id);
-CREATE INDEX ix_uplink_fk_07 ON :"ficc_schema".outbound_refer_targets (quota_id, message_id);
-CREATE INDEX ix_uplink_fk_08 ON :"ficc_schema".outbound_refer_targets (reused_refer_key, quota_id);
-CREATE INDEX ix_uplink_fk_09 ON :"ficc_schema".outbound_request_results (request_key, environment, owner_user_id);
-CREATE INDEX ix_uplink_fk_10 ON :"ficc_schema".outbound_request_results (message_id, environment, owner_user_id);
-CREATE INDEX ix_uplink_fk_11 ON :"ficc_schema".outbound_request_results (quota_id, message_id);
-CREATE INDEX ix_uplink_fk_12 ON :"ficc_schema".outbound_events (message_id, environment, owner_user_id);
-CREATE INDEX ix_uplink_fk_13 ON :"ficc_schema".outbound_events (quota_id, message_id);
-CREATE INDEX ix_uplink_fk_14 ON :"ficc_schema".venue_send_attempts (message_id, environment, owner_user_id);
-CREATE INDEX ix_uplink_fk_15 ON :"ficc_schema".venue_send_attempts (refer_key, message_id);
-CREATE INDEX ix_uplink_fk_16 ON :"ficc_schema".venue_refer_attempt_targets (attempt_key, refer_key, message_id);
-CREATE INDEX ix_uplink_fk_17 ON :"ficc_schema".venue_refer_attempt_targets (refer_key, quota_id, message_id);
-CREATE INDEX ix_uplink_fk_18 ON :"ficc_schema".venue_receipts (attempt_key, environment, venue, session_name);
-CREATE INDEX ix_uplink_fk_19 ON :"ficc_schema".outbound_events (source_attempt_key, message_id);
-CREATE INDEX ix_uplink_fk_20 ON :"ficc_schema".outbound_events (source_receipt_key, source_attempt_key);
-CREATE INDEX ix_uplink_fk_23 ON :"ficc_schema".outbound_policy_versions (policy_id, restored_from_version);
-CREATE INDEX ix_uplink_fk_24 ON :"ficc_schema".outbound_policies (policy_id, current_version);
-CREATE INDEX ix_uplink_fk_25 ON :"ficc_schema".outbound_request_results (result_policy_id, environment, owner_user_id);
-CREATE INDEX ix_uplink_fk_26 ON :"ficc_schema".outbound_request_results (result_policy_id, result_policy_version);
+CREATE INDEX ix_uplink_fk_03 ON :"ficc_schema".outbound_refer_commands (request_key, environment, owner_user_id);
+CREATE INDEX ix_uplink_fk_04 ON :"ficc_schema".outbound_refer_commands (message_id, environment, owner_user_id);
+CREATE INDEX ix_uplink_fk_05 ON :"ficc_schema".outbound_refer_targets (refer_key, message_id);
+CREATE INDEX ix_uplink_fk_06 ON :"ficc_schema".outbound_refer_targets (quota_id, message_id);
+CREATE INDEX ix_uplink_fk_07 ON :"ficc_schema".outbound_refer_targets (reused_refer_key, quota_id);
+CREATE INDEX ix_uplink_fk_08 ON :"ficc_schema".outbound_request_results (request_key, environment, owner_user_id);
+CREATE INDEX ix_uplink_fk_09 ON :"ficc_schema".outbound_request_results (message_id, environment, owner_user_id);
+CREATE INDEX ix_uplink_fk_10 ON :"ficc_schema".outbound_request_results (quota_id, message_id);
+CREATE INDEX ix_uplink_fk_11 ON :"ficc_schema".outbound_events (message_id, environment, owner_user_id);
+CREATE INDEX ix_uplink_fk_12 ON :"ficc_schema".outbound_events (quota_id, message_id);
+CREATE INDEX ix_uplink_fk_13 ON :"ficc_schema".venue_send_attempts (message_id, environment, owner_user_id);
+CREATE INDEX ix_uplink_fk_14 ON :"ficc_schema".venue_send_attempts (refer_key, message_id);
+CREATE INDEX ix_uplink_fk_15 ON :"ficc_schema".venue_refer_attempt_targets (attempt_key, refer_key, message_id);
+CREATE INDEX ix_uplink_fk_16 ON :"ficc_schema".venue_refer_attempt_targets (refer_key, quota_id, message_id);
+CREATE INDEX ix_uplink_fk_17 ON :"ficc_schema".venue_receipts (attempt_key, environment, venue, session_name);
+CREATE INDEX ix_uplink_fk_18 ON :"ficc_schema".outbound_events (source_attempt_key, message_id);
+CREATE INDEX ix_uplink_fk_19 ON :"ficc_schema".outbound_events (source_receipt_key, source_attempt_key);
+CREATE INDEX ix_uplink_fk_22 ON :"ficc_schema".outbound_policy_versions (policy_id, restored_from_version);
+CREATE INDEX ix_uplink_fk_23 ON :"ficc_schema".outbound_policies (policy_id, current_version);
+CREATE INDEX ix_uplink_fk_24 ON :"ficc_schema".outbound_request_results (result_policy_id, environment, owner_user_id);
+CREATE INDEX ix_uplink_fk_25 ON :"ficc_schema".outbound_request_results (result_policy_id, result_policy_version);
 
 -- 仅供审阅；运行迁移须另行评审并真实验证。
 ROLLBACK;

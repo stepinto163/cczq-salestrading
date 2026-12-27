@@ -16,7 +16,7 @@ assert len(re.findall(r'^## 9\.', schema_document, re.M)) == 1
 assert len(re.findall(r'^## 10\.', schema_document, re.M)) == 1
 schema_section = schema_document.split('## 9. 关系表设计与ER图', 1)[1].split('## 10. 待确认与验收', 1)[0]
 schema_tables = re.findall(r'^#### \d+\. ([a-z_]+)$', schema_section, re.M)
-assert len(schema_tables) == 17 and len(set(schema_tables)) == 17
+assert len(schema_tables) == 16 and len(set(schema_tables)) == 16
 runpy.run_path(str(assets/'build_state_diagrams.py'), run_name='__main__')
 spec = importlib.util.spec_from_file_location('review_base', assets.parent/'venue-inquiry-draft01/build_review.py')
 base = importlib.util.module_from_spec(spec)

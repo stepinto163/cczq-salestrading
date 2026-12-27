@@ -24,8 +24,8 @@ def fk(child, columns, parent, parent_columns, deferred=False):
     FKS.append((child, columns, parent, parent_columns, deferred))
 
 
-def index(name, table_, expression, where=''):
-    INDEXES.append((name, table_, expression, where))
+def index(name, table_, expression, where='', method='btree'):
+    INDEXES.append((name, table_, expression, where, method))
 
 
 table('outbound_requests', '一次客户端请求及幂等凭据；发送、Refer、策略写操作共用，不替代messageId', 'QuoteSvr', '''
@@ -60,6 +60,7 @@ recipient_credit_code|text|N|当时已知机构统一社会信用代码
 recipient_crm_org_id|text|N|当时CRM机构关联，仅逻辑引用，可空
 recipient_crm_contact_id|text|N|当时CRM人员关联，仅逻辑引用，可空
 text_body|text|Y|用户确认的完整文本；不是JSON容器
+source_quote_ids|text[]|Y|对应relatedQuoteIds；按提交顺序保存来源站内报价ID，无来源用空数组；逻辑关联
 requested_valid_until|timestamptz|N|请求中是否显式给validUntilTime及其原值
 valid_until_time|timestamptz|Y|按已确定规则生效的发送期限；默认值待业务定稿，不在DDL猜值
 send_state|text|Y|ACCEPTED、DISPATCHING、AWAITING_RESULT、VENUE_ACCEPTED、REJECTED、FAILED、UNKNOWN
@@ -104,13 +105,6 @@ created_at|timestamptz|Y|明细首次建立时间
 updated_at|timestamptz|Y|该明细最近状态更新时间
 ''', ('quota_id',), [('message_id','quote_no'), ('quota_id','message_id')], ['quote_no > 0', "side IS NULL OR side IN ('1','2')", 'quantity IS NULL OR quantity >= 0', "refer_state IN ('NONE','PENDING','DISPATCHING','AWAITING_RESULT','VENUE_ACCEPTED','REJECTED','FAILED','UNKNOWN')"])
 fk('outbound_quotas', ('message_id',), 'outbound_messages', ('message_id',))
-
-table('outbound_message_sources', 'relatedQuoteIds逐项保存，保持原顺序；关联来价但不据此撤销站内报价', 'QuoteSvr', '''
-message_id|text|Y|父消息外键
-source_no|integer|Y|原relatedQuoteIds数组位置，从1开始
-source_quote_id|text|Y|来源报价ID原值；跨当日/历史对象的逻辑引用
-''', ('message_id','source_no'), checks=['source_no > 0'])
-fk('outbound_message_sources', ('message_id',), 'outbound_messages', ('message_id',))
 
 table('outbound_refer_commands', '一次Refer请求内一个父消息的撤价范围与执行参数', 'QuoteSvr', '''
 refer_key|bigint|Y|内部雪花主键，不新增对外deliveryId或groupId
@@ -345,7 +339,7 @@ index('uq_crm_venue_current', 'crm_venue_links', 'environment, venue, address_ty
 index('ix_msg_owner_time', 'outbound_messages', 'environment, owner_user_id, (COALESCE(sent_at,created_at)) DESC, message_id DESC')
 index('ix_msg_owner_state', 'outbound_messages', 'environment, owner_user_id, send_state, (COALESCE(sent_at,created_at)) DESC, message_id DESC')
 index('ix_quota_security', 'outbound_quotas', 'security_id, message_id, quota_id')
-index('ix_source_quote', 'outbound_message_sources', 'source_quote_id, message_id')
+index('ix_msg_source_quotes', 'outbound_messages', 'source_quote_ids', method='gin')
 index('ix_refer_message', 'outbound_refer_commands', 'message_id, created_at DESC')
 index('ix_refer_target_quota', 'outbound_refer_targets', 'quota_id, created_at DESC')
 index('ix_parse_recovery', 'outbound_messages', 'parse_next_attempt_at, message_id', "parse_status IN ('PENDING','FAILED')")
@@ -358,7 +352,9 @@ index('ix_crm_reverse', 'crm_venue_links', 'crm_org_id, crm_contact_id, environm
 
 
 def validate():
-    assert len(TABLES) == 17
+    assert len(TABLES) == 16
+    assert 'outbound_message_sources' not in TABLES
+    assert ('source_quote_ids', 'text[]') in [(c[0], c[1]) for c in TABLES['outbound_messages']['columns']]
     for name,t in TABLES.items():
         names={c[0] for c in t['columns']}
         assert set(t['pk']) <= names
@@ -393,8 +389,9 @@ def generate_sql():
         sql += [f'ALTER TABLE :"ficc_schema".{child} ADD CONSTRAINT fk_uplink_{i:02d}',
                 '    FOREIGN KEY ('+', '.join(cols)+f') REFERENCES :"ficc_schema".{parent} ('+', '.join(refcols)+')',
                 '    ON UPDATE NO ACTION ON DELETE NO ACTION'+(' DEFERRABLE INITIALLY DEFERRED' if deferred else '')+';']
-    for name,tab,expression,where in INDEXES:
-        sql += [f'CREATE {"UNIQUE " if name.startswith("uq_") else ""}INDEX {name} ON :"ficc_schema".{tab} ({expression})'+(' WHERE '+where if where else '')+';']
+    for name,tab,expression,where,method in INDEXES:
+        assert method in ('btree', 'gin')
+        sql += [f'CREATE {"UNIQUE " if name.startswith("uq_") else ""}INDEX {name} ON :"ficc_schema".{tab} USING {method} ({expression})'+(' WHERE '+where if where else '')+';']
     # PostgreSQL不自动为引用方建索引；为尚无左前缀覆盖的FK补索引。
     for i,(child,cols,_,_,_) in enumerate(FKS,1):
         t=TABLES[child]
@@ -408,11 +405,11 @@ def generate_sql():
 def generate_dictionary():
     intro='''## 9. 关系表设计与ER图
 
-**业务字段全部展开为列，不使用JSON/JSONB保存正文之外的业务结构。** quotes、relatedQuoteIds、Refer目标、回执循环组、策略范围和模板片段分别落明细表。原始FIX仅以TEXT保留审计证据，已知业务字段同时提取成列；不使用任意key/value表替代字段设计。
+**业务字段展开为明确列，不使用JSON/JSONB保存正文之外的业务结构。** relatedQuoteIds直接保存到消息表的source_quote_ids TEXT[]列，不再另建来源关联表；quotes、Refer目标、回执循环组、策略范围和模板片段暂保留明细表，待逐项评审。原始FIX仅以TEXT保留审计证据，已知业务字段同时提取成列；不使用任意key/value表替代字段设计。
 
 全部新表位于部署配置指定的FICC schema，不写死schema名、不改STC/DM/IBOR。首期假设QuoteSvr与QtIntake使用同一FICC数据库，分别拥有自己的表和写权限，以便建立真实外键；跨进程仍传异步命令/事件，不靠业务请求查表或数据库轮询通讯。未来拆数据库时，将跨服务物理外键替换为可靠事件校验，不能保留一条不可实现的跨库FK。
 
-共17张表：业务记录8张、Venue发送与回执4张、策略4张、CRM关联1张。真正的前端业务ID仍只有messageId、quotaId等已定字段；request_key、refer_key、attempt_key、receipt_key、event_key只是内部关联主键，不增加前端协议。
+当前草案共16张表：业务记录7张、Venue发送与回执4张、策略4张、CRM关联1张。本次只落实已确认的来源表取消，其他表的合并与改名仍在逐项讨论。真正的前端业务ID仍只有messageId、quotaId等已定字段；request_key、refer_key、attempt_key、receipt_key、event_key只是内部关联主键，不增加前端协议。
 
 ### ER关系：业务台账
 
@@ -464,7 +461,7 @@ def generate_dictionary():
 | 本人发送列表、时间排序 | messages(environment,owner_user_id,COALESCE(sent_at,created_at) DESC,message_id DESC)；常用状态筛选另设前缀索引 |
 | 消息分组与单笔操作 | messages主键、quotas(message_id,quote_no)唯一键及quota_id主键 |
 | 券码查发送记录 | quotas(security_id,message_id,quota_id)，先过滤消息归属；精确匹配用B-tree，现有“包含匹配”不能声称同样走该索引，数据量大时另评估pg_trgm及执行计划 |
-| 反查来源报价 | message_sources(source_quote_id,message_id)；当日/历史详情通过既有接口鉴权读取 |
+| 反查来源报价 | messages.source_quote_ids的GIN索引，使用数组包含条件@>；当日/历史详情通过既有接口鉴权读取 |
 | Refer与回执追溯 | 命令message_id＋时间、目标quota_id＋时间；attempts的环境/Venue/会话/业务日/18044/18217唯一键；receipt保留重复，不用该键去掉原始证据 |
 | 待完成恢复 | 解析、发送、待应用回执、待发布事件使用部分索引；仅启动/故障恢复分批读入有界工作集 |
 | 策略与CRM查询 | 策略owner＋updated_at；CRM按地址唯一当前确认关联及反向CRM索引；参考目录启动全量/后台刷新 |
@@ -473,7 +470,7 @@ DDL同时为引用方补必要FK索引，避免清理父表时全表扫描。未
 
 ### 外部关联为何不建物理FK
 
-- source_quote_id可能定位站内当日报价、待确认报价或历史报价；当前quotes表并非这些对象永久统一父表。因此只对本设计message_id建FK，来源ID保留逻辑引用，通过既有权限接口查询，不向quotes表强加跨生命周期FK。
+- source_quote_ids可能定位站内当日报价、待确认报价或历史报价；当前quotes表并非这些对象永久统一父表。使用PostgreSQL原生TEXT[]按提交顺序保存，缺省为空数组，数组元素不建普通FK；沿用原本的逻辑引用，通过既有权限接口查询。它不同于外发明细quotaId，不据此自动撤销来源报价。
 - CRM人员/机构属于外部参考源，QT目录会后台替换、停用，现有qt_user_directory按机构/账号管理。发送保存实际地址和当时名称快照，不强制REFERENCES这些易变目录；否则目录失效会阻碍历史留存或无CRM发送。
 - crm_venue_links是关联事实，QT_NUMBER/NickID互转继续复用现有qt_user_directory，不复制另一份账号全集。候选可以多条，当前CONFIRMED且valid_to为空的同环境/Venue/地址仅一条；人员和机构关系由CRM维护流程校验。
 
@@ -502,7 +499,7 @@ def diagrams():
     box(30,465,'outbound_request_results · 首次应答',['PK request_key＋result_no','FK message_id / quota_id（可空）','首次逐项代码、状态、版本'])
     box(660,465,'outbound_refer_commands · 撤价命令',['PK refer_key / FK request_key、message_id','整组或选中、期限、输入顺序','内部主键不新增前端ID'])
     box(1290,465,'outbound_refer_targets · 固定目标',['PK refer_key＋quota_id','复合FK绑定同message_id','执行状态；重叠请求复用原目标'])
-    box(660,800,'outbound_message_sources · 来源',['PK message_id＋source_no','FK message_id','source_quote_id逻辑指向站内报价'])
+    d.box(660,800,540,155,'站内当日 / 历史报价（已有）',['不新增来源关联表','message.source_quote_ids保存来源ID','仅逻辑引用，不绑定日切生命周期'],color='#758398',dashed=True,title_size=19)
     box(1290,800,'outbound_events · 变化事实',['PK event_key / FK message_id、quota_id','每用户流水、父版本、状态前后值','已提交输出及恢复状态'])
     d.arrow([(570,205),(660,205)],'1 → N',(582,169))
     d.arrow([(1200,205),(1290,205)],'1 → N',(1212,169))
@@ -511,7 +508,7 @@ def diagrams():
     d.arrow([(1560,285),(1560,465)],'1 → N',(1575,357))
     d.arrow([(1200,540),(1290,540)],'1 → N',(1212,503))
     d.arrow([(570,230),(610,230),(610,400),(800,400),(800,465)],'请求1 → N命令',(625,365))
-    d.arrow([(700,285),(635,285),(635,875),(660,875)],'消息1 → N来源',(430,733))
+    d.arrow([(700,285),(635,285),(635,875),(660,875)],'source_quote_ids逻辑关联',(405,733),dashed=True,color='#758398')
     d.arrow([(1200,250),(1240,250),(1240,875),(1290,875)],'消息1 → N事件',(1260,709))
     d.text(32,1025,'来源报价及CRM、QT目录仅逻辑引用；后台事务写入，不让热路径查库或持全局锁等待。',18)
     d.save('er-business')
@@ -536,7 +533,7 @@ def diagrams():
     box(1290,130,'outbound_policy_template_parts',['PK policy_id＋version＋part_no','FK策略版本','FIELD字段名 / TEXT固定文字'])
     box(660,505,'outbound_policy_scopes · 范围',['PK policy_id＋version＋condition_no','FK策略版本；一行一个明确维度值','券、债类、人员、机构、市场、方向分列'])
     box(30,505,'crm_venue_links · 身份关联',['PK link_key','环境＋Venue＋地址类型＋地址','CRM机构/人员、状态、证据及有效期'])
-    d.box(1290,505,540,155,'已有目录 / CRM / 站内报价',['qt_user_directory继续做QT账号互转','CRM、source_quote_id是逻辑引用','不绑定外部删除生命周期'],color='#758398',dashed=True,title_size=19)
+    d.box(1290,505,540,155,'已有目录 / CRM / 站内报价',['qt_user_directory继续做QT账号互转','CRM、source_quote_ids是逻辑引用','不绑定外部删除生命周期'],color='#758398',dashed=True,title_size=19)
     d.arrow([(570,205),(660,205)],'1 → N',(582,169))
     d.arrow([(1200,205),(1290,205)],'1 → N',(1212,169))
     d.arrow([(930,285),(930,505)],'1 → N',(946,372))
