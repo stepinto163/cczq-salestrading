@@ -1,0 +1,127 @@
+{
+  "candidateVersion": "V1.10.81",
+  "componentSuites": [
+    {
+      "name": "StcUserDirectoryTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "OwnerIntakeSequencerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "QuoteOrderExecutionTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "OwnerDeliveryPipelineTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "QtGroupRoutingTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "OrderedForwardingTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "FixLoopbackTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "componentTotal": 64,
+  "liveBackend": {
+    "passed": true,
+    "path": "本机FIX套接字 -> 实际QtIntake -> 实际QuoteSvr -> 本机隔离PG/GW查询",
+    "checks": [
+      "3 FIX quotes from 2 existing mapped owners persisted",
+      "real gateway quote query agrees with persisted owner, price and status",
+      "both owner checkpoints durably acknowledged; original inbox drained",
+      "FIX business replay does not create duplicate quote",
+      "QuoteSvr offline: 2 FIX quotes retained, none falsely completed",
+      "restart both real services: retained quotes recovered exactly once and inbox drained"
+    ],
+    "quotesPerRound": 5,
+    "finalRoundPassed": true
+  },
+  "notVerified": [
+    "外部QT/生产链路",
+    "QA/TBase",
+    "客户端缓存和页面",
+    "大规模性能",
+    "长时稳定性"
+  ],
+  "environment": {
+    "ownedServicesStopped": true,
+    "temporaryConfigsRestored": true,
+    "memoryFloorGiB": 4,
+    "watchdogMinutes": 20,
+    "syntheticInputs": true,
+    "upstreamProtocolFieldsManuallyInjected": false,
+    "testDataRetainedInIsolatedSchema": true
+  },
+  "retainedIssue": "原DurableInbox同步落盘和共享锁待后续整改，本次不宣称消除全部延迟",
+  "failedAttempts": [
+    "首次受限Maven安装无.m2写权限，获准后安装成功",
+    "最终复验首次Quote早于Base注册启动失败，第二次GW发现未完成；后续实际接口就绪后通过",
+    "PowerShell -Dtest含逗号未引用导致命令解析失败，改为引用参数后执行成功",
+    "-DskipTests未跳过硬编码Surefire执行，意外较广测试触发既定fork超时；该轮不作为通过证据",
+    "首次完整打包遇失败启动遗留PID111640占用javalib；核实本轮创建时间和命令后停止，仅处理自有进程"
+  ],
+  "localEvidence": [
+    ".tmp/qt-owner-pipeline-test-20261228-114629-803602/result.json",
+    ".tmp/owner-pipeline-final-wiring.log",
+    ".tmp/owner-pipeline-live-20261228/result.json",
+    ".tmp/owner-pipeline-live-20261228/recovery-result.json"
+  ],
+  "packaging": {
+    "packaged": [
+      "common",
+      "quotesvr",
+      "qtintakesvr"
+    ],
+    "sourceSaltForwardSettingsEqual": true
+  },
+  "sourceSha256": {
+    "iteration1/cgws-ficc-saletrading-common/src/main/java/ficc/api/IntakeIdentity.java": "8280ca669f6445346d8d9808e503ff11137ce16d3558254fcceed8e27d7b0906",
+    "iteration1/cgws-ficc-saletrading-common/src/main/java/ficc/common/client/NetClientTransport.java": "acbd03329f434320c6d1fa08249da4f00ae72ea373017727f9f6f8c5d6bad4b6",
+    "iteration1/cgws-ficc-saletrading-common/src/main/java/ficc/common/client/StcTransport.java": "4256da7441c6a26cff6e8d86c7a825211c55fc4a3023bdf519c198f4c842b663",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/IntakeCreateEndpoint.java": "4b5c7d80487b363c7a6d0ce1c444e3fae69c52f66a925f9d8d3a399f4807529d",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/QuoteOrderExecution.java": "090b5d195a78682d05a7a521fb8d685464cb92b129bddf310d0ffd8c9d674b80",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/main/java/ficc/quote/OwnerIntakeSequencer.java": "464de8e04bfb9995960741342ecf1966c5d2184fc14565b4ddc341f8d5c540ea",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/test/java/ficc/quote/QuoteOrderExecutionTest.java": "7618453886d7145aae7087a4cd31280d7e2f4c04b143303d0736139335d04784",
+    "iteration1/cgws-ficc-saletrading-quotesvr/src/test/java/ficc/quote/OwnerIntakeSequencerTest.java": "663c782c428b96760b59a51095a77b7fe221d39d41a5d9072900b12894869238",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/config/service.properties": "21991db22c16e54102ea4a232ae3be5e8ab02faa74842503af6314eac425d46d",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/salt-formula/cgws-ficc-saletrading-qtintakesvr/files/config/service.properties": "c4a6d7902e6a6bfd73b7a5ba3f766211e2d9974c67504293623295fa1988bdc1",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/java/ficc/qtintake/DurableInbox.java": "5d339884093374d682995e623ecd28b1951ec2ded6635524a43a54e91a291a23",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/java/ficc/qtintake/QtGroupRouting.java": "7a73cd505ac4e7e060e594ea3d48ed338facdcffdec69743e9270f28ce0942b3",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/java/ficc/qtintake/QtIntakeResource.java": "c831136f480b6e6b8c7a020c7f9fa7b66933e601238c46c1ca4f581424b80934",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/java/ficc/qtintake/QuoteForwarder.java": "0a72b7ed4411dfdae2a8a33dcffc382e33cd528097043ee59883b56ae5c40b39",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/src/main/java/ficc/qtintake/OwnerDeliveryPipeline.java": "9c7d2912ea668d686151986afda3a0d12a5abd96e7d7b43016dfb4897911d9d2",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/src/test/java/ficc/qtintake/QtGroupRoutingTest.java": "a4aff72983a0925a2716d5824a0110382fa92f82f26072b1c9b03be8145a0250",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/src/test/java/ficc/qtintake/OrderedForwardingTest.java": "548f56efdd9dc4864e119179977f58d82119e0e33682c88ff27ccff5c6603e03",
+    "iteration1/cgws-ficc-saletrading-qtintakesvr/src/test/java/ficc/qtintake/OwnerDeliveryPipelineTest.java": "a15686f0227d9fa02f0c1f84cd2342994628656cc59e37dafa252b56b89bb5af"
+  }
+}
