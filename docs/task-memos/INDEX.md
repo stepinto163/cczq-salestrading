@@ -1421,3 +1421,5 @@
 
 - [V1.10.83上行页面与QT地址协作候选](../releases/V1.10.83-QT上行页面与地址协作对齐-20261228.md)：122项后端、27项客户端检查及正式STP真实QT/Parser/Refer通过；有效地址正向推送、Notification/推荐实连和目标TBase未验。客户端记录归档[sources](sources/colleague-client/2026-12-28.md)，[本轮记录](2026-12-28.md)。
 - V1.10.83后端main/55f771b5、客户端e2737122d已独立发QA；163收件1321041587，5附件哈希通过。有效地址正向推送、Notification/推荐实连和目标TBase仍未验，QA合并/部署/验收待回邮。[台账](QA-SYNC.md)。
+
+
