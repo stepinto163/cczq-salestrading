@@ -27,7 +27,7 @@ OVERRIDES = {
     ('quote_send_messages', 'recipient_credit_code'): '预留对手统一信用代码；当前受理写入未填',
     ('quote_send_messages', 'recipient_crm_org_id'): '预留对手CRM机构ID；当前受理写入未填',
     ('quote_send_messages', 'recipient_crm_contact_id'): '预留对手CRM人员ID；当前受理写入未填',
-    ('quote_send_events', 'quota_id'): '预留逐笔事件关联；当前appendEvent按父消息留痕，未填此列',
+    ('quote_send_events', 'quota_id'): 'Refer事件填写目标quotaId；原发送/解析事件为空',
     ('quote_send_events', 'source_attempt_key'): '预留实际发送关联；当前appendEvent未填',
     ('quote_send_events', 'source_receipt_key'): '预留回执关联；当前appendEvent未填',
     ('quote_send_events', 'source_receipt_detail_no'): '预留回执明细行号；当前appendEvent未填',
@@ -37,7 +37,7 @@ OVERRIDES = {
     ('quote_send_details', 'refer_error_code'): '预留撤价错误码；当前只写refer_error_message',
     ('quote_send_details', 'refer_venue_error_code'): '预留撤价渠道错误码；当前未填',
     ('quote_send_refers', 'venue_error_code'): '预留渠道错误码；当前未填',
-    ('quote_send_events', 'previous_state'): '预留变化前状态；当前appendEvent未填',
+    ('quote_send_events', 'previous_state'): 'Refer事件填写变化前referState；原发送/解析事件暂未填',
     ('quote_send_events', 'venue_error_code'): '预留渠道错误码；当前appendEvent未填',
     ('quote_send_receipts', 'venue_quote_id'): '预留外部报价ID；当前TEXT回执保存路径未填',
 }

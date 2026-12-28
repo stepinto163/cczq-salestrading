@@ -107,3 +107,12 @@ python tools/test_quote_send_schema_incremental.py --pg-regression
 5个策略/DDL用例：完整增删改查/回滚/原请求重试；权限与旧revision拒绝；新装19条即时外键及旧PG额外18保留；注入版本写入失败后父表/回执整体回滚；两个同revision修改仅一个成功。方法内写明目的、输入、预期。为构建Common，另执行既有StcUserDirectoryTest 8例；不把它计成本次新增策略用例。
 
 结果保存在`.tmp/quote-send-schema-*/result.json`。`endToEnd=false`、`targetTBaseVerified=false`明确表示这些检查不能替代目标TBase、真实接口和客户端验证。仅源码模式通过不代表包检查或PG回归也已执行，分别看jarChecks/pgRegression。原11例实连工具和依赖未变，本包不重复发送整套。
+
+
+## V1.10.78 Refer事件台账增量
+
+- 隔离功能回归：`python tools/test_quote_send_refer_incremental.py`。仅创建本机临时PG，7项零跳过；复用V76的`tools/verify_quote_send.py`及JDK17/Maven/PG缓存。默认180秒子进程超时，测试结束停止临时PG，不登录QT。用例目的/输入/预期在同名JUnit方法中。
+- 真实链路：`python tools/test_quote_send_refer_live.py --config <V76本机测试配置.json> --allow-send`。需已释放的PRL FIX、本机GW/Quote/QtIntake/基础服务和配置中的本机测试PG；复用V76的`tools/test_quote_send_incremental.py`、`iteration1/headless-tests/cgws_ficc_tests`与psycopg2。必须配置两笔expectedQuotes和测试收件人；不使用生产。实际发送1条两券正文、2条逐笔Refer，核对U29/推送/查询/PG状态链；不重复发送失败任务。单例功能验证，不是压测。
+- 本包不改变SQL/接口/客户端。先合V77的资源兼容修改，再合Quote两个Java文件及测试。QA已有POM/Jenkins适配保留。Jenkins跳过PG类不等于本脚本通过。
+- 回归覆盖：Refer逐笔状态/错误与父发送分离、三种迟到ACK及明确未发出失败、整组重叠和请求重试、事件写失败整事务回滚、非法批次/跨用户隔离、原发送/Parser并发与Stream兼容。失败ACK为隔离输入；本轮真实PRL验证成功链路，正式STP仅查询/查看整组。
+- 结果写到`.tmp/quote-send-refer-*`和`.tmp/refer-live-*`。后者含测试业务证据，不发原始日志和凭据；不自动删除远端QT消息。本轮数据已完成文字Refer，保留追溯。

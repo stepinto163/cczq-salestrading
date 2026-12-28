@@ -252,7 +252,7 @@ CREATE TABLE :"ficc_schema".quote_send_events (
 COMMENT ON TABLE :"ficc_schema".quote_send_events IS '状态变化事实及后台输出恢复依据；不存整个消息JSON快照；写入方：QuoteSvr';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.event_key IS '内部雪花主键，非全局业务排序锁';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.message_id IS '父消息';
-COMMENT ON COLUMN :"ficc_schema".quote_send_events.quota_id IS '预留逐笔事件关联；当前appendEvent按父消息留痕，未填此列';
+COMMENT ON COLUMN :"ficc_schema".quote_send_events.quota_id IS 'Refer事件填写目标quotaId；原发送/解析事件为空';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_attempt_key IS '预留实际发送关联；当前appendEvent未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_receipt_key IS '预留回执关联；当前appendEvent未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.source_receipt_detail_no IS '预留回执明细行号；当前appendEvent未填';
@@ -262,7 +262,7 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_events.user_sequence IS '同用户/�
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.message_revision IS '该事件提交后的父版本';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.change_no IS '同一父版本内变更顺序，从1开始';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.event_type IS 'SEND_STATE、PARSE_STATE、QUOTA_CREATED、REFER_STATE';
-COMMENT ON COLUMN :"ficc_schema".quote_send_events.previous_state IS '预留变化前状态；当前appendEvent未填';
+COMMENT ON COLUMN :"ficc_schema".quote_send_events.previous_state IS 'Refer事件填写变化前referState；原发送/解析事件暂未填';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.new_state IS '该状态域新值';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.error_code IS '该次变化的错误码';
 COMMENT ON COLUMN :"ficc_schema".quote_send_events.error_message IS '该次变化的说明';

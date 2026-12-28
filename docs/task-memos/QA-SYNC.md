@@ -1,5 +1,12 @@
 # QA同步台账
 
+## V1.10.78 Refer状态机与事件台账修复（2026-12-28）
+
+- 前序：V77/main 46f4e59a，收件1321041569；本次Quote两个Java、相关测试及现有精简版，无客户端/DDL/配置改动。保留QA较新构建适配。
+- 本地：7项隔离PG通过，真实PRL 1次两券发送+2次Refer、3个U29、8条Refer事件及查询推送一致，正式STP查询/整组显示核对；目标TBase、真实异常ACK和对手桌面未验。
+- 增量脚本：test_quote_send_refer_incremental.py、test_quote_send_refer_live.py；沿用V76已发运行依赖，方法见既有测试说明。本地完成，待发送；QA合并/部署/验收待证据。V77 Common打包/Qt资源待办仍保留。
+- 已发：main `6cb6d50a`，包`cgws-salestrading-backend-V1.10.78-20261228.zip`，SHA256 `d8e2ce2f2ef48349a0bfd19bb8fb4055a463c030f94c7b8dc3ec1c0dd27717e9`；收件1321041570及5附件哈希核实。本地完成/已发送；QA合并、部署、验收未收到证据。邮件强调Refer通知受理不等于QT原报价已撤销。
+
 - 本地 main 0d508f47，前序产品 74e3bf76，FICC common 免锁读取、QuoteSvr 默认与源码及 Salt 配置 cal.workers=8、GW 日志位置调整、主文件异步日志队列 4096 槽和 16 MiB，附 Python 3 标准库增量 verify_quote_gateway_timing.py。[版本读取与算价排队](../reviews/QuoteSvr-版本读取与算价排队-20261213.md)。保留 20 ms。需核对 QA 的 GW 配置，关注共享 CalSvr 负载和日志缺失。163 登录会话及累计基线未核，待同前序未发重构一起核销，无版本、包名、哈希或发信回执，未合并部署验收。
 
 - QuoteSvr 74e3bf76，前序产品 9809608b，含分券提交、连续事件发布、回放保护、Java 回归和增量 Python 3 verify_quote_commit_order.py，依赖既有万券探针、写库与对照脚本、psycopg2。[按券提交与连续事件发布](../reviews/QuoteSvr-按券提交与连续事件发布-20261213.md)。本机真实回归完成，稳定性能收益未证实。待与此前未发重构一并核销。163 未核实可用登录和已发送基线，未编号、打包、发信，无包哈希，未确认 QA 合并、部署或验收。
