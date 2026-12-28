@@ -1429,3 +1429,5 @@
 - [12月28日 上行期限与ACK口径复核](2026-12-28.md)：精简版目标字段sendDeadlineTime、Venue成功ACK状态图；运行代码仍旧名待迁移，sourceQuoteIds逐笔关联待讨论。山证4.0.6仅读取content，userName非该包解析依据；静态图文验证通过，QA同步受既有邮件凭据审批阻塞。
 
 - [12月28日 Message单值来源已确认](2026-12-28.md)：sourceQuoteId放Message、可空；缺省recipient按该来价取QT地址，失败整批拒绝；精简版报文/ER/目标列同步，64段JSON及图文检查通过。仅设计，代码/迁移未动，QA邮件仍待同步。
+
+- [12月28日 查询接口命名与保留区](2026-12-28.md)：整组详情目标主题message.get保留；message.query及完整例子移文末保留区，主列表继续stream/view。64段JSON及章节校验通过，仅文档，运行代码及调用方未改，QA待同步。
