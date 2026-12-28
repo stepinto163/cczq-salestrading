@@ -1510,3 +1510,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 47增量、127较广、真实PRL/正式STP及Quote重启通过；新Parser请求/真实异常ACK/目标TBase未验，旧资源待办保留。待合main/包哈希/邮件；QA合并部署验收待回邮。
 
 - 交付完成：codex/quote-two-level-state提交20b1b304已快进合入主目录main。V1.10.80以前序V79/2490ebbe为基线，累计7份产品/测试文件；包38条目/1795761字节，SHA256 `f0e50fb91087d8926091ddff9ab8bf6bcb2cef5ff8ada931205c6f4a6b303fcb`。163收件1321041574、5附件回读核验通过，证据.tmp/quote-send-delivery-V1.10.80/mail-receipt.json。QA合并/部署/验收待回邮，未推产品分支或部署生产，原两份无关改动保留。
+
+### 两类回报新协议评审（文档已发送，代码未改）
+
+- 文档评审已同步QA：收件1321041575，附件SHA256 4a7058687e96ec5e6763cd525b7534fa33e3f4d365e7a2ef82913d85b19ec329，回读核验通过。未递增产品发布版本，未交付产品代码；QA仅收到评审稿，不代表方案已实施或验收。证据.tmp/report-design-review-20261228/mail-receipt.json。
+- 用户要求先评审：新协议无referState，旧协议保留兼容；quoteState、referError及操作记录语义不变。三份新推送例子及57段JSON检查通过，新旧协议启用方式待定。V1.10.80原交付状态不变。
+
+- 存储建议补充邮件收件1321041576，附件SHA256 dfced3e4275d94209f4bf5975f2a5a3cab573dc5538f4b6fe0506d2c61aebeb6，回读核验通过；仅评审，未迁移。更正脚本第一次生成因PowerShell引号解析失败、发送脚本未生成，改为标准输入后成功；未造成重复投递。

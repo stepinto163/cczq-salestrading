@@ -32,8 +32,8 @@ destination = source.with_suffix('.html')
 html = destination.read_text(encoding='utf-8')
 html = html.replace('FICC询价与多Venue交易 · Draft 01', 'QT上行报价询价回价 · 精简版')
 html = html.replace('FICC 询价与交易', 'QT上行 · 当前实现')
-html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · V1.10.80<br>2026-12-28 · 按源码对齐')
-html = html.replace('接口、表结构及参数为待评审草案。', '接口沿用V1.10.76，结构沿用V1.10.77，Refer台账沿用V1.10.78，两层业务状态及Refer兼容按V1.10.80核对；验收范围见正文末节。')
+html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · V1.10.80＋协议评审<br>2026-12-28 · 新格式未实施')
+html = html.replace('接口、表结构及参数为待评审草案。', '接口沿用V1.10.76，结构沿用V1.10.77，Refer台账沿用V1.10.78，两层业务状态按V1.10.80核对；第6.0节新协议不返回referState，尚未实施；验收范围见正文末节。')
 # 将完整字段字典折叠在原页面内，保留可检索内容，不另建说明文档。
 html = re.sub(r'(<h4[^>]*>.*?</h4>)(.*?)(?=<h4|<h3|<h2)',
               r'<details><summary>\1</summary>\2</details>', html, flags=re.S)
@@ -61,6 +61,24 @@ def walk(value):
 
 for sample in samples:
     walk(sample)
+# 新协议示例不得泄露旧referState；旧格式校验继续保留。
+new_section = content.split('### 6.0 ', 1)[1].split('### 6.1 ', 1)[0]
+new_reports = [json.loads(block) for block in re.findall(r'```json\n(.*?)\n```', new_section, re.S)]
+assert len(new_reports) == 3
+assert all('"referState"' not in json.dumps(row) for row in new_reports)
+assert [row['sequence'] for row in new_reports] == ['2', '3', '4']
+assert {row['streamId'] for row in new_reports} == {'NS-NEW-001'}
+assert new_reports[0]['messages'][0]['state'] == 'VENUE_ACCEPTED'
+assert all('quotes' not in row for report in new_reports for row in report['messages'])
+assert [q['quoteState'] for q in new_reports[0]['quotes']] == ['ACTIVE', 'ACTIVE']
+for report, state in zip(new_reports[1:], ('REFER_PENDING', 'REFERRED')):
+    assert report['messages'] == [] and len(report['quotes']) == 1
+    quote = report['quotes'][0]
+    assert quote['quotaId'] == 'SQ-101' and quote['messageId'] == 'SM-NEW-001'
+    assert quote['quoteState'] == state and 'referError' in quote
+    assert report['views'][0]['ids'] == ['SQ-101', 'SQ-102']
+    assert report['views'][0]['upsertIds'] == ['SQ-101']
+
 requests = {row['requestId']: row for row in samples if 'requestId' in row and 'Code' not in row}
 for number in range(1, 4):
     assert set(requests[f'SEND-00{number}']) == {'requestId', 'messages'}
