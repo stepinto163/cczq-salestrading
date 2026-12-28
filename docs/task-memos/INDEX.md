@@ -1383,3 +1383,5 @@
 - [V1.10.77统一QT上行SQL候选](../releases/V1.10.77-QT上行SQL兼容收口-20261227.md)：Common/Quote统一去18保留19FK；隔离PG 5项及jar资源检查通过，现有精简版/ER同步。真实TBase/服务/页面未重跑，QA Common打包及Qt资源待补证。[结果](../test-results/quote-send-schema-20261227.json)、[记录](2026-12-27.md)。
 
 - V1.10.77已提交main/46f4e59a并发QA：收件1321041569、4附件哈希核验；仅SQL统一、测试及文档，无客户端。QA合并/部署/验收待回邮，未把隔离PG通过当目标TBase验收。[台账](QA-SYNC.md)。
+
+- [Refer状态审查](2026-12-27.md)：建议逐quotaId独立状态机；源码父发送state与明细referState分离。另发现REFER_STATE事件台账取父发送state/error的问题，已告知用户，尚未修改/运行验证；V77包不变。
