@@ -1559,3 +1559,14 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 ### ER 1请求关联基数勘误（仅文档）
 
 - SEND请求→Message与REFER请求→操作分别为1对1..N，图文及生成脚本统一。62段JSON/图表构建及目视核验通过，无产品改动/端到端测试。QA收件1321041586，包QT上行精简版-ER请求关联更正-20261228.zip，SHA256 cf152fd820d8275baea396ea454a3411e37284de025969f4099a116183592aab，SMTP及回读核验通过；证据.tmp/er-cardinality-review-20261228/mail-receipt.json。不部署、不新增版本，原验收状态不变。
+
+### V1.10.83 上行页面与QT地址协作对齐
+
+- 前序：V1.10.82 / main 4e820852 / 收件1321041580；后续文档至05687c25及1586纳入。客户端基线86579c515。
+- 组件：Common、QuoteSvr、NotificationSvr、CRMSvr架子；客户端独立授权补丁。QtIntake无新增变更沿用V82；RecommendSvr不改，字段供数契约随文档；外部CRM不接实网。
+- 本地：122项后端、27项客户端及正式STP真实发送/Parser/Refer通过；测试及未验范围见V83发布说明和结果JSON。有效地址正向推送、Notification/推荐实连、目标TBase未验，候选不等于验收。
+- 状态：本地完成待提交/打包，尚未发送；QA合并、部署、验收均待回邮。提交、包哈希、收件及附件核验随后追加。
+
+- 已交付：后端主目录main/55f771b57184ca7499878312b992422ecbf35208（产品c7e214b7）；客户端codex/qt-send/e2737122de9b5138a79ff8f082a045bfed2a2f07，两包独立，未推产品分支。后端包`cgws-salestrading-backend-V1.10.83-20261228.zip`，SHA256 `9ab39eab8b45735713bd4c92f41c9ba4a58cca5c1d477d53ba1e3bc50c23061d`，2553748字节；客户端包`cgws-salestrading-client-V1.10.83-20261228.zip`，SHA256 `343b1059a4e01bb125f111002041452f694bff45a60dcf98a21fbc92526ec757`，208930字节。
+- 163收件1321041587，5附件逐项哈希回读通过，证据`.tmp/negotiation-delivery-V1.10.83/mail-receipt.json`；SMTP接受/收件核验不等于QA已合并或验收，后两者仍待回邮。附两份增量Python及运行说明；客户端包有更新WPF检查器与既有Python启动器，明确非纯Python桌面测试。
+- 补丁核验：后端patch、客户端增量patch和从QA原版累计patch均在目标提交反向check通过；客户端两份二选一，不同时应用。首次打包脚本把-z放到路径之后导致文件名列表异常，未生成包/发信，修正后完成；已发送版本和包不覆盖。

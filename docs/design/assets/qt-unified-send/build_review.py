@@ -165,7 +165,7 @@ for line in content.splitlines():
         assert line.count('|') == columns, line
     else:
         columns = None
-for name in ('architecture', 'policy-collaboration', 'send-state', 'quote-state', 'parse-flow', 'refer-flow', 'refer-state', 'er-business', 'er-venue', 'er-policy', 'subsystem-collaboration', 'crm-sync-flow', 'crm-http-interaction'):
+for name in ('architecture', 'policy-collaboration', 'send-state', 'quote-state', 'parse-flow', 'refer-flow', 'refer-state', 'er-business', 'er-venue', 'er-policy', 'subsystem-collaboration', 'crm-sync-flow', 'crm-http-interaction', 'recommendation-send-flow'):
     ET.parse(assets / (name + '.svg'))
     assert (assets / (name + '.png')).exists()
 anchors = set(re.findall(r'id="([^"]+)"', html))
@@ -201,4 +201,4 @@ assert '/api/v1/crm/' not in content
 assert 'ficc.crm.venue.link.save' not in content
 assert 'ficc.crm.venue.link.sync' not in content
 assert '外部CRM提供HTTP服务；FICC CRMSvr作为HTTP客户端' in content
-print(f'{len(samples)}段JSON、CRM服务端/本地客户端方向、时间窗口/解除/上报例子、13表/21FK、13图及原稿哈希通过；未运行产品或DDL。')
+print(f'{len(samples)}段JSON、CRM服务端/本地客户端方向、时间窗口/解除/上报例子、13表/21FK、14图及原稿哈希通过；未运行产品或DDL。')

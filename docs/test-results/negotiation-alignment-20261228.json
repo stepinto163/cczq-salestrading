@@ -1,0 +1,179 @@
+{
+  "release": "V1.10.83",
+  "status": "CANDIDATE_QA_PENDING",
+  "backendComponents": {
+    "passed": true,
+    "uniqueCases": 122,
+    "scope": "组件/隔离PostgreSQL；不等于真实端到端"
+  },
+  "clientChecks": {
+    "passed": true,
+    "checks": [
+      {
+        "purpose": "发送时间保留时区：2026-12-28T08:56:55Z",
+        "passed": true
+      },
+      {
+        "purpose": "发送时间保留时区：2026-12-28T16:56:55+08:00",
+        "passed": true
+      },
+      {
+        "purpose": "Bid快照保持同笔QT地址、归属及行权口径",
+        "passed": true
+      },
+      {
+        "purpose": "Ofr快照不借用Bid身份",
+        "passed": true
+      },
+      {
+        "purpose": "推送地址直接使用，零补查",
+        "passed": true
+      },
+      {
+        "purpose": "缺地址时按报价ID补查一次",
+        "passed": true
+      },
+      {
+        "purpose": "无报价来源不查询",
+        "passed": true
+      },
+      {
+        "purpose": "不把CRM ID作为QT地址",
+        "passed": true
+      },
+      {
+        "purpose": "平级对象按报价分行，共享父消息",
+        "passed": true
+      },
+      {
+        "purpose": "单笔Refer增量不依赖整组消息，不影响同组其他报价",
+        "passed": true
+      },
+      {
+        "purpose": "独立revision拒绝迟到旧报价",
+        "passed": true
+      },
+      {
+        "purpose": "未解析消息显示占位行",
+        "passed": true
+      },
+      {
+        "purpose": "Parser补齐替换占位，不重复行",
+        "passed": true
+      },
+      {
+        "purpose": "换页后清理非本页报价缓存",
+        "passed": true
+      },
+      {
+        "purpose": "仅允许本机测试网关",
+        "passed": true
+      },
+      {
+        "purpose": "实际客户端登录成功",
+        "passed": true
+      },
+      {
+        "purpose": "实际多券消息在客户端展开为两行",
+        "passed": true
+      },
+      {
+        "purpose": "客户端缓存券价量与真实Parser结果一致：200205.IB",
+        "passed": true
+      },
+      {
+        "purpose": "客户端缓存券价量与真实Parser结果一致：2280089.IB",
+        "passed": true
+      },
+      {
+        "purpose": "逐笔quoteId不同、messageId相同",
+        "passed": true
+      },
+      {
+        "purpose": "正式DataGrid绑定完整客户端页缓存",
+        "passed": true
+      },
+      {
+        "purpose": "301字在客户端拒绝",
+        "passed": true
+      },
+      {
+        "purpose": "策略通过页面保存并真实回读",
+        "passed": true
+      },
+      {
+        "purpose": "策略通过页面回滚为第一版",
+        "passed": true
+      },
+      {
+        "purpose": "模板只生成可编辑正文、不自动发送",
+        "passed": true
+      },
+      {
+        "purpose": "清理本次测试策略成功",
+        "passed": true
+      },
+      {
+        "purpose": "页面重查后不再显示已删除策略",
+        "passed": true
+      }
+    ],
+    "scope": "含离线断言、真实GW、客户端缓存/WPF绑定；不是27项完整页面用例"
+  },
+  "realPrlApi": {
+    "passed": true,
+    "scenarios": [
+      "sendQuote及重复请求不重发",
+      "单笔后整组Refer只补剩余报价",
+      "查询/推送/断线重连",
+      "仅正文send及山证Parser补齐"
+    ],
+    "serviceRestartRerun": false
+  },
+  "formalStp": {
+    "passed": true,
+    "entry": "行情中心交易员旁QT按钮",
+    "text": "240210.IB ofr 2.61 1000 T+1\n本机页面回价核验",
+    "expected": {
+      "messageState": "VENUE_ACCEPTED",
+      "parseStatus": "READY",
+      "securityId": "240210.IB",
+      "side": "2",
+      "price": "2.61",
+      "quantity": "1000",
+      "settlType": "2",
+      "afterRefer": "REFERRED",
+      "parentAfterRefer": "VENUE_ACCEPTED"
+    },
+    "sourceLinkPreserved": true,
+    "recipientSelection": "手工选择已授权PRL测试账号，不作为自动地址透传验收"
+  },
+  "marketAddressLive": {
+    "checksPassed": 2,
+    "positiveAddressVerified": false,
+    "scope": "真实FULL/BEST现有QT来源没有counterpartyId，只验证空值不伪造"
+  },
+  "unverified": [
+    "有效QT地址的真实推送→客户端缓存→自动填收件人",
+    "NotificationSvr真实地址推送",
+    "RecommendSvr新recipient字段供数及完整推荐发送链路",
+    "外部CRM HTTP同步（仅预留架子）",
+    "目标TBase",
+    "真实外部失败/未知/迟到ACK",
+    "性能压测"
+  ],
+  "localEvidence": [
+    ".tmp/negotiation-domain-test-20261228-164758-574219/result.json",
+    ".tmp/negotiation-client-alignment-final2/result.json",
+    ".tmp/negotiation-live-20261228-165650/result.json",
+    ".tmp/negotiation-address-live-20261228-final/result.json",
+    ".tmp/negotiation-alignment-live-20261228/ui-send-result.private.json"
+  ],
+  "cleanup": {
+    "ownedServicesStopped": true,
+    "prlSessionReleased": true,
+    "clientConfigRestored": true,
+    "existingPostgresqlPreserved": true,
+    "outboundAuditRetained": true
+  }
+}
