@@ -33,8 +33,8 @@ destination = source.with_suffix('.html')
 html = destination.read_text(encoding='utf-8')
 html = html.replace('FICC询价与多Venue交易 · Draft 01', 'QT上行报价询价回价 · 精简版')
 html = html.replace('FICC 询价与交易', 'QT上行 · 精简版')
-html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · 2026-12-28<br>发送后端候选；CRM回传待开发')
-html = html.replace('接口、表结构及参数为待评审草案。', '发送实现与验收见第10节；第1.1、8.0及8.8—8.14节外部HTTP协作及全量同步设计尚未实施。')
+html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · 2026-12-28<br>发送后端候选；CRM拉取/上报待开发')
+html = html.replace('接口、表结构及参数为待评审草案。', '发送实现与验收见第10节；第1.1、8.0及8.8—8.12节CRM HTTP服务端、FICC客户端拉取/上报设计尚未实施。')
 # 将完整字段字典折叠在原页面内，保留可检索内容，不另建说明文档。
 html = re.sub(r'(<h4[^>]*>.*?</h4>)(.*?)(?=<h4|<h3|<h2)',
               r'<details><summary>\1</summary>\2</details>', html, flags=re.S)
@@ -178,42 +178,27 @@ assert 'refer_state' not in sql
 assert 'quote_revision' in sql and 'entity_type' in sql and 'latest_operation_key' in sql
 assert '不增加protocolVersion' in content and '数据迁移' in html
 assert before=={path:hashlib.sha256(path.read_bytes()).hexdigest() for path in before}
-assert requests['CRM-DIRECTORY-001'].get('crmOrgId') is None
-assert replies['CRM-DIRECTORY-001']['Data']['items'][0]['crmLinks'] == []
-assert requests['CRM-LINK-001']['crmLinkId'] == requests['CRM-LINK-002']['crmLinkId']
-assert requests['CRM-LINK-002']['status'] == 'REVOKED'
-assert int(requests['CRM-LINK-002']['revision']) > int(requests['CRM-LINK-001']['revision'])
-assert replies['CRM-LINK-003']['Data']['reason'] == 'REVISION_CONFLICT'
-assert 'CRMSvr是FICC内部服务' in content and '回传协议见8.9，全量/增量/对账' in content
-# 只校对设计报文及其数学关系，不模拟业务实现或声称端到端验收。
-full = requests['CRM-FULL-BEGIN-001']
-full_page = requests['CRM-FULL-PAGE-001']
-assert full['syncId'] == full_page['syncId'] == requests['CRM-FULL-COMMIT-001']['syncId']
-assert full['syncId'] == requests['CRM-FULL-GET-001']['syncId']
-assert len(full_page['items']) == full['totalCount'] == 2
-assert len({row['crmLinkId'] for row in full_page['items']}) == full['totalCount']
-assert all(int(row['sourceVersion']) <= int(full['snapshotVersion']) for row in full_page['items'])
-assert all(row['status'] == 'CONFIRMED' for row in full_page['items'])
-canonical = json.dumps(sorted(full_page['items'], key=lambda row: row['crmLinkId']), ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
-assert hashlib.sha256(canonical).hexdigest() == full['checksum']
-assert replies['CRM-FULL-COMMIT-001']['Data']['state'] == 'APPLYING'
-assert replies['CRM-FULL-GET-001']['Data']['state'] == 'COMPLETED'
-assert replies['CRM-FULL-GET-001']['Data']['appliedFullVersion'] == full['snapshotVersion']
-assert int(requests['CRM-LINK-001']['sourceVersion']) <= int(full['snapshotVersion'])
-assert int(requests['CRM-LINK-002']['sourceVersion']) > int(full['snapshotVersion'])
-assert requests['CRM-LINK-001']['crmLinkId'] == full_page['items'][0]['crmLinkId']
-assert requests['DIRECTORY-SNAPSHOT-PAGE-001']['snapshotId'] == replies['DIRECTORY-SNAPSHOT-OPEN-001']['Data']['snapshotId']
-assert replies['DIRECTORY-SNAPSHOT-PAGE-001']['Data']['totalCount'] == replies['DIRECTORY-SNAPSHOT-OPEN-001']['Data']['totalCount']
-assert requests['DIRECTORY-SNAPSHOT-CLOSE-001']['snapshotId'] == requests['DIRECTORY-SNAPSHOT-PAGE-001']['snapshotId']
-late = replies['CRM-LINK-LATE-004']['Data']
-assert requests['CRM-LINK-LATE-004']['status'] == 'CONFIRMED'
-assert late['status'] == 'REVOKED' and late['result'] == 'STALE'
-assert int(requests['CRM-LINK-LATE-004']['sourceVersion']) <= int(late['appliedFullVersion'])
-assert late['appliedFullVersion'] == full['snapshotVersion']
-for route in ('venue-directory/query', 'venue-directory/resolve', 'venue-directory/snapshot', 'venue-links/save', 'venue-links/sync'):
-    assert 'POST /api/v1/crm/' + route in content
-assert '不另建HTTP接口' not in content
-assert '外部CRM采用现有GW/DPS协议' not in content
-assert '外部CRM是独立系统，统一通过HTTP API接入' in content
-assert '202' in content and '不要求CRM开放回调口' in content
-print(f'{len(samples)}段JSON、HTTP路由/状态、独立版本/全量摘要及CRM示例、13表/21FK、13图及原稿哈希通过；未运行产品或DDL。')
+# 文档例子关系校验，不模拟或声称已实现HTTP同步。
+full = next(r for r in samples if r.get('snapshotId') == 'CRM-FULL-001')
+delta = next(r for r in samples if r.get('snapshotId') == 'CRM-DELTA-001')
+assert delta['fromTime'] == full['asOfTime']
+assert delta['toTime'] > delta['fromTime']
+assert len(delta['items']) == delta['totalCount'] == 2
+assert delta['items'][0]['updatedAt'] == delta['items'][1]['updatedAt']
+assert delta['items'][1]['status'] == 'REVOKED'
+assert delta['items'][0]['crmLinkId'] == full['items'][0]['crmLinkId']
+assert int(delta['items'][0]['revision']) > int(full['items'][0]['revision'])
+for row in delta['items']:
+    assert delta['fromTime'] <= row['updatedAt'] <= delta['toTime']
+report = next(r for r in samples if r.get('reportId') == 'CRM-MISS-001' and 'identity' in r)
+ack = next(r for r in samples if r.get('reportId') == 'CRM-MISS-001' and 'status' in r)
+assert report['occurrences'] == 3 and ack['status'] == 'RECEIVED'
+assert report['identity']['addressType'] == 'QT_NICK_ID'
+assert any(r.get('code') == 'HISTORY_EXPIRED' for r in samples)
+for method, path in [('GET', 'full'), ('GET', 'changes'), ('POST', 'unmatched')]:
+    assert method + ' /api/v1/venue-links/' + path in content
+assert '/api/v1/crm/' not in content
+assert 'ficc.crm.venue.link.save' not in content
+assert 'ficc.crm.venue.link.sync' not in content
+assert '外部CRM提供HTTP服务；FICC CRMSvr作为HTTP客户端' in content
+print(f'{len(samples)}段JSON、CRM服务端/本地客户端方向、时间窗口/解除/上报例子、13表/21FK、13图及原稿哈希通过；未运行产品或DDL。')
