@@ -31,7 +31,9 @@ def generate_dictionary():
 
 ![业务对象ER图](assets/qt-unified-send/er-business.svg)
 
-Message与Quote为1对0..N；Quote不能跨Message引用或重挂。source_quote_ids指向已有站内quotes/历史报价，为逻辑关联，无数组元素外键。旧表和旧ID列名的映射集中见第10节。
+**成功受理的发送请求（SEND）与Message为1对1..N；成功受理的Refer请求与目标QuoteOperation为1对1..N，不新建报价Message。两种请求共用请求表，但按请求类型分别约束；无有效收件人或无目标的请求应校验失败，不能用零条子记录表达成功受理。**
+
+Message与Quote为1对0..N；纯文本或尚未解析时允许没有Quote。Quote不能跨Message引用或重挂。source_quote_ids指向已有站内quotes/历史报价，为逻辑关联，无数组元素外键。旧表和旧ID列名的映射集中见第10节。
 
 ![发送尝试及回执ER图](assets/qt-unified-send/er-venue.svg)
 
@@ -70,17 +72,17 @@ negotiation_events用entity_type区分MESSAGE/QUOTE。MESSAGE事件只填message
 def diagrams():
     spec=importlib.util.spec_from_file_location('schema_diagram',ASSETS.parent/'venue-inquiry-draft01/build_review.py')
     base=importlib.util.module_from_spec(spec); spec.loader.exec_module(base); base.ASSETS=ASSETS
-    d=base.Diagram(1880,1010,'ER 1 · NegotiationMessage / Quote / Operation','独立领域对象：Message包含0..N Quote；每笔Quote关联一个Message，独立状态及版本。')
+    d=base.Diagram(1880,1010,'ER 1 · NegotiationMessage / Quote / Operation','成功受理：SEND请求至少生成一条Message；REFER请求至少对应一条QuoteOperation。')
     def box(x,y,title,lines): d.box(x,y,540,155,title,lines,title_size=17)
-    box(30,130,'negotiation_requests · 请求记录',['PK request_key','用户＋request_id唯一','请求状态 / 首次response，不再设结果表'])
-    box(660,130,'negotiation_messages · Message',['PK message_id / FK request_key','正文、收件人、source_quote_ids','发送状态 / 解析状态 / revision'])
+    box(30,130,'negotiation_requests · 请求记录',['PK request_key','用户＋request_id唯一；类型SEND / REFER','请求状态 / 首次response，不再设结果表'])
+    box(660,130,'negotiation_messages · Message',['PK message_id / FK request_key（发送请求）','正文、收件人、source_quote_ids','发送状态 / 解析状态 / revision'])
     box(1290,130,'negotiation_quotes · Quote',['PK quote_id / FK message_id / revision','券、方向、价、量、清算','quote_state；latest_operation_key → 操作'])
     box(660,500,'negotiation_quote_operations',['PK operation_key / FK request、message、quote','每个目标一行，共用request_key/input_no','选择范围、期限、逐笔结果、复用关联'])
     box(1290,500,'negotiation_events · 状态留痕',['PK event_key / FK message、quote','entity_type / 各自revision / 状态变化','操作、发送尝试和ACK来源关联'])
     d.box(30,500,540,155,'站内报价 / 历史报价（已有）',['source_quote_ids逻辑关联','不单建来源表','不依赖日切后原对象仍在当前表'],color='#758398',dashed=True,title_size=17)
-    d.arrow([(570,205),(660,205)],'1 → 0..N',(582,169))
+    d.arrow([(570,205),(660,205)],'1 → 1..N',(582,169))
     d.arrow([(1200,205),(1290,205)],'1 → 0..N',(1212,169))
-    d.arrow([(300,285),(300,390),(780,390),(780,500)],'请求1 → N撤价目标',(340,358))
+    d.arrow([(300,285),(300,390),(780,390),(780,500)],'REFER请求 1 → 1..N 操作',(340,358))
     d.arrow([(930,285),(930,500)],'消息1 → N',(948,420))
     d.arrow([(1560,285),(1560,365),(1110,365),(1110,500)],'Quote 1 → 0..N 操作',(1220,330))
     d.arrow([(1200,250),(1245,250),(1245,570),(1290,570)],'消息1 → N事件',(1280,440))
