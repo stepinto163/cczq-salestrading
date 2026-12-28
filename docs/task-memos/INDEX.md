@@ -1407,4 +1407,4 @@
 - [Negotiation消息/报价独立状态V1.10.82候选](../releases/V1.10.82-Negotiation消息报价独立状态-20261228.md)：116项组件及真实PRL/GW/山证Parser、双服务重启通过；Message/Quote独立revision、Refer增量、事务迁移。正式前端与目标TBase未验；[记录](2026-12-28.md)。
 - V1.10.82已合主目录main/4e820852并发QA，收件1321041580、4附件哈希核验；待QA合并/目标TBase/正式前端验收。[台账](QA-SYNC.md)。
 
-
+- [QA RecommendSvr报价数据源核查](../reviews/RecommendSvr报价数据源核查-20261228.md)：最新rel_0.1.0/6b9d5cd直接读日聚合/历史成交报价/快照/v4；成交证据quoteId实为trade_id，不能统一回查QuoteSvr，未透传NickID。仅静态评审，未改产品或验证线上。[记录](2026-12-28.md)。
