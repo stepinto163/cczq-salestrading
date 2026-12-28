@@ -134,7 +134,7 @@ d.text(55, 932, '状态变更 → 同一用户的事件流水 → 异步推送 /
 d.save('send-state')
 
 d = base.Diagram(1600, 1120, '逐quotaId · 外发报价生命周期',
-                 '同一收件人的逐笔业务状态；原发送state、解析parseStatus、撤价referState分别保留。')
+                 '两层业务状态：父消息state＋逐笔quoteState（包含Refer）；parseStatus独立，referState仅兼容。')
 d.box(50, 140, 320, 100, 'PENDING_SEND', ['待发送 / 发送中 / 等待ACK'])
 d.box(610, 140, 320, 100, 'ACTIVE', ['QT明确受理原报价', 'FICC认定有效'], color=base.GREEN)
 d.arrow([(370,190),(610,190)], '成功ACK', (415,155), color=base.GREEN)
@@ -159,13 +159,13 @@ d.text(50, 1005, 'REFERRED表示FICC收到撤价通知受理结果，不证明QT
 d.text(50, 1050, 'validUntilTime只限制未发任务；不添加报价到期、成交或自动重新Refer的业务能力。', 19)
 d.save('quote-state')
 
-# 分组展示与撤价目标：父消息共享发送事实，明细拥有独立Refer状态。
+# 分组展示与撤价目标：父消息管理发送状态，逐笔报价生命周期包含Refer。
 d = base.Diagram(1600, 1130, '外发报价分组与单笔 / 整组Refer',
                  'messageId是一段原文＋一个收件人；quotaId是一笔外发报价，不是站内正式报价quoteId。')
 d.box(470, 130, 660, 120, '父消息 SM-Q-001 · 收件人张三',
       ['text包含A券和B券；原发送state=VENUE_ACCEPTED', '原文与回执共享，quotes数组包含两笔稳定明细'])
-d.box(180, 345, 450, 120, '第1行 · quotaId=SQ-101', ['200205.IB Ofr 2.90 / 1000万 / T+1', '本笔quoteState、referState及canRefer'])
-d.box(970, 345, 450, 120, '第2行 · quotaId=SQ-102', ['240210.IB Bid 1.80 / 2000万 / T+1', '本笔quoteState、referState及canRefer'])
+d.box(180, 345, 450, 120, '第1行 · quotaId=SQ-101', ['200205.IB Ofr 2.90 / 1000万 / T+1', '本笔quoteState及canRefer；错误保留'])
+d.box(970, 345, 450, 120, '第2行 · quotaId=SQ-102', ['240210.IB Bid 1.80 / 2000万 / T+1', '本笔quoteState及canRefer；错误保留'])
 d.arrow([(620,250),(620,295),(405,295),(405,345)])
 d.arrow([(980,250),(980,295),(1195,295),(1195,345)])
 d.box(40, 600, 400, 120, '单笔 / 选中明细Refer', ['messageId＋quotaIds', '仅限选中明细，不扩大到原文整组'])
@@ -177,16 +177,16 @@ d.arrow([(1020,660),(1160,660)])
 d.arrow([(240,720),(240,765),(1360,765),(1360,720)], '同一接口', (755,735))
 d.box(1160, 880, 400, 130, 'QtIntake → QT → Refer回执', ['每笔各发U41：ref 券码 Bid/Ofr', '沿用原发送人及收件地址', '接受通知≠原生撤单成功'])
 d.arrow([(1450,720),(1450,880)], '异步派发', (1465,800))
-d.box(580, 880, 440, 130, '逐quotaId更新Refer状态', ['PENDING → 发送 → 接受/拒绝/未知', '不覆盖原发送state或其他明细', '父revision递增；本页明细与页成员推送'])
+d.box(580, 880, 440, 150, '逐quotaId更新quoteState', ['REFER_PENDING → REFERRED / ACTIVE', '结果不明为REFER_UNKNOWN', '不覆盖原发送state或其他明细', '父revision递增；本页明细与页成员推送'])
 d.arrow([(1160,945),(1020,945)], '关联结果', (1040,915))
 d.box(40, 880, 400, 130, '前端：逐笔结果＋组内汇总', ['读整组详情后：已接受1/2，处理中1/2', '保留原发送回执及完整原文', '不新增groupId或逐笔revision'])
 d.arrow([(580,945),(440,945)], 'stream/view', (450,915))
 d.text(30, 1060, '单笔Refer不发送整段多券REF代替；保存失败不派发，重叠请求不重复撤价，未知结果保留核查与迟到ACK。', 18)
 d.save('refer-flow')
 
-# 单笔Refer独立状态域，不覆盖父消息发送结果或站内报价状态。
-d = base.Diagram(1600, 1130, '逐quotaId · Refer撤价通知状态机',
-                 '父state保持原发送结果；每笔referState独立推进。QT接受撤价文字不等于QT原生撤单成功。')
+# 后台Refer执行事实保留，外部新接入使用quoteState，不删除旧操作记录。
+d = base.Diagram(1600, 1130, '后台Refer执行记录 · 旧接口兼容',
+                 '这张图用于执行留痕及旧referState兼容；报价业务状态统一见quoteState图，不是第三层业务状态。')
 d.box(50, 140, 280, 100, 'NONE', ['尚未发起Refer'])
 d.box(450, 140, 280, 100, 'PENDING', ['已持久受理，等待派发'])
 d.box(850, 140, 300, 100, 'DISPATCHING', ['后台正在派发'])

@@ -1503,3 +1503,10 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 
 - 交付完成：main产品389a7581、READY说明/最终回归2490ebbe；V1.10.79从V78/6cb6d50a累计6份产品/测试文件及原精简版，包37项/1790531字节，SHA256 `d331d469bc2c7a9e6337cb63dda42362929b83c111aa8d60a68e5953959ac67e`。163收件1321041571、5附件逐项哈希回读通过，证据.tmp/quote-send-delivery-V1.10.79/mail-receipt.json。QA合并/部署/验收待回邮；不含客户端、DDL、配置，不推产品分支。
 - 最终44项增量及124项较广回归通过；正式STP详情已见新字段，但未新增前端列。部署/验收状态不得由邮件投递推定，V77资源核查待办继续保留。
+
+### V1.10.80 两层业务状态（本地完成，已发送）
+
+- 前序V79/2490ebbe，收件1321041571；本次QuoteSvr两层对象/Refer应答quoteState、增量测试及原精简版。无客户端、运行时DDL/配置/Common/QtIntake改动。
+- 47增量、127较广、真实PRL/正式STP及Quote重启通过；新Parser请求/真实异常ACK/目标TBase未验，旧资源待办保留。待合main/包哈希/邮件；QA合并部署验收待回邮。
+
+- 交付完成：codex/quote-two-level-state提交20b1b304已快进合入主目录main。V1.10.80以前序V79/2490ebbe为基线，累计7份产品/测试文件；包38条目/1795761字节，SHA256 `f0e50fb91087d8926091ddff9ab8bf6bcb2cef5ff8ada931205c6f4a6b303fcb`。163收件1321041574、5附件回读核验通过，证据.tmp/quote-send-delivery-V1.10.80/mail-receipt.json。QA合并/部署/验收待回邮，未推产品分支或部署生产，原两份无关改动保留。

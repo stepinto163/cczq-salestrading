@@ -1,5 +1,7 @@
 # 工作记录统一入口
 
+- [12月28日 外发报价两层状态](2026-12-28.md)：消息state＋逐笔quoteState（含Refer），parseStatus独立，旧referState兼容；47增量/127较广及PRL、正式STP、重启通过，V1.10.80/main20b1b304已发QA（收件1321041574、5附件核验），合并/部署/验收待回邮。[结果](../test-results/quote-send-two-level-state-20261228.json)。
+
 - [12月28日 外发报价四类状态](2026-12-28.md)：新增逐笔quoteState，发送/解析/Refer原枚举不变，查询推送与恢复统一；44项回归及PRL真实发送/撤价/重启、正式客户端详情通过。无DDL或前端代码，V1.10.79/main2490ebbe已发QA（收件1321041571、5附件核验），QA合并/部署/验收待回邮；[结果](../test-results/quote-send-lifecycle-20261228.json)、[精简版](../design/QT上行报价询价回价-首期设计评审-20261226.html)。
 
 - [12月28日 Refer状态机与台账修复](2026-12-28.md)：精简版补逐笔图；Quote事件改取明细quotaId/Refer前后状态/错误，父状态不变。7项PG、PRL真实Send/两笔Refer及正式STP查询通过；目标TBase和真实失败ACK未验。[结果](../test-results/quote-send-refer-20261228.json)。

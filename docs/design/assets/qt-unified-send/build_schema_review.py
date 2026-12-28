@@ -34,6 +34,7 @@ OVERRIDES = {
     ('quote_send_messages', 'send_error_code'): '预留错误码；当前状态更新只写send_error_message',
     ('quote_send_messages', 'venue_error_code'): '预留渠道错误码；当前未填，原始结果查发送/回执表',
     ('quote_send_messages', 'parse_error_code'): '预留解析错误码；当前只写parse_error_message',
+    ('quote_send_details', 'refer_state'): '撤价执行事实及旧referState兼容值，初始NONE；逐笔业务状态为quoteState，恢复时由已提交事实还原',
     ('quote_send_details', 'refer_error_code'): '预留撤价错误码；当前只写refer_error_message',
     ('quote_send_details', 'refer_venue_error_code'): '预留撤价渠道错误码；当前未填',
     ('quote_send_refers', 'venue_error_code'): '预留渠道错误码；当前未填',

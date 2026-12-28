@@ -164,7 +164,7 @@ COMMENT ON COLUMN :"ficc_schema".quote_send_details.currency IS '已知币种，
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.trade_date IS '该笔交易日期';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.settl_type IS '清算速度原协议值';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.settlement_date IS '明确清算日期，可与特殊清算速度并存';
-COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_state IS '该笔撤价通知当前状态，初始NONE；不覆盖原发送结果';
+COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_state IS '撤价执行事实及旧referState兼容值，初始NONE；逐笔业务状态为quoteState，恢复时由已提交事实还原';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_error_code IS '预留撤价错误码；当前只写refer_error_message';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_error_message IS '本笔Refer错误说明';
 COMMENT ON COLUMN :"ficc_schema".quote_send_details.refer_venue_error_code IS '预留撤价渠道错误码；当前未填';

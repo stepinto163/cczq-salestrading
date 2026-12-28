@@ -1,0 +1,51 @@
+{
+  "version": "V1.10.80",
+  "scope": "两层业务状态：消息state与逐笔quoteState；parseStatus独立，referState兼容保留",
+  "componentRegression": {
+    "tests": 47,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "evidence": ".tmp/quote-send-lifecycle-20261228-101114"
+  },
+  "broaderRegression": {
+    "tests": 127,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "postgresStopped": true,
+    "evidence": ".tmp/quote-send-full-lifecycle-20261228-101238-375438"
+  },
+  "realPrl": {
+    "passed": true,
+    "sendMessages": 1,
+    "quotes": 2,
+    "referMessages": 2,
+    "u29AtLeast": 3,
+    "referEvents": 8,
+    "queryPushAndDatabase": true,
+    "referResponseQuoteState": true,
+    "quoteRestartVerified": true,
+    "historicalParserReadyVerified": true,
+    "freshParserInvoked": false,
+    "evidence": ".tmp/lifecycle-live-20261228-101619"
+  },
+  "formalDesktop": {
+    "passed": true,
+    "scope": "正式STP接收两行并查看整组，明细quoteState=REFERRED及旧字段可见；未增加新列",
+    "source": "colleague_20261029/stc-client",
+    "modified": false
+  },
+  "limitations": [
+    "真实异常ACK/迟到ACK未制造，隔离测试覆盖",
+    "本轮未发新Parser请求，既存真实READY兼容通过",
+    "目标TBase及对手QT桌面未验",
+    "referState兼容保留，新前端展示只需quoteState；本轮未交付前端改动"
+  ],
+  "cleanup": {
+    "temporaryPostgresStopped": true,
+    "liveOwnedProcessesStopped": true,
+    "preexistingDatabaseAndClientPreserved": true,
+    "fixReleased": true
+  }
+}

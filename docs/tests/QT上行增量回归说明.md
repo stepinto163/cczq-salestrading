@@ -128,3 +128,18 @@ python tools/test_quote_send_schema_incremental.py --pg-regression
 - 已存READY记录经真实get核对；没有既存READY时脚本明确返回historicalParser.verified=false，不把它当本轮新Parser解析验收。真实拒绝/部分受理/未知恢复在隔离用例覆盖，实连不伪造上游ACK。
 - 前端新增可选明细字段quoteState即可；查询get、view.open/query、report均提供，父消息send.query不展开明细。旧客户端无需改动即可继续工作；正式STP已查看新字段原始详情，本轮未加生命周期列表列。
 - 本机另做真实QuoteSvr重启后的只读核查：原两笔仍REFERRED；不重发QT。真实端到端和隔离测试结果分开登记，不将后者当作真实失败ACK验证。
+
+## V1.10.80：两层业务状态及Refer兼容
+
+本轮更新V79两份Python入口，不增加全集依赖。
+
+```text
+python tools/test_quote_send_lifecycle_incremental.py
+python tools/test_quote_send_lifecycle_live.py --config <既有V76测试配置> --allow-send
+```
+
+隔离脚本47项：新增零报价文本、旧执行事实恢复、不同消息隔离，保留发送/Refer各终态、解析、事务回滚、分页/推送和错误留痕；Refer受理应答核对quoteState及旧referState。各用例有目的/输入/预期。依赖仍为V76 verify_quote_send.py、既有JDK17/Maven/PG。
+
+实连脚本复用V76 Suite/纯Python传输及V78 test_quote_send_refer_live.py；仍只发1条两券、2条Refer，明确PRL且确认会话可用后运行，不连生产。新客户端逻辑用quoteState等待结果，同时检查旧字段兼容；既存READY记录只读验证，不冒充本轮Parser解析。正式STP详情、实际进程重启另行核对，不将组件结果称为完整端到端。
+
+本机47增量、127较广回归及真实PRL/正式STP/Quote重启通过。实际失败/迟到ACK只隔离覆盖，目标TBase和新Parser请求未验。详见quote-send-two-level-state-20261228.json。
