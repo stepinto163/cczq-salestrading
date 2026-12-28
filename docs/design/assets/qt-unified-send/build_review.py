@@ -175,6 +175,6 @@ sql=(assets/'schema-review.sql').read_text(encoding='utf-8')
 assert 'quote_send_' not in sql and 'quota_id' not in sql
 assert 'refer_state' not in sql
 assert 'quote_revision' in sql and 'entity_type' in sql and 'latest_operation_key' in sql
-assert '未实施' in content and '评审' in html
+assert '不增加protocolVersion' in content and '数据迁移' in html
 assert before=={path:hashlib.sha256(path.read_bytes()).hexdigest() for path in before}
 print(f'{len(samples)}段目标JSON、独立对象版本/分页/Refer链、13表/21FK、10图及原稿哈希通过；未运行产品或DDL。')

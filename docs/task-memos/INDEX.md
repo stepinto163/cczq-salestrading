@@ -1404,4 +1404,5 @@
 - [QT按owner异步流水线V1.10.81候选](../releases/V1.10.81-QT按owner异步流水线-20261228.md)：main实施；64项组件/隔离PG及本机FIX、两owner、双服务重启恢复通过；外部QT/QA/UI/性能未验，原收件箱同步落盘待后续整改。[记录](2026-12-28.md)。
 - QT按owner异步流水线V1.10.81已提交main/ac0ca235并发QA，收件1321041579、4附件哈希通过；64项累计组件及本机真实链路通过，QA/生产性能未验。[交付台账](QA-SYNC.md)。
 
-
+- [Negotiation消息/报价独立状态V1.10.82候选](../releases/V1.10.82-Negotiation消息报价独立状态-20261228.md)：116项组件及真实PRL/GW/山证Parser、双服务重启通过；Message/Quote独立revision、Refer增量、事务迁移。正式前端与目标TBase未验；[记录](2026-12-28.md)。
+- V1.10.82已合主目录main/4e820852并发QA，收件1321041580、4附件哈希核验；待QA合并/目标TBase/正式前端验收。[台账](QA-SYNC.md)。

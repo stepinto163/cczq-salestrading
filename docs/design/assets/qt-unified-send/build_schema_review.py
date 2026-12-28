@@ -19,7 +19,7 @@ FKS=re.findall(r'ALTER TABLE :"ficc_schema"\.(\w+) ADD CONSTRAINT (\w+)\s+FOREIG
 def generate_dictionary():
     intro="""## 9. 目标表结构与ER图
 
-**本节为目标结构，尚未实施，不是当前运行时DDL。** 仍为13张表，不因对象更名增加表；业务字段展开为列，首次幂等应答保存在request.response。使用部署schema，不写死环境。目标报价表无refer_state，当前生命周期由quote_state唯一表达，历史执行状态在操作/尝试/回执中保存。
+**本节与本轮运行时DDL一致。首次启动在事务内建表或迁移；Quote和QtIntake须配套升级。** 仍为13张表，不因对象更名增加表；业务字段展开为列，首次幂等应答保存在request.response。使用部署schema，不写死环境。目标报价表无refer_state，当前生命周期由quote_state唯一表达，历史执行状态在操作/尝试/回执中保存。
 
 | 归属 | 表及领域职责 |
 |---|---|
@@ -60,16 +60,16 @@ negotiation_events用entity_type区分MESSAGE/QUOTE。MESSAGE事件只填message
         chunks += ['\n主键/唯一约束：'+'；'.join(keys)+'。\n']
         related=[f'{columns} → {parent}({pcols})' for child,_,columns,parent,pcols in FKS if child==name]
         if related: chunks += ['外键：'+'；'.join(related)+'。\n']
-    chunks += ['### 存储及迁移边界\n\n请求首次应答持久提交才返回ACCEPTED；新数据写目标quote_state并维护各自revision，恢复不再用旧refer_state实时推导。旧数据只在显式迁移时按已有事实回填，不能将旧恢复算法一直作为第二套状态来源。所有操作错误和ACK保留。\n\n[目标结构评审SQL](assets/qt-unified-send/schema-review.sql)包含列、约束、索引与注释；仅评审，不是可直接运行的升级脚本。目标TBase兼容性、新旧协议协商与迁移/回滚仍须实施前验证；不宣称运行时已自动创建新结构。\n\n']
+    chunks += ['### 存储及迁移边界\n\n请求首次应答持久提交才返回ACCEPTED；新数据写目标quote_state并维护各自revision，恢复不再用旧refer_state实时推导。旧数据只在显式迁移时按已有事实回填，不能将旧恢复算法一直作为第二套状态来源。所有操作错误和ACK保留。\n\n[目标结构评审SQL](assets/qt-unified-send/schema-review.sql)包含列、约束、索引与注释；仅评审，不是可直接运行的升级脚本。运行时由Common初始化器在事务内改名、回填并校验，失败回滚；隔离PostgreSQL已验，目标TBase尚未实测。\n\n']
     text=SOURCE.read_text(encoding='utf-8')
     start=text.index('\n## 9. 目标表结构与ER图')+1
-    end=text.index('\n## 10. 旧实现兼容、迁移与验收边界')+1
+    end=text.index('\n## 10. 数据迁移与验收边界')+1
     SOURCE.write_text(text[:start]+'\n'.join(chunks)+text[end:],encoding='utf-8')
 
 def diagrams():
     spec=importlib.util.spec_from_file_location('schema_diagram',ASSETS.parent/'venue-inquiry-draft01/build_review.py')
     base=importlib.util.module_from_spec(spec); spec.loader.exec_module(base); base.ASSETS=ASSETS
-    d=base.Diagram(1880,1010,'ER 1 · NegotiationMessage / Quote / Operation','目标结构，未实施：Message包含0..N Quote；每笔Quote关联一个Message，独立状态及版本。')
+    d=base.Diagram(1880,1010,'ER 1 · NegotiationMessage / Quote / Operation','独立领域对象：Message包含0..N Quote；每笔Quote关联一个Message，独立状态及版本。')
     def box(x,y,title,lines): d.box(x,y,540,155,title,lines,title_size=17)
     box(30,130,'negotiation_requests · 请求记录',['PK request_key','用户＋request_id唯一','请求状态 / 首次response，不再设结果表'])
     box(660,130,'negotiation_messages · Message',['PK message_id / FK request_key','正文、收件人、source_quote_ids','发送状态 / 解析状态 / revision'])
