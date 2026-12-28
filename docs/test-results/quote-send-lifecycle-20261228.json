@@ -1,0 +1,180 @@
+{
+  "version": "V1.10.79",
+  "scope": "QuoteSvr逐笔外发报价生命周期，只读投影，无DDL/前端变更",
+  "componentRegression": {
+    "tests": 44,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "evidence": ".tmp/quote-send-lifecycle-20261228-094305",
+    "previousEvidence": ".tmp/quote-send-lifecycle-20261228-092118",
+    "readySemanticsVerified": true
+  },
+  "realPrl": {
+    "passed": true,
+    "sendQuoteMessages": 1,
+    "quotes": 2,
+    "referMessages": 2,
+    "u29AtLeast": 3,
+    "referEvents": 8,
+    "queryAndPushVerified": true,
+    "persistedFactsVerified": true,
+    "singleReferSiblingIsolation": true,
+    "historicalParserReadyVerified": true,
+    "freshParserInvoked": false,
+    "realQuoteRestartVerified": true,
+    "evidence": ".tmp/lifecycle-live-20261228-092440"
+  },
+  "formalDesktop": {
+    "existingPageVerified": true,
+    "detailQuoteStateVisible": true,
+    "newLifecycleColumnImplemented": false,
+    "method": "正式STP收到新行，选本次记录查看整组，原始详情显示REFERRED；无注入/无前端修改"
+  },
+  "limitations": [
+    "真实拒绝/PARTIAL/超时迟到未制造，隔离回归已覆盖",
+    "新Parser请求链路本轮未重跑，既有真实READY记录兼容已核对",
+    "目标TBase与对手QT桌面未验",
+    "新增生命周期列表列由前端后续接入，当前详情已可读"
+  ],
+  "cleanup": {
+    "fixReleased": true,
+    "ownedProcessesStopped": true,
+    "preexistingDatabaseAndDesktopPreserved": true
+  },
+  "broaderRegression": {
+    "tests": 124,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "externalQtConnected": false,
+    "postgresStopped": true,
+    "evidence": ".tmp/quote-send-full-lifecycle-20261228-093225-964561",
+    "suites": [
+      {
+        "name": "QuoteSendDomainTest",
+        "batch": 0,
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QuoteSendLifecycleTest",
+        "batch": 0,
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QuoteSendAcceptanceTest",
+        "batch": 0,
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QuoteSendViewTest",
+        "batch": 0,
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QuoteSendParserTest",
+        "batch": 0,
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QuoteSendRepositoryTest",
+        "batch": 1,
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QuoteSendRepositoryTest",
+        "batch": 2,
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QuoteSendRepositoryTest",
+        "batch": 3,
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "StcUserDirectoryTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QTradeSendRateTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QTradeSendQueueTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QTradeSendDispatcherTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QTradeSendAcknowledgementTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QTradeSendReceiptStoreTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "QTradePublishTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FixLoopbackTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "testCorrections": [
+    "整套一次运行时67项Quote断言通过，但测试JVM整体超时，不能计为整轮通过；在原时间和内存保护下拆分PG测试为三批后，全范围124项通过。",
+    "补充READY含义时普通沙箱不能写Maven依赖缓存；停止临时PG后按既有权限方式重跑。"
+  ]
+}

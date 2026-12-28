@@ -116,3 +116,15 @@ python tools/test_quote_send_schema_incremental.py --pg-regression
 - 本包不改变SQL/接口/客户端。先合V77的资源兼容修改，再合Quote两个Java文件及测试。QA已有POM/Jenkins适配保留。Jenkins跳过PG类不等于本脚本通过。
 - 回归覆盖：Refer逐笔状态/错误与父发送分离、三种迟到ACK及明确未发出失败、整组重叠和请求重试、事件写失败整事务回滚、非法批次/跨用户隔离、原发送/Parser并发与Stream兼容。失败ACK为隔离输入；本轮真实PRL验证成功链路，正式STP仅查询/查看整组。
 - 结果写到`.tmp/quote-send-refer-*`和`.tmp/refer-live-*`。后者含测试业务证据，不发原始日志和凭据；不自动删除远端QT消息。本轮数据已完成文字Refer，保留追溯。
+
+
+## V1.10.79：四类状态及逐笔报价生命周期
+
+本轮仅QuoteSvr新增quotes[].quoteState：PENDING_SEND、ACTIVE、SEND_FAILED、SEND_UNKNOWN、REFER_PENDING、REFER_UNKNOWN、REFERRED。state、parseStatus（成功READY）、referState原枚举不变。由已提交发送/撤价事实统一生成；无DDL和配置升级，不新增存储列或客户端代码。
+
+- 隔离回归：`python tools/test_quote_send_lifecycle_incremental.py`，44项，含6项新增领域生命周期、8项相关PG/流及既有领域/分页兼容。每个测试方法均有目的、输入和预期；创建临时PG，结束自动停止。JDK17、Maven及PG路径沿用V76，可用--maven/--pg-bin指定。
+- 真实PRL：`python tools/test_quote_send_lifecycle_live.py --config <既有测试配置.json> --allow-send`。真实发1条两券sendQuote＋2条Refer；同请求重试和整组重叠不多发。需要QA释放测试FIX会话及本机或QA对应测试服务。脚本的只读PG核对限制localhost和明确测试schema，不能直接拿去查生产。
+- 真实脚本复用V76的`test_quote_send_incremental.py`、`iteration1/headless-tests/cgws_ficc_tests`，以及V78的`test_quote_send_refer_live.py`；隔离入口复用V76的`verify_quote_send.py`。无C#依赖；既有psycopg2用于只读核对，账号/配置沿用既有测试环境，不随包发送。
+- 已存READY记录经真实get核对；没有既存READY时脚本明确返回historicalParser.verified=false，不把它当本轮新Parser解析验收。真实拒绝/部分受理/未知恢复在隔离用例覆盖，实连不伪造上游ACK。
+- 前端新增可选明细字段quoteState即可；查询get、view.open/query、report均提供，父消息send.query不展开明细。旧客户端无需改动即可继续工作；正式STP已查看新字段原始详情，本轮未加生命周期列表列。
+- 本机另做真实QuoteSvr重启后的只读核查：原两笔仍REFERRED；不重发QT。真实端到端和隔离测试结果分开登记，不将后者当作真实失败ACK验证。
