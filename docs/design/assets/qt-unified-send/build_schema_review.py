@@ -14,7 +14,7 @@ for name,body in re.findall(r'CREATE TABLE :"ficc_schema"\.(\w+) \(\n(.*?)\n\);'
     TABLES[name]={'columns':columns,'body':body}
 COMMENTS={(t,c):v.replace("''", "'") for t,c,v in re.findall(r"COMMENT ON COLUMN :\"ficc_schema\"\.(\w+)\.(\w+) IS '((?:[^']|'')*)';",SQL)}
 PURPOSES=dict(re.findall(r"COMMENT ON TABLE :\"ficc_schema\"\.(\w+) IS '([^']*)';",SQL))
-PURPOSES['crm_venue_links'] = 'CRM与Venue账号关联；表及只读加载已有。拟由外部CRM确认关联，经FICC CRMSvr回传接口维护；写接口、来源唯一约束及旧版本审计待开发（见8.9—8.10），不要求发送前必须有CRM关联'
+PURPOSES['crm_venue_links'] = 'CRM与Venue账号关联；表及只读加载已有。拟由外部CRM确认关联，经FICC CRMSvr回传接口维护；增量/全量/对账、来源唯一约束、source_version及解除凭据/批次存储待开发（见8.9—8.14）。以下仍列现有DDL，不冒充已实现同步存储，不要求发送前必须有CRM关联'
 FKS=re.findall(r'ALTER TABLE :"ficc_schema"\.(\w+) ADD CONSTRAINT (\w+)\s+FOREIGN KEY \(([^)]+)\) REFERENCES :"ficc_schema"\.(\w+) \(([^)]+)\)',SQL)
 
 def generate_dictionary():

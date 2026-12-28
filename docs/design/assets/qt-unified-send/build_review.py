@@ -34,7 +34,7 @@ html = destination.read_text(encoding='utf-8')
 html = html.replace('FICC询价与多Venue交易 · Draft 01', 'QT上行报价询价回价 · 精简版')
 html = html.replace('FICC 询价与交易', 'QT上行 · 精简版')
 html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · 2026-12-28<br>发送后端候选；CRM回传待开发')
-html = html.replace('接口、表结构及参数为待评审草案。', '发送实现与验收见第10节；第1.1及8.8—8.10节跨系统协作新增设计，CRM回传尚未实施。')
+html = html.replace('接口、表结构及参数为待评审草案。', '发送实现与验收见第10节；第1.1及8.8—8.14节跨系统协作及全量同步新增设计，尚未实施。')
 # 将完整字段字典折叠在原页面内，保留可检索内容，不另建说明文档。
 html = re.sub(r'(<h4[^>]*>.*?</h4>)(.*?)(?=<h4|<h3|<h2)',
               r'<details><summary>\1</summary>\2</details>', html, flags=re.S)
@@ -165,7 +165,7 @@ for line in content.splitlines():
         assert line.count('|') == columns, line
     else:
         columns = None
-for name in ('architecture', 'policy-collaboration', 'send-state', 'quote-state', 'parse-flow', 'refer-flow', 'refer-state', 'er-business', 'er-venue', 'er-policy', 'subsystem-collaboration'):
+for name in ('architecture', 'policy-collaboration', 'send-state', 'quote-state', 'parse-flow', 'refer-flow', 'refer-state', 'er-business', 'er-venue', 'er-policy', 'subsystem-collaboration', 'crm-sync-flow'):
     ET.parse(assets / (name + '.svg'))
     assert (assets / (name + '.png')).exists()
 anchors = set(re.findall(r'id="([^"]+)"', html))
@@ -184,5 +184,30 @@ assert requests['CRM-LINK-001']['crmLinkId'] == requests['CRM-LINK-002']['crmLin
 assert requests['CRM-LINK-002']['status'] == 'REVOKED'
 assert int(requests['CRM-LINK-002']['revision']) > int(requests['CRM-LINK-001']['revision'])
 assert replies['CRM-LINK-003']['Data']['reason'] == 'REVISION_CONFLICT'
-assert 'CRMSvr是FICC内部服务' in content and '回传协议见8.9，尚未实现' in content
-print(f'{len(samples)}段JSON、独立版本/分页/Refer链、CRM目录及回传示例、13表/21FK、11图及原稿哈希通过；未运行产品或DDL。')
+assert 'CRMSvr是FICC内部服务' in content and '回传协议见8.9，全量/增量/对账' in content
+# 只校对设计报文及其数学关系，不模拟业务实现或声称端到端验收。
+full = requests['CRM-FULL-BEGIN-001']
+full_page = requests['CRM-FULL-PAGE-001']
+assert full['syncId'] == full_page['syncId'] == requests['CRM-FULL-COMMIT-001']['syncId']
+assert full['syncId'] == requests['CRM-FULL-GET-001']['syncId']
+assert len(full_page['items']) == full['totalCount'] == 2
+assert len({row['crmLinkId'] for row in full_page['items']}) == full['totalCount']
+assert all(int(row['sourceVersion']) <= int(full['snapshotVersion']) for row in full_page['items'])
+assert all(row['status'] == 'CONFIRMED' for row in full_page['items'])
+canonical = json.dumps(sorted(full_page['items'], key=lambda row: row['crmLinkId']), ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+assert hashlib.sha256(canonical).hexdigest() == full['checksum']
+assert replies['CRM-FULL-COMMIT-001']['Data']['state'] == 'APPLYING'
+assert replies['CRM-FULL-GET-001']['Data']['state'] == 'COMPLETED'
+assert replies['CRM-FULL-GET-001']['Data']['appliedFullVersion'] == full['snapshotVersion']
+assert int(requests['CRM-LINK-001']['sourceVersion']) <= int(full['snapshotVersion'])
+assert int(requests['CRM-LINK-002']['sourceVersion']) > int(full['snapshotVersion'])
+assert requests['CRM-LINK-001']['crmLinkId'] == full_page['items'][0]['crmLinkId']
+assert requests['DIRECTORY-SNAPSHOT-PAGE-001']['snapshotId'] == replies['DIRECTORY-SNAPSHOT-OPEN-001']['Data']['snapshotId']
+assert replies['DIRECTORY-SNAPSHOT-PAGE-001']['Data']['totalCount'] == replies['DIRECTORY-SNAPSHOT-OPEN-001']['Data']['totalCount']
+assert requests['DIRECTORY-SNAPSHOT-CLOSE-001']['snapshotId'] == requests['DIRECTORY-SNAPSHOT-PAGE-001']['snapshotId']
+late = replies['CRM-LINK-LATE-004']['Data']
+assert requests['CRM-LINK-LATE-004']['status'] == 'CONFIRMED'
+assert late['status'] == 'REVOKED' and late['result'] == 'STALE'
+assert int(requests['CRM-LINK-LATE-004']['sourceVersion']) <= int(late['appliedFullVersion'])
+assert late['appliedFullVersion'] == full['snapshotVersion']
+print(f'{len(samples)}段JSON、独立版本/分页/Refer链、全量摘要/版本边界/CRM示例、13表/21FK、12图及原稿哈希通过；未运行产品或DDL。')
