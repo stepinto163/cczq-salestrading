@@ -17,6 +17,7 @@ before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in origin
 
 runpy.run_path(str(assets / 'build_schema_review.py'), run_name='__main__')
 runpy.run_path(str(assets / 'build_state_diagrams.py'), run_name='__main__')
+runpy.run_path(str(assets / 'build_collaboration.py'), run_name='__main__')
 # 示例统一按层级换行缩进；仅改变展示空白，保留字段、值和数组顺序。
 content = source.read_text(encoding='utf-8')
 content = re.sub(r'```json\n(.*?)\n```',
@@ -31,9 +32,9 @@ base.render_document()
 destination = source.with_suffix('.html')
 html = destination.read_text(encoding='utf-8')
 html = html.replace('FICC询价与多Venue交易 · Draft 01', 'QT上行报价询价回价 · 精简版')
-html = html.replace('FICC 询价与交易', 'QT上行 · 领域模型评审')
-html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · Negotiation领域模型<br>2026-12-28 · 评审稿，未实施')
-html = html.replace('接口、表结构及参数为待评审草案。', '领域对象、报文、独立revision、状态机与目标表结构统一评审；未改产品代码或部署DDL，迁移及验收见第10节。')
+html = html.replace('FICC 询价与交易', 'QT上行 · 精简版')
+html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · 2026-12-28<br>发送后端候选；CRM回传待开发')
+html = html.replace('接口、表结构及参数为待评审草案。', '发送实现与验收见第10节；第1.1及8.8—8.10节跨系统协作新增设计，CRM回传尚未实施。')
 # 将完整字段字典折叠在原页面内，保留可检索内容，不另建说明文档。
 html = re.sub(r'(<h4[^>]*>.*?</h4>)(.*?)(?=<h4|<h3|<h2)',
               r'<details><summary>\1</summary>\2</details>', html, flags=re.S)
@@ -164,7 +165,7 @@ for line in content.splitlines():
         assert line.count('|') == columns, line
     else:
         columns = None
-for name in ('architecture', 'policy-collaboration', 'send-state', 'quote-state', 'parse-flow', 'refer-flow', 'refer-state', 'er-business', 'er-venue', 'er-policy'):
+for name in ('architecture', 'policy-collaboration', 'send-state', 'quote-state', 'parse-flow', 'refer-flow', 'refer-state', 'er-business', 'er-venue', 'er-policy', 'subsystem-collaboration'):
     ET.parse(assets / (name + '.svg'))
     assert (assets / (name + '.png')).exists()
 anchors = set(re.findall(r'id="([^"]+)"', html))
@@ -177,4 +178,11 @@ assert 'refer_state' not in sql
 assert 'quote_revision' in sql and 'entity_type' in sql and 'latest_operation_key' in sql
 assert '不增加protocolVersion' in content and '数据迁移' in html
 assert before=={path:hashlib.sha256(path.read_bytes()).hexdigest() for path in before}
-print(f'{len(samples)}段目标JSON、独立对象版本/分页/Refer链、13表/21FK、10图及原稿哈希通过；未运行产品或DDL。')
+assert requests['CRM-DIRECTORY-001'].get('crmOrgId') is None
+assert replies['CRM-DIRECTORY-001']['Data']['items'][0]['crmLinks'] == []
+assert requests['CRM-LINK-001']['crmLinkId'] == requests['CRM-LINK-002']['crmLinkId']
+assert requests['CRM-LINK-002']['status'] == 'REVOKED'
+assert int(requests['CRM-LINK-002']['revision']) > int(requests['CRM-LINK-001']['revision'])
+assert replies['CRM-LINK-003']['Data']['reason'] == 'REVISION_CONFLICT'
+assert 'CRMSvr是FICC内部服务' in content and '回传协议见8.9，尚未实现' in content
+print(f'{len(samples)}段JSON、独立版本/分页/Refer链、CRM目录及回传示例、13表/21FK、11图及原稿哈希通过；未运行产品或DDL。')
