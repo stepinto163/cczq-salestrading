@@ -34,7 +34,7 @@ html = destination.read_text(encoding='utf-8')
 html = html.replace('FICC询价与多Venue交易 · Draft 01', 'QT上行报价询价回价 · 精简版')
 html = html.replace('FICC 询价与交易', 'QT上行 · 精简版')
 html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · 2026-12-28<br>发送后端候选；CRM回传待开发')
-html = html.replace('接口、表结构及参数为待评审草案。', '发送实现与验收见第10节；第1.1及8.8—8.14节跨系统协作及全量同步新增设计，尚未实施。')
+html = html.replace('接口、表结构及参数为待评审草案。', '发送实现与验收见第10节；第1.1、8.0及8.8—8.14节外部HTTP协作及全量同步设计尚未实施。')
 # 将完整字段字典折叠在原页面内，保留可检索内容，不另建说明文档。
 html = re.sub(r'(<h4[^>]*>.*?</h4>)(.*?)(?=<h4|<h3|<h2)',
               r'<details><summary>\1</summary>\2</details>', html, flags=re.S)
@@ -165,7 +165,7 @@ for line in content.splitlines():
         assert line.count('|') == columns, line
     else:
         columns = None
-for name in ('architecture', 'policy-collaboration', 'send-state', 'quote-state', 'parse-flow', 'refer-flow', 'refer-state', 'er-business', 'er-venue', 'er-policy', 'subsystem-collaboration', 'crm-sync-flow'):
+for name in ('architecture', 'policy-collaboration', 'send-state', 'quote-state', 'parse-flow', 'refer-flow', 'refer-state', 'er-business', 'er-venue', 'er-policy', 'subsystem-collaboration', 'crm-sync-flow', 'crm-http-interaction'):
     ET.parse(assets / (name + '.svg'))
     assert (assets / (name + '.png')).exists()
 anchors = set(re.findall(r'id="([^"]+)"', html))
@@ -210,4 +210,10 @@ assert requests['CRM-LINK-LATE-004']['status'] == 'CONFIRMED'
 assert late['status'] == 'REVOKED' and late['result'] == 'STALE'
 assert int(requests['CRM-LINK-LATE-004']['sourceVersion']) <= int(late['appliedFullVersion'])
 assert late['appliedFullVersion'] == full['snapshotVersion']
-print(f'{len(samples)}段JSON、独立版本/分页/Refer链、全量摘要/版本边界/CRM示例、13表/21FK、12图及原稿哈希通过；未运行产品或DDL。')
+for route in ('venue-directory/query', 'venue-directory/resolve', 'venue-directory/snapshot', 'venue-links/save', 'venue-links/sync'):
+    assert 'POST /api/v1/crm/' + route in content
+assert '不另建HTTP接口' not in content
+assert '外部CRM采用现有GW/DPS协议' not in content
+assert '外部CRM是独立系统，统一通过HTTP API接入' in content
+assert '202' in content and '不要求CRM开放回调口' in content
+print(f'{len(samples)}段JSON、HTTP路由/状态、独立版本/全量摘要及CRM示例、13表/21FK、13图及原稿哈希通过；未运行产品或DDL。')
