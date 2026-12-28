@@ -31,94 +31,86 @@ base.render_document()
 destination = source.with_suffix('.html')
 html = destination.read_text(encoding='utf-8')
 html = html.replace('FICC询价与多Venue交易 · Draft 01', 'QT上行报价询价回价 · 精简版')
-html = html.replace('FICC 询价与交易', 'QT上行 · 当前实现')
-html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · V1.10.80＋协议评审<br>2026-12-28 · 新格式未实施')
-html = html.replace('接口、表结构及参数为待评审草案。', '接口沿用V1.10.76，结构沿用V1.10.77，Refer台账沿用V1.10.78，两层业务状态按V1.10.80核对；第6.0节新协议不返回referState，尚未实施；验收范围见正文末节。')
+html = html.replace('FICC 询价与交易', 'QT上行 · 领域模型评审')
+html = html.replace('概要＋详细设计<br>Draft 01 · 2026-12-26<br>评审稿，未实施', '精简版 · Negotiation领域模型<br>2026-12-28 · 评审稿，未实施')
+html = html.replace('接口、表结构及参数为待评审草案。', '领域对象、报文、独立revision、状态机与目标表结构统一评审；未改产品代码或部署DDL，迁移及验收见第10节。')
 # 将完整字段字典折叠在原页面内，保留可检索内容，不另建说明文档。
 html = re.sub(r'(<h4[^>]*>.*?</h4>)(.*?)(?=<h4|<h3|<h2)',
               r'<details><summary>\1</summary>\2</details>', html, flags=re.S)
 html = html.replace('</style>', 'details{margin:12px 0;border:1px solid #d6e0ed;padding:0 14px}summary{cursor:pointer}summary h4{display:inline-block;margin:12px 0}@media print{details{display:block}details>*{display:block!important}}</style>')
 destination.write_text(html, encoding='utf-8')
 
-content = source.read_text(encoding='utf-8')
-samples = [json.loads(block) for block in re.findall(r'```json\n(.*?)\n```', content, re.S)]
-assert content.count('```') == len(samples) * 2
-assert len(re.findall(r'^#### \d+\. quote_|^#### \d+\. crm_', content, re.M)) == 13
-assert not re.search(r'游标|\bcursor\b|nextCursor|afterSequence|"deliveryId"|"previewId"|sendBefore', content, re.I)
+content=source.read_text(encoding='utf-8')
+samples=[json.loads(block) for block in re.findall(r'```json\n(.*?)\n```',content,re.S)]
+assert content.count('```')==len(samples)*2
+assert len(re.findall(r'^#### \d+\. negotiation_|^#### \d+\. crm_',content,re.M))==13
+assert not re.search(r'游标|\bcursor\b|nextCursor|afterSequence|"deliveryId"|"previewId"|sendBefore',content,re.I)
 
 def walk(value):
-    if isinstance(value, dict):
-        for field in ('error', 'parseError', 'referError'):
-            if field in value:
-                assert value[field] is None or isinstance(value[field], str), field
-        if 'quotaId' in value:
-            assert 'itemId' not in value and 'quoteId' not in value
-        for child in value.values():
-            walk(child)
-    elif isinstance(value, list):
-        for child in value:
-            walk(child)
-
+    if isinstance(value,dict):
+        assert not set(value)&{'quotaId','quotaIds','referState','relatedQuoteIds'}
+        for field in ('error','parseError','referError'):
+            if field in value: assert value[field] is None or isinstance(value[field],str)
+        if 'quoteState' in value:
+            assert all(k in value for k in ('messageId','quoteId','revision'))
+            assert int(value['revision'])>0
+        for child in value.values(): walk(child)
+    elif isinstance(value,list):
+        for child in value: walk(child)
 for sample in samples:
     walk(sample)
-# 新协议示例不得泄露旧referState；旧格式校验继续保留。
-new_section = content.split('### 6.0 ', 1)[1].split('### 6.1 ', 1)[0]
-new_reports = [json.loads(block) for block in re.findall(r'```json\n(.*?)\n```', new_section, re.S)]
-assert len(new_reports) == 3
-assert all('"referState"' not in json.dumps(row) for row in new_reports)
-assert [row['sequence'] for row in new_reports] == ['2', '3', '4']
-assert {row['streamId'] for row in new_reports} == {'NS-NEW-001'}
-assert new_reports[0]['messages'][0]['state'] == 'VENUE_ACCEPTED'
-assert all('quotes' not in row for report in new_reports for row in report['messages'])
-assert [q['quoteState'] for q in new_reports[0]['quotes']] == ['ACTIVE', 'ACTIVE']
-for report, state in zip(new_reports[1:], ('REFER_PENDING', 'REFERRED')):
-    assert report['messages'] == [] and len(report['quotes']) == 1
-    quote = report['quotes'][0]
-    assert quote['quotaId'] == 'SQ-101' and quote['messageId'] == 'SM-NEW-001'
-    assert quote['quoteState'] == state and 'referError' in quote
-    assert report['views'][0]['ids'] == ['SQ-101', 'SQ-102']
-    assert report['views'][0]['upsertIds'] == ['SQ-101']
-
-requests = {row['requestId']: row for row in samples if 'requestId' in row and 'Code' not in row}
-for number in range(1, 4):
-    assert set(requests[f'SEND-00{number}']) == {'requestId', 'messages'}
-response = next(row for row in samples if row.get('requestId') == 'SEND-001' and 'Code' in row)
-assert set(response['Data']['messages'][0]) == {'messageId', 'state', 'revision'}
-group = next(row['Data']['messages'][0] for row in samples if row.get('requestId') == 'GET-Q-001' and 'Code' in row)
-assert group['text'] == requests['SEND-QUOTE-001']['messages'][0]['text']
-assert [row['price'] for row in group['quotes']] == ['2.90', '1.80']
-assert {row['quotaId'] for row in group['quotes']} == {'SQ-101', 'SQ-102'}
-assert requests['REF-ONE-001']['targets'][0]['quotaIds'] == ['SQ-101']
-assert set(requests['REF-GROUP-001']['targets'][0]) == {'messageId'}
-# 列表示例的统计口径、两页片段及后续推送必须前后对应，不能只校验JSON语法。
-replies = {row['requestId']: row for row in samples if 'requestId' in row and 'Data' in row}
-assert requests['GET-Q-001']['messageId'] == group['messageId']
-parent_list = replies['LIST-001']['Data']
-assert parent_list['totalCount'] == 1 and parent_list['messages'][0]['quotes'] == []
-opened = replies['STREAM-001']['Data']
-first_page = replies['VIEW-001']['Data']
-second_page = replies['PAGE-002']['Data']
-assert first_page['streamId'] == second_page['streamId'] == opened['streamId']
-assert opened['pushTopic'] == 'ficc.negotiation.report.' + opened['streamId']
-assert first_page['sequence'] == second_page['sequence'] == '0'
-assert first_page['view']['ids'] == ['SQ-101']
-assert second_page['view']['ids'] == ['SQ-102']
-assert second_page['view']['removeIds'] == ['SQ-101']
-for data in (first_page, second_page):
-    assert data['view']['totalCount'] == len(group['quotes'])
-    assert data['view']['ids'] == [quote['quotaId'] for message in data['messages'] for quote in message['quotes']]
-    assert len(data['view']['ids']) == data['view']['pageSize'] == 1
-updates = [row for row in samples if row.get('kind') == 'UPDATE']
-changed = next(row for row in updates if row['streamId'] == opened['streamId'])
-assert changed['sequence'] == '1' and 'Data' not in changed and 'requestId' not in changed
-assert changed['views'][0]['ids'] == second_page['view']['ids']
-assert changed['messages'][0]['revision'] == '5'
-assert changed['messages'][0]['quotes'][0]['referState'] == 'PENDING'
-assert changed['messages'][0]['quotes'][0]['quoteState'] == 'REFER_PENDING'
-assert all(q['quoteState'] == 'ACTIVE' for q in group['quotes'])
-assert [r['quoteState'] for r in replies['REF-GROUP-001']['Data']['results']] == ['REFERRED', 'REFER_PENDING']
-assert requests['STREAM-CLOSE-001']['streamId'] == opened['streamId']
-assert replies['STREAM-CLOSE-001']['Data'] == replies['VIEW-CLOSE-001']['Data'] == {}
+    if 'Code' in sample:
+        body=sample.get('Data',sample)
+        if isinstance(body,dict):
+            assert all('quotes' not in msg for msg in body.get('messages',[]))
+requests={r['requestId']:r for r in samples if 'requestId' in r and 'Code' not in r}
+replies={r['requestId']:r for r in samples if 'requestId' in r and 'Data' in r}
+for number in range(1,4):
+    assert set(requests[f'SEND-00{number}'])=={'requestId','messages'}
+assert set(replies['SEND-001']['Data']['messages'][0])=={'messageId','state','revision'}
+request_quotes=requests['SEND-QUOTE-001']['messages'][0]['quotes']
+assert all('quoteId' not in q and 'revision' not in q for q in request_quotes)
+group=replies['GET-Q-001']['Data']
+assert group['messages'][0]['text']==requests['SEND-QUOTE-001']['messages'][0]['text']
+assert [q['price'] for q in group['quotes']]==['2.90','1.80']
+assert {q['quoteId'] for q in group['quotes']}=={'SQ-101','SQ-102'}
+assert all(q['messageId']==group['messages'][0]['messageId'] for q in group['quotes'])
+assert all(q['revision']=='2' for q in group['quotes']) and group['messages'][0]['revision']=='4'
+assert requests['REF-ONE-001']['targets'][0]['quoteIds']==['SQ-101']
+assert set(requests['REF-GROUP-001']['targets'][0])=={'messageId'}
+assert [(q['quoteState'],q['revision']) for q in replies['REF-GROUP-001']['Data']['results']]==[('REFERRED','4'),('REFER_PENDING','3')]
+parent_list=replies['LIST-001']['Data']
+assert parent_list['totalCount']==1 and parent_list['quotes']==[]
+opened=replies['STREAM-001']['Data']
+first_page=replies['VIEW-001']['Data'];second_page=replies['PAGE-002']['Data']
+assert opened['pushTopic']=='ficc.negotiation.report.'+opened['streamId']
+assert first_page['streamId']==second_page['streamId']==opened['streamId']
+for page in (first_page,second_page):
+    assert page['sequence']=='0' and page['view']['totalCount']==2
+    assert page['view']['ids']==[q['quoteId'] for q in page['quotes']]
+    assert page['view']['pageSize']==len(page['quotes'])==1
+    assert all(q['messageId'] in {m['messageId'] for m in page['messages']} for q in page['quotes'])
+assert first_page['view']['ids']==['SQ-101'] and second_page['view']['ids']==['SQ-102']
+updates=[r for r in samples if r.get('kind')=='UPDATE']
+new=[r for r in updates if r['streamId']=='NS-NEW-001']
+assert [r['sequence'] for r in new]==['2','3','4']
+assert new[0]['messages'][0]['state']=='VENUE_ACCEPTED' and new[0]['messages'][0]['revision']=='4'
+assert [q['revision'] for q in new[0]['quotes']]==['2','2']
+for report,state,revision in zip(new[1:],('REFER_PENDING','REFERRED'),('3','4')):
+    assert report['messages']==[] and len(report['quotes'])==1
+    q=report['quotes'][0]
+    assert (q['quoteId'],q['quoteState'],q['revision'])==('SQ-101',state,revision)
+    assert report['views'][0]['ids']==['SQ-101','SQ-102']
+    assert report['views'][0]['upsertIds']==['SQ-101']
+changed=next(r for r in updates if r['streamId']=='NS-001')
+assert changed['messages']==[] and changed['quotes'][0]['revision']=='3'
+assert changed['quotes'][0]['quoteState']=='REFER_PENDING'
+parsed=next(r for r in updates if r['streamId']=='NS-002')
+assert parsed['messages'][0]['parseStatus']=='READY' and parsed['quotes'][0]['revision']=='1'
+assert parsed['views'][0]['removeIds']==[parsed['messages'][0]['messageId']]
+assert parsed['views'][0]['ids']==[parsed['quotes'][0]['quoteId']]
+assert requests['STREAM-CLOSE-001']['streamId']==opened['streamId']
+assert replies['STREAM-CLOSE-001']['Data']==replies['VIEW-CLOSE-001']['Data']=={}
 # 策略七组示例形成同一条版本链；历史版本没有当前revision，删除也不新增配置版本。
 policy_cases = ('POLICY-SAVE-001', 'POLICY-QUERY-001', 'POLICY-GET-001', 'POLICY-SAVE-002',
                 'POLICY-VERSIONS-001', 'POLICY-ROLLBACK-001', 'POLICY-DELETE-001')
@@ -179,13 +171,10 @@ anchors = set(re.findall(r'id="([^"]+)"', html))
 assert all(value in anchors for value in re.findall(r'href="#([^"]+)"', html))
 assert len(re.findall(r'<details>', html)) == 13
 
-def ddl_statements(text):
-    text = re.sub(r'^--.*$', '', text, flags=re.M)
-    text = re.sub(r"COMMENT ON (?:TABLE|COLUMN).*?;", '', text, flags=re.S)
-    text = re.sub(r'\b(?:BEGIN|ROLLBACK);', '', text)
-    return re.sub(r'\s+', ' ', text).strip()
-
-runtime = root / 'iteration1/cgws-ficc-saletrading-common/src/main/resources/quote-send-schema.sql'
-assert ddl_statements(runtime.read_text(encoding='utf-8')) == ddl_statements((assets / 'schema-review.sql').read_text(encoding='utf-8'))
-assert before == {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in before}
-print(f'{len(samples)}段JSON、13表字典及DDL一致性、10图、链接与原稿哈希检查通过；未运行业务测试。')
+sql=(assets/'schema-review.sql').read_text(encoding='utf-8')
+assert 'quote_send_' not in sql and 'quota_id' not in sql
+assert 'refer_state' not in sql
+assert 'quote_revision' in sql and 'entity_type' in sql and 'latest_operation_key' in sql
+assert '未实施' in content and '评审' in html
+assert before=={path:hashlib.sha256(path.read_bytes()).hexdigest() for path in before}
+print(f'{len(samples)}段目标JSON、独立对象版本/分页/Refer链、13表/21FK、10图及原稿哈希通过；未运行产品或DDL。')

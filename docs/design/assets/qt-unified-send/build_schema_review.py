@@ -1,158 +1,115 @@
-"""从运行时DDL生成现有精简版字典和ER图，不执行数据库操作。"""
+"""从评审SQL生成精简版目标表字典和ER图；不读取后覆盖部署DDL，不执行数据库操作。"""
 from pathlib import Path
 import importlib.util
 import re
-
-ASSETS = Path(__file__).resolve().parent
-SOURCE = ASSETS.parent.parent / 'QT上行报价询价回价-首期设计评审-20261226.md'
-ROOT = ASSETS.parents[3]
-RUNTIME = ROOT / 'iteration1/cgws-ficc-saletrading-common/src/main/resources/quote-send-schema.sql'
-SQL = RUNTIME.read_text(encoding='utf-8')
-TABLES = {}
-for name, body in re.findall(r'CREATE TABLE :"ficc_schema"\.(\w+) \(\n(.*?)\n\);', SQL, re.S):
-    columns = []
+ASSETS=Path(__file__).resolve().parent
+SOURCE=ASSETS.parent.parent/'QT上行报价询价回价-首期设计评审-20261226.md'
+SQL=(ASSETS/'schema-review.sql').read_text(encoding='utf-8')
+TABLES={}
+for name,body in re.findall(r'CREATE TABLE :"ficc_schema"\.(\w+) \(\n(.*?)\n\);',SQL,re.S):
+    columns=[]
     for line in body.splitlines():
-        match = re.fullmatch(r'    (\w+) ([a-z]+(?:\[\])?(?:\(\d+(?:,\d+)?\))?)( NOT NULL)?,?', line)
-        if match:
-            columns.append((match[1], match[2], bool(match[3])))
-    TABLES[name] = {'columns': columns, 'body': body}
-COMMENTS = {(table, column): comment.replace("''", "'") for table, column, comment in re.findall(
-    r'''COMMENT ON COLUMN :"ficc_schema"\.(\w+)\.(\w+) IS '((?:[^']|'')*)';''', SQL)}
-PURPOSES = dict(re.findall(r'''COMMENT ON TABLE :"ficc_schema"\.(\w+) IS '([^']*)';''', SQL))
-FKS = re.findall(r'ALTER TABLE :"ficc_schema"\.(\w+) ADD CONSTRAINT (\w+)\s+FOREIGN KEY \(([^)]+)\) REFERENCES :"ficc_schema"\.(\w+) \(([^)]+)\)', SQL)
-OVERRIDES = {
-    ('quote_send_messages', 'valid_until_time'): '实际发送截止时间；客户端省略时为首次受理加30分钟，重试不延长',
-    ('quote_send_messages', 'parse_business_date'): '首次受理的业务日期；跨日PENDING恢复转FAILED，当前不支持历史日重新解析',
-    ('quote_send_messages', 'parse_next_attempt_at'): '预留恢复调度字段；当前不据此自动重试FAILED解析',
-    ('quote_send_messages', 'recipient_credit_code'): '预留对手统一信用代码；当前受理写入未填',
-    ('quote_send_messages', 'recipient_crm_org_id'): '预留对手CRM机构ID；当前受理写入未填',
-    ('quote_send_messages', 'recipient_crm_contact_id'): '预留对手CRM人员ID；当前受理写入未填',
-    ('quote_send_events', 'quota_id'): 'Refer事件填写目标quotaId；原发送/解析事件为空',
-    ('quote_send_events', 'source_attempt_key'): '预留实际发送关联；当前appendEvent未填',
-    ('quote_send_events', 'source_receipt_key'): '预留回执关联；当前appendEvent未填',
-    ('quote_send_events', 'source_receipt_detail_no'): '预留回执明细行号；当前appendEvent未填',
-    ('quote_send_messages', 'send_error_code'): '预留错误码；当前状态更新只写send_error_message',
-    ('quote_send_messages', 'venue_error_code'): '预留渠道错误码；当前未填，原始结果查发送/回执表',
-    ('quote_send_messages', 'parse_error_code'): '预留解析错误码；当前只写parse_error_message',
-    ('quote_send_details', 'refer_state'): '撤价执行事实及旧referState兼容值，初始NONE；逐笔业务状态为quoteState，恢复时由已提交事实还原',
-    ('quote_send_details', 'refer_error_code'): '预留撤价错误码；当前只写refer_error_message',
-    ('quote_send_details', 'refer_venue_error_code'): '预留撤价渠道错误码；当前未填',
-    ('quote_send_refers', 'venue_error_code'): '预留渠道错误码；当前未填',
-    ('quote_send_events', 'previous_state'): 'Refer事件填写变化前referState；原发送/解析事件暂未填',
-    ('quote_send_events', 'venue_error_code'): '预留渠道错误码；当前appendEvent未填',
-    ('quote_send_receipts', 'venue_quote_id'): '预留外部报价ID；当前TEXT回执保存路径未填',
-}
-COMMENTS.update(OVERRIDES)
-
-def generate_sql():
-    # 保留运行时全部DDL，只校正文档中的中文说明；BEGIN/ROLLBACK仅用于提醒评审用途。
-    review = SQL
-    for (table, column), comment in OVERRIDES.items():
-        pattern = r"COMMENT ON COLUMN :\"ficc_schema\"\." + table + r"\." + column + r" IS '[^']*';"
-        replacement = 'COMMENT ON COLUMN :"ficc_schema".' + table + '.' + column + " IS '" + comment.replace("'", "''") + "';"
-        review, count = re.subn(pattern, lambda _: replacement, review)
-        assert count == 1, (table, column)
-    (ASSETS / 'schema-review.sql').write_text(
-        '-- V1.10.77实际结构镜像，仅供评审；不要代替部署迁移。\nBEGIN;\n' + review + '\nROLLBACK;\n', encoding='utf-8')
+        m=re.fullmatch(r'    (\w+) ([a-z]+(?:\[\])?(?:\(\d+(?:,\d+)?\))?)( NOT NULL)?,?',line)
+        if m: columns.append((m[1],m[2],bool(m[3])))
+    TABLES[name]={'columns':columns,'body':body}
+COMMENTS={(t,c):v.replace("''", "'") for t,c,v in re.findall(r"COMMENT ON COLUMN :\"ficc_schema\"\.(\w+)\.(\w+) IS '((?:[^']|'')*)';",SQL)}
+PURPOSES=dict(re.findall(r"COMMENT ON TABLE :\"ficc_schema\"\.(\w+) IS '([^']*)';",SQL))
+FKS=re.findall(r'ALTER TABLE :"ficc_schema"\.(\w+) ADD CONSTRAINT (\w+)\s+FOREIGN KEY \(([^)]+)\) REFERENCES :"ficc_schema"\.(\w+) \(([^)]+)\)',SQL)
 
 def generate_dictionary():
-    intro = '''## 9. 关系表设计与ER图
+    intro="""## 9. 目标表结构与ER图
 
-运行时共13张表、19个物理外键，使用部署db.schema，不写死环境。业务字段展开为列；仅request.response使用JSONB保存首次协议应答，source_quote_ids用TEXT数组保存可选来源。本文字典由实际quote-send-schema.sql生成，标明“预留”的列不等于已具备相应功能。
+**本节为目标结构，尚未实施，不是当前运行时DDL。** 仍为13张表，不因对象更名增加表；业务字段展开为列，首次幂等应答保存在request.response。使用部署schema，不写死环境。目标报价表无refer_state，当前生命周期由quote_state唯一表达，历史执行状态在操作/尝试/回执中保存。
 
-| 归属 | 表及用途 |
+| 归属 | 表及领域职责 |
 |---|---|
-| QuoteSvr业务 | quote_send_requests（请求及首次结果）、messages（正文×收件人）、details（quotaId明细）、refers（逐笔撤价）、events（状态变化）；均带quote_send_前缀 |
-| QtIntake执行 | quote_send_records（实际发送）、targets（撤价目标关联）、receipts（原始ACK与逐明细结果） |
-| QuoteSvr策略 | quote_send_policies、policy_versions、policy_scopes、policy_template_parts，后3张亦带quote_send_前缀 |
-| CRM目录 | crm_venue_links；账号互转继续复用已有qt_user_directory，不另复制目录 |
+| QuoteSvr | negotiation_requests、negotiation_messages、negotiation_quotes、negotiation_quote_operations、negotiation_events |
+| QtIntake | negotiation_send_attempts（真实发送尝试）、negotiation_send_targets（尝试覆盖目标）、negotiation_receipts（回执） |
+| 策略 | negotiation_policies、negotiation_policy_versions、negotiation_policy_scopes、negotiation_policy_template_parts |
+| CRM关联 | crm_venue_links；账号互转仍使用已有qt_user_directory |
 
-![业务台账ER图](assets/qt-unified-send/er-business.svg)
+![业务对象ER图](assets/qt-unified-send/er-business.svg)
 
-站内quotes与外发details是不同业务对象。source_quote_ids指向原站内报价，是逻辑关联、不建数组元素FK。messageId分组、quotaId分行。请求结果直接保存在请求表，不另设结果表。
+Message与Quote为1对0..N；Quote不能跨Message引用或重挂。source_quote_ids指向已有站内quotes/历史报价，为逻辑关联，无数组元素外键。旧表和旧ID列名的映射集中见第10节。
 
-![实际发送及回执ER图](assets/qt-unified-send/er-venue.svg)
+![发送尝试及回执ER图](assets/qt-unified-send/er-venue.svg)
 
-当前每笔Refer各发一条文字，targets绑定本次实际目标。回执公共字段允许重复，完整FIX只存第1行；未能关联的ACK也保存。events的source_attempt_key/source_receipt_key等FK列目前没有填充，不能据此宣称事件到ACK已经全链路关联。
+Refer受理先插QuoteOperation，再更新Quote.latest_operation_key与quote_state/revision，同事务提交；创建Quote时latest_operation_key为空。因此虽有双向关联，不需要延迟外键。复用请求引用同一Quote的实际操作，不形成复用链，不替换latest_operation_key。FK不做级联删除，清理需先核对未完成/引用关系。
 
 ![策略及CRM关联ER图](assets/qt-unified-send/er-policy.svg)
 
-策略版本不可变、删除为逻辑删除、回滚生成新版本。为兼容TBase分片表，不建current_version反向外键；策略和配置版本在同一事务保存，修改按策略行锁及revision校验。已有原生PG额外反向外键不在启动时主动删除。CRM及来源报价采用逻辑引用，不绑定外部表的删除生命周期。实线为物理FK，虚线为逻辑关系；预留关系单独标注。
+实线是物理外键；虚线表示逻辑引用或可选关联，以字段字典为准。策略仍保留版本历史、逻辑删除和回滚新版本；current_version由事务维护，不加反向延迟外键。CRM外部对象不绑定物理删除生命周期。
+
+### 独立版本与事件约束
+
+negotiation_events用entity_type区分MESSAGE/QUOTE。MESSAGE事件只填message_revision；QUOTE事件只填quote_id和quote_revision，message_id仅用于关联，不写父版本。两类分别有对象＋版本＋change_no唯一约束，不能再使用父版本统管报价变化。ACK驱动事件关联实际attempt/receipt，Refer事件再关联operation；本地受理/解析无ACK来源时保持空。
+
+内部user_sequence用于可靠输出恢复；外部sequence属于每个stream，两者不能混用。中间阶段SUPPRESSED仍可审计，不单独触发推送；报价业务状态、错误及可操作性变化不得被抑制。对象状态/版本/事件与输出意图同事务提交，实际网络推送由异步流程执行。
 
 ### 逐表字段
 
-以下必填对应NOT NULL；复合唯一键、CHECK和索引原文见本节SQL链接。列说明是存储用途，不是新增前端入参。
+必填对应NOT NULL；独立版本、CHECK、FK及索引见本节评审SQL。以下列名是目标存储，不是自动新增的客户端入参。
 
-'''
-    chunks = [intro]
-    for number, (name, table) in enumerate(TABLES.items(), 1):
-        chunks += [f'#### {number}. {name}\n', PURPOSES[name] + '。\n', '| 列 | 类型 | 必填 | 实际含义 |', '|---|---|---|---|']
-        for column, kind, required in table['columns']:
-            chunks.append(f'| {column} | {kind} | {"是" if required else "否"} | {COMMENTS[(name, column)]} |')
-        keys = re.findall(r'(?:PRIMARY KEY|UNIQUE) \([^)]+\)', table['body'])
-        chunks += ['\n主键/唯一约束：' + '；'.join(keys) + '。\n']
-        related = [f'{columns} → {parent}({parent_columns})' for child, _, columns, parent, parent_columns in FKS if child == name]
-        if related:
-            chunks += ['外键：' + '；'.join(related) + '。\n']
-    chunks += ['''### 存储与恢复边界
-
-后台事务提交请求、消息及首次response后才返回ACCEPTED；同用户/环境/requestId重试返回原结果，后续状态另查。消息及明细状态与事件同事务更新；提交完成后通知内存View。QuoteSvr和QtIntake当前通过内部命令/回调协作，并以共享数据库后台恢复，不能描述成已经脱离数据库的纯事件总线。
-
-用户事件序号通过后台PG事务级用户锁分配；消息按行锁合并，不是全局业务锁。未知发送不自动重发；Refer的重复目标复用原执行记录。历史保留与自动归档尚未实施，不能按日删除未完成或被引用记录。
-
-全新库由启动组件创建结构；已有结构会核验表、字段和约束，不是任意旧结构自动迁移。部署仍需按实际基线检查。恢复索引中包含FAILED不代表代码已经实现失败解析自动重试。
-
-[SQL结构镜像：与运行时DDL对齐，含列说明、约束及索引](assets/qt-unified-send/schema-review.sql)。此轮没有连接数据库或执行DDL。
-
-''']
-    content = SOURCE.read_text(encoding='utf-8')
-    start = content.index('## 9. 关系表设计与ER图')
-    end = content.index('## 10. 已验证范围与未完成项')
-    SOURCE.write_text(content[:start] + '\n'.join(chunks) + content[end:], encoding='utf-8')
+"""
+    chunks=[intro]
+    for number,(name,table) in enumerate(TABLES.items(),1):
+        chunks += [f'#### {number}. {name}\n',PURPOSES[name]+'。\n','| 列 | 类型 | 必填 | 含义 |','|---|---|---|---|']
+        for col,kind,required in table['columns']:
+            chunks.append(f'| {col} | {kind} | {"是" if required else "否"} | {COMMENTS[(name,col)]} |')
+        keys=re.findall(r'(?:PRIMARY KEY|UNIQUE) \([^)]+\)',table['body'])
+        chunks += ['\n主键/唯一约束：'+'；'.join(keys)+'。\n']
+        related=[f'{columns} → {parent}({pcols})' for child,_,columns,parent,pcols in FKS if child==name]
+        if related: chunks += ['外键：'+'；'.join(related)+'。\n']
+    chunks += ['### 存储及迁移边界\n\n请求首次应答持久提交才返回ACCEPTED；新数据写目标quote_state并维护各自revision，恢复不再用旧refer_state实时推导。旧数据只在显式迁移时按已有事实回填，不能将旧恢复算法一直作为第二套状态来源。所有操作错误和ACK保留。\n\n[目标结构评审SQL](assets/qt-unified-send/schema-review.sql)包含列、约束、索引与注释；仅评审，不是可直接运行的升级脚本。目标TBase兼容性、新旧协议协商与迁移/回滚仍须实施前验证；不宣称运行时已自动创建新结构。\n\n']
+    text=SOURCE.read_text(encoding='utf-8')
+    start=text.index('\n## 9. 目标表结构与ER图')+1
+    end=text.index('\n## 10. 旧实现兼容、迁移与验收边界')+1
+    SOURCE.write_text(text[:start]+'\n'.join(chunks)+text[end:],encoding='utf-8')
 
 def diagrams():
     spec=importlib.util.spec_from_file_location('schema_diagram',ASSETS.parent/'venue-inquiry-draft01/build_review.py')
     base=importlib.util.module_from_spec(spec); spec.loader.exec_module(base); base.ASSETS=ASSETS
-    d=base.Diagram(1880,1010,'ER 1 · 报价消息与撤价','请求内保存首次应答；来源ID放消息数组；撤价每个目标一行。实线FK，虚线逻辑引用。')
-    def box(x,y,title,lines): d.box(x,y,540,155,title,lines,title_size=19)
-    box(30,130,'quote_send_requests · 请求记录',['PK request_key','用户＋request_id唯一','请求状态 / 首次response，不再设结果表'])
-    box(660,130,'quote_send_messages · 报价消息',['PK message_id / FK request_key','正文、收件人、source_quote_ids','发送状态 / 解析状态 / revision'])
-    box(1290,130,'quote_send_details · 报价明细',['PK quota_id / FK message_id','券、方向、价、量、清算','逐笔Refer当前状态'])
-    box(660,500,'quote_send_refers · 撤价记录',['PK refer_key / FK request、message、quota','每个目标一行，共用request_key/input_no','选择范围、期限、逐笔结果、复用关联'])
-    box(1290,500,'quote_send_events · 状态留痕',['PK event_key / FK message、quota','每用户流水 / 父版本 / 状态变化','source_*溯源列目前预留，尚未填写'])
-    d.box(30,500,540,155,'站内报价 / 历史报价（已有）',['source_quote_ids逻辑关联','不单建来源表','不依赖日切后原对象仍在当前表'],color='#758398',dashed=True,title_size=19)
-    d.arrow([(570,205),(660,205)],'1 → N',(582,169))
-    d.arrow([(1200,205),(1290,205)],'1 → N',(1212,169))
+    d=base.Diagram(1880,1010,'ER 1 · NegotiationMessage / Quote / Operation','目标结构，未实施：Message包含0..N Quote；每笔Quote关联一个Message，独立状态及版本。')
+    def box(x,y,title,lines): d.box(x,y,540,155,title,lines,title_size=17)
+    box(30,130,'negotiation_requests · 请求记录',['PK request_key','用户＋request_id唯一','请求状态 / 首次response，不再设结果表'])
+    box(660,130,'negotiation_messages · Message',['PK message_id / FK request_key','正文、收件人、source_quote_ids','发送状态 / 解析状态 / revision'])
+    box(1290,130,'negotiation_quotes · Quote',['PK quote_id / FK message_id / revision','券、方向、价、量、清算','quote_state；latest_operation_key → 操作'])
+    box(660,500,'negotiation_quote_operations',['PK operation_key / FK request、message、quote','每个目标一行，共用request_key/input_no','选择范围、期限、逐笔结果、复用关联'])
+    box(1290,500,'negotiation_events · 状态留痕',['PK event_key / FK message、quote','entity_type / 各自revision / 状态变化','操作、发送尝试和ACK来源关联'])
+    d.box(30,500,540,155,'站内报价 / 历史报价（已有）',['source_quote_ids逻辑关联','不单建来源表','不依赖日切后原对象仍在当前表'],color='#758398',dashed=True,title_size=17)
+    d.arrow([(570,205),(660,205)],'1 → 0..N',(582,169))
+    d.arrow([(1200,205),(1290,205)],'1 → 0..N',(1212,169))
     d.arrow([(300,285),(300,390),(780,390),(780,500)],'请求1 → N撤价目标',(340,358))
     d.arrow([(930,285),(930,500)],'消息1 → N',(948,420))
-    d.arrow([(1560,285),(1560,365),(1110,365),(1110,500)],'报价1 → N撤价记录',(1220,330))
+    d.arrow([(1560,285),(1560,365),(1110,365),(1110,500)],'Quote 1 → 0..N 操作',(1220,330))
     d.arrow([(1200,250),(1245,250),(1245,570),(1290,570)],'消息1 → N事件',(1280,440))
     d.arrow([(700,285),(620,285),(620,460),(300,460),(300,500)],'source_quote_ids',(352,430),dashed=True,color='#758398')
-    d.text(32,780,'批量目标同事务固定；请求去重、撤价结果和QT实际发送不是同一种状态。',20)
-    d.text(32,825,'消息及报价明细不重复正文；撤价共用字段允许少量重复，不再为此建请求头。',20)
+    d.text(32,780,'原发送ACK可联动Message及Quote；单笔Refer只推进该Quote版本，父Message不变。',20)
+    d.text(32,825,'消息及Quote不重复正文；撤价共用字段允许少量重复，不再为此建请求头。',20)
+    d.arrow([(1520,285),(1520,440),(1070,440),(1070,500)],'最近操作 0..1',(1190,410),dashed=True)
     d.save('er-business')
     d=base.Diagram(1880,1010,'ER 2 · 发送记录与渠道回执','QtIntake写发送和ACK，QuoteSvr写业务状态；后台异步提交并传事件，不占实时处理线程。')
-    box(30,130,'quote_send_messages / quote_send_requests',['消息与请求（已有业务父对象）','message_id / request_key','请求输入位置input_no固定'])
-    box(660,130,'quote_send_records · 实际发送',['PK attempt_key / FK message、request','operation_type：SEND / REFER','实际正文、地址、18044、18217、状态'])
-    box(1290,130,'quote_send_receipts · 渠道回执',['PK receipt_key＋detail_no','FK attempt_key可空，未知也保存','ACK公共值＋逐笔结果；原文只存首行'])
-    box(30,540,'quote_send_refers · 撤价记录',['每个目标一行，固定quotaId','当前每笔各发一条ref文字','未知结果不自动重发'])
-    box(660,540,'quote_send_targets · 实际覆盖目标',['PK attempt_key＋quota_id','复合FK绑定同请求、输入、消息、目标','当前逐笔发送，每次绑定一个目标'])
-    box(1290,540,'quote_send_events · 变化依据',['预留FK source_attempt_key','预留FK source_receipt_key＋detail_no','上述溯源列当前未填，不保证完整关联'])
+    box(30,130,'negotiation_messages / negotiation_requests',['消息与请求（已有业务父对象）','message_id / request_key','请求输入位置input_no固定'])
+    box(660,130,'negotiation_send_attempts · 实际发送',['PK attempt_key / FK message、request','operation_type：SEND / REFER','实际正文、地址、18044、18217、状态'])
+    box(1290,130,'negotiation_receipts · 渠道回执',['PK receipt_key＋detail_no','FK attempt_key可空，未知也保存','ACK公共值＋逐笔结果；原文只存首行'])
+    box(30,540,'negotiation_quote_operations',['每个目标一行，固定quoteId','首期每笔各发一条ref文字','未知结果不自动重发'])
+    box(660,540,'negotiation_send_targets · 实际覆盖目标',['PK attempt_key＋quote_id','复合FK绑定同请求、输入、消息、目标','首期逐笔发送，每次绑定一个操作目标'])
+    box(1290,540,'negotiation_events · 变化依据',['FK source_attempt_key / source_operation_key','FK source_receipt_key＋detail_no','ACK驱动变化必须关联，不伪填无来源事件'])
     d.arrow([(570,205),(660,205)],'1 → N',(582,169))
     d.arrow([(1200,205),(1290,205)],'1 → N',(1212,169))
     d.arrow([(930,285),(930,540)],'1 → N（REFER）',(950,391))
     d.arrow([(570,615),(660,615)],'1 → N',(582,578))
-    d.arrow([(1560,285),(1560,540)],'预留关联',(1580,391))
+    d.arrow([(1560,285),(1560,540)],'来源ACK关联',(1580,391))
     d.text(32,825,'没有循环组的ACK也存一行；一条ACK所有行原子保存，完整原文只存一次。',20)
     d.text(32,870,'首次应答不被ACK覆盖；发送成功不等于成交，也不等于原生撤价成功。',20)
     d.save('er-venue')
     d=base.Diagram(1880,1000,'ER 3 · 策略配置与CRM关联','策略参数展开为不可变版本及明细；发消息不依赖策略的当前版本，不把配置与运行状态混在一起。')
-    box(30,130,'quote_send_policies · 策略',['PK policy_id','owner / current_version / revision','逻辑删除，不删历史'])
-    box(660,130,'quote_send_policy_versions · 版本',['PK policy_id＋version / FK policy_id','name、enabled、effective_time','回滚生成新版本；保留来源版本'])
-    box(1290,130,'quote_send_policy_template_parts',['PK policy_id＋version＋part_no','FK策略版本','FIELD字段名 / TEXT固定文字'])
-    box(660,505,'quote_send_policy_scopes · 范围',['PK policy_id＋version＋condition_no','FK策略版本；一行一个明确维度值','券、债类、人员、机构、市场、方向分列'])
+    box(30,130,'negotiation_policies · 策略',['PK policy_id','owner / current_version / revision','逻辑删除，不删历史'])
+    box(660,130,'negotiation_policy_versions · 版本',['PK policy_id＋version / FK policy_id','name、enabled、effective_time','回滚生成新版本；保留来源版本'])
+    box(1290,130,'negotiation_policy_template_parts',['PK policy_id＋version＋part_no','FK策略版本','FIELD字段名 / TEXT固定文字'])
+    box(660,505,'negotiation_policy_scopes · 范围',['PK policy_id＋version＋condition_no','FK策略版本；一行一个明确维度值','券、债类、人员、机构、市场、方向分列'])
     box(30,505,'crm_venue_links · 身份关联',['PK link_key','环境＋Venue＋地址类型＋地址','CRM机构/人员、状态、证据及有效期'])
-    d.box(1290,505,540,155,'已有目录 / CRM / 站内报价',['qt_user_directory继续做QT账号互转','CRM、source_quote_ids是逻辑引用','不绑定外部删除生命周期'],color='#758398',dashed=True,title_size=19)
+    d.box(1290,505,540,155,'已有目录 / CRM / 站内报价',['qt_user_directory继续做QT账号互转','CRM、source_quote_ids是逻辑引用','不绑定外部删除生命周期'],color='#758398',dashed=True,title_size=17)
     d.arrow([(570,205),(660,205)],'1 → N',(582,169))
     d.arrow([(1200,205),(1290,205)],'1 → N',(1212,169))
     d.arrow([(930,285),(930,505)],'1 → N',(946,372))
@@ -161,11 +118,15 @@ def diagrams():
     d.text(32,885,'模板/范围变化不回写已发送文本。sendDefaults当前只接受空对象；有效期随发送请求传入。',18)
     d.save('er-policy')
 
-
-assert len(TABLES) == 13 and len(FKS) == 19
-assert all(table['columns'] for table in TABLES.values())
-assert sum(len(table['columns']) for table in TABLES.values()) == len(COMMENTS)
-generate_sql()
+assert len(TABLES)==13 and len(FKS)==21
+assert set(COMMENTS)=={(name,col) for name,t in TABLES.items() for col,_,_ in t['columns']}
+for child,_,cols,parent,pcols in FKS:
+    assert child in TABLES and parent in TABLES
+    assert len(cols.split(','))==len(pcols.split(','))
+    assert set(x.strip() for x in cols.split(',')) <= {x[0] for x in TABLES[child]['columns']}
+    assert set(x.strip() for x in pcols.split(',')) <= {x[0] for x in TABLES[parent]['columns']}
+assert 'refer_state' not in TABLES['negotiation_quotes']['body']
+assert all(x in TABLES['negotiation_quotes']['body'] for x in ('quote_state','revision','latest_operation_key'))
 generate_dictionary()
 diagrams()
-print(f'运行时结构：{len(TABLES)}表、{len(COMMENTS)}列、{len(FKS)}外键；仅文档生成，未执行DDL。')
+print(f'目标评审结构：{len(TABLES)}表、{len(COMMENTS)}列、{len(FKS)}外键；未执行DDL。')

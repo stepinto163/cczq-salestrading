@@ -1517,3 +1517,8 @@ Parser8499ffb9：本地完成、已发送；包SHA256 018ead616473a31809d4637e49
 - 用户要求先评审：新协议无referState，旧协议保留兼容；quoteState、referError及操作记录语义不变。三份新推送例子及57段JSON检查通过，新旧协议启用方式待定。V1.10.80原交付状态不变。
 
 - 存储建议补充邮件收件1321041576，附件SHA256 dfced3e4275d94209f4bf5975f2a5a3cab573dc5538f4b6fe0506d2c61aebeb6，回读核验通过；仅评审，未迁移。更正脚本第一次生成因PowerShell引号解析失败、发送脚本未生成，改为标准输入后成功；未造成重复投递。
+
+### Negotiation统一领域模型（仅评审，不部署）
+
+- QA文档同步：收件1321041577，附件SHA256 `f434b0b84e11ec04dcd78a5a8dbe311fce645d6630c981cceff7f92eba5f7fc2`，SMTP及附件回读核验通过；证据.tmp/negotiation-domain-review-20261228/mail-receipt.json。QA收到不代表设计批准/合并/部署/验收。
+- 统一精简版、57段JSON和10图，含目标结构SQL，仅评审；没有产品或客户端补丁、无运行DDL/端到端验收。不变更V1.10.80原交付状态，新协议/迁移等待用户评审。
