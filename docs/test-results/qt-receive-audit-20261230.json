@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-30",
+  "component": "QtIntakeSvr",
+  "version": "V1.10.85",
+  "regression": {
+    "tests": 72,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "realBackendCases": [
+    {
+      "case": "real-Shanxi-two-receivers-exact-audit-join",
+      "passed": true,
+      "audits": 2,
+      "sharedParserResult": true
+    },
+    {
+      "case": "duplicate-fix-preserves-dedup-and-original-audit-link",
+      "passed": true,
+      "rawReceipts": 3,
+      "audits": 2
+    },
+    {
+      "case": "U49-no-archive-no-console-file-payload",
+      "passed": true
+    },
+    {
+      "case": "real-DEBUG-U49-log-without-archive",
+      "passed": true
+    },
+    {
+      "case": "real-process-restart-frozen-replay-links-current-receipt",
+      "passed": true
+    }
+  ],
+  "realShanxiParser": true,
+  "externalQt": false,
+  "desktopTested": false,
+  "schemaChanged": false,
+  "newIndex": false,
+  "historicalBackfill": false,
+  "cleanup": {
+    "stopped": [
+      "QtIntakeSvr",
+      "GW",
+      "LoginSvr",
+      "AdminSvr",
+      "ZooKeeper"
+    ],
+    "ubuntuRestoredStopped": true,
+    "restoredConfigCount": 7,
+    "freeGiB": 6.3
+  },
+  "limitations": [
+    "本机FIX回放，未使用外部QT会话；本轮不验桌面、Quote/Cal/提醒全链路。",
+    "档案和审计仍为异步尽力保存，旧信封无receiveId不回填，未承诺每次重复FIX都生成审计。"
+  ],
+  "attempts": [
+    "新增组件样本漏清算日期导致原有回退；修正测试fixture后72项完整重跑通过。",
+    "首轮真实输入早于Parser远程连接就绪，触发原有OFFLINE回退；新增登录就绪等待。",
+    "首轮遗留待转发测试消息影响第二轮；保留失败证据，第三轮换独立收件箱通过。",
+    "停止测试Base时已退出，记录NoSuchProcess；后续清理按实际进程状态完成。"
+  ]
+}
